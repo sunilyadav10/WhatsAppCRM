@@ -398,7 +398,7 @@
       "noCustomerMessages": "Sin mensajes del cliente"
     },
     "composer": {
-      "draftHint": "Toca ✨ para redactar una respuesta con IA; puedes editarla antes de enviarla",
+      "draftHint": "Redactar con IA escribe una respuesta a partir de la conversación. Puedes editarla antes de enviarla.",
       "sessionExpiredHint": "La sesión de 24 horas expiró. Usa una plantilla para retomar el contacto.",
       "templates": "Plantillas",
       "readOnlyPlaceholder": "Solo lectura: los observadores pueden navegar, pero no responder",
@@ -422,6 +422,7 @@
       "recordingUnsupported": "Este navegador no admite la grabación de voz.",
       "microphoneDenied": "Acceso al micrófono denegado o no disponible.",
       "draftWithAI": "Redactar una respuesta con IA",
+      "aiDraftLabel": "Redactar con IA",
       "addCaption": "Agregar una descripción…",
       "removeAttachment": "Quitar adjunto",
       "moreActions": "Más",
