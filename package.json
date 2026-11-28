@@ -54,11 +54,11 @@
     "linkify-react": "^4.4.0",
     "linkifyjs": "^4.4.0",
     "lucide-react": "^1.70.0",
-    "next": "16.3.8",
+    "next": "16.4.6",
     "next-intl": "^4.14.9",
     "opus-recorder": "^8.0.5",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
     "recharts": "^3.10.1",
     "shadcn": "^4.21.4",
     "sonner": "^2.0.8",
@@ -71,7 +71,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.3.8",
+    "eslint-config-next": "16.4.6",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4",
@@ -80,8 +80,8 @@
   },
   "overrides": {
     "postcss": "^8.5.10",
-    "ip-address": "^10.7.1",
-    "fast-uri": "^3.1.8",
+    "ip-address": "^10.7.7",
+    "fast-uri": "^3.1.9",
     "hono": "^4.13.5",
     "js-yaml": "^4.3.2",
     "nanoid": "^3.3.17",
@@ -91,7 +91,8 @@
     "brace-expansion@^5.0.0": "^5.0.12",
     "proxy-addr": "^2.0.8",
     "@modelcontextprotocol/sdk": "^1.31.0",
-    "undici": "^7.29.1",
-    "source-map-js": "^1.2.2"
+    "undici": "^7.30.2",
+    "source-map-js": "^1.2.2",
+    "eslint-plugin-react-hooks": "7.0.1"
   }
 }
