@@ -10,6 +10,10 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
+  --font-display: var(--font-display);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-glass: var(--glass);
+  --color-glass-border: var(--glass-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -229,6 +233,125 @@ html[data-theme="rose"] {
   --sidebar-ring: oklch(0.645 0.22 16);
 }
 
+/* ---- LAUREL: StayWise brand theme ----
+ *
+ * The house theme. Unlike the other accents it also retunes the
+ * neutral surfaces, so it is written against BOTH axes:
+ *   Front Desk  = data-theme="laurel" + data-mode="light"
+ *   Night Audit = data-theme="laurel" + data-mode="dark"
+ * Colours come from the StayWise laurel logo (ember #F04837 →
+ * saffron #FBAF40) and a hotel night-audit navy (#172036).
+ * Purely presentational: no component reads these by name.
+ */
+
+html[data-theme="laurel"] {
+  --primary: oklch(0.541 0.182 31);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-hover: oklch(0.6 0.19 33);
+  --primary-soft: oklch(0.541 0.182 31 / 0.1);
+  --primary-soft-2: oklch(0.541 0.182 31 / 0.18);
+  --ring: oklch(0.6 0.19 35);
+  --chart-1: oklch(0.6 0.2 32);
+  --chart-2: oklch(0.809 0.15 72);
+  --sidebar-primary: oklch(0.724 0.164 48);
+  --sidebar-primary-foreground: oklch(0.2 0.04 40);
+  --sidebar-ring: oklch(0.724 0.164 48);
+  --brand-ember: #f04837;
+  --brand-flame: #f6813c;
+  --brand-saffron: #fbaf40;
+  --brand-gradient: linear-gradient(120deg, #f04837 0%, #f6813c 52%, #fbaf40 100%);
+}
+
+/* Front Desk — light, for daytime shifts under bright lobby light. */
+html[data-theme="laurel"][data-mode="light"] {
+  --background: oklch(0.973 0.004 271);
+  --foreground: oklch(0.245 0.035 268);
+  --card: oklch(1 0 0);
+  --card-2: oklch(0.982 0.004 271);
+  --card-foreground: oklch(0.245 0.035 268);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.245 0.035 268);
+  --secondary: oklch(0.955 0.007 270);
+  --secondary-foreground: oklch(0.28 0.035 268);
+  --muted: oklch(0.955 0.007 270);
+  --muted-foreground: oklch(0.5 0.025 268);
+  --accent: oklch(0.95 0.008 270);
+  --accent-foreground: oklch(0.28 0.035 268);
+  --border: oklch(0.915 0.008 268);
+  --input: oklch(0.9 0.01 268);
+  --chart-3: oklch(0.55 0.08 266);
+  --chart-4: oklch(0.72 0.05 266);
+  --chart-5: oklch(0.85 0.03 266);
+  /* Navy sidebar: the one dark anchor on a bright page. */
+  --sidebar: oklch(0.247 0.044 266);
+  --sidebar-foreground: oklch(0.96 0.006 270);
+  --sidebar-accent: oklch(0.31 0.045 266);
+  --sidebar-accent-foreground: oklch(0.99 0 0);
+  --sidebar-border: oklch(0.33 0.04 266);
+  --sidebar-muted: oklch(0.76 0.025 268);
+  --glass: oklch(1 0 0 / 0.72);
+  --glass-border: oklch(0.245 0.035 268 / 0.08);
+  --elev-1: 0 1px 2px oklch(0.245 0.035 268 / 0.05), 0 4px 16px -6px oklch(0.245 0.035 268 / 0.1);
+  --elev-2: 0 2px 4px oklch(0.245 0.035 268 / 0.06), 0 16px 40px -12px oklch(0.245 0.035 268 / 0.22);
+  --ambient-1: oklch(0.72 0.16 48 / 0.1);
+  --ambient-2: oklch(0.55 0.08 266 / 0.08);
+}
+
+/* Night Audit — dark navy, easy on the eyes for night-shift staff. */
+html[data-theme="laurel"][data-mode="dark"] {
+  --primary: oklch(0.724 0.164 48);
+  --primary-foreground: oklch(0.2 0.04 40);
+  --primary-hover: oklch(0.78 0.15 55);
+  --primary-soft: oklch(0.724 0.164 48 / 0.14);
+  --primary-soft-2: oklch(0.724 0.164 48 / 0.24);
+  --ring: oklch(0.724 0.164 48);
+  --chart-1: oklch(0.724 0.164 48);
+  --background: oklch(0.195 0.033 270);
+  --foreground: oklch(0.95 0.008 270);
+  --card: oklch(0.235 0.04 269);
+  --card-2: oklch(0.26 0.04 269);
+  --card-foreground: oklch(0.95 0.008 270);
+  --popover: oklch(0.245 0.04 269);
+  --popover-foreground: oklch(0.95 0.008 270);
+  --secondary: oklch(0.275 0.038 268);
+  --secondary-foreground: oklch(0.95 0.008 270);
+  --muted: oklch(0.275 0.038 268);
+  --muted-foreground: oklch(0.73 0.025 266);
+  --accent: oklch(0.29 0.04 268);
+  --accent-foreground: oklch(0.95 0.008 270);
+  --border: oklch(0.32 0.036 268);
+  --input: oklch(0.34 0.036 268);
+  --chart-3: oklch(0.6 0.08 266);
+  --chart-4: oklch(0.48 0.06 266);
+  --chart-5: oklch(0.38 0.04 266);
+  --sidebar: oklch(0.165 0.03 270);
+  --sidebar-foreground: oklch(0.95 0.008 270);
+  --sidebar-accent: oklch(0.24 0.038 269);
+  --sidebar-accent-foreground: oklch(0.99 0 0);
+  --sidebar-border: oklch(0.28 0.035 268);
+  --sidebar-muted: oklch(0.72 0.025 266);
+  --glass: oklch(0.235 0.04 269 / 0.66);
+  --glass-border: oklch(0.95 0.008 270 / 0.08);
+  --elev-1: 0 1px 2px oklch(0 0 0 / 0.25), 0 6px 18px -8px oklch(0 0 0 / 0.45);
+  --elev-2: 0 2px 6px oklch(0 0 0 / 0.3), 0 20px 44px -14px oklch(0 0 0 / 0.6);
+  --ambient-1: oklch(0.72 0.16 48 / 0.09);
+  --ambient-2: oklch(0.5 0.1 266 / 0.18);
+}
+
+/* ---- Shared surface tokens for every other theme ----
+ * The brand utilities below read these. Non-laurel themes get
+ * neutral values so the existing accents look exactly as before. */
+:root {
+  --sidebar-muted: var(--muted-foreground);
+  --glass: var(--background);
+  --glass-border: var(--border);
+  --elev-1: none;
+  --elev-2: none;
+  --ambient-1: transparent;
+  --ambient-2: transparent;
+  --brand-gradient: var(--primary);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -241,5 +364,110 @@ html[data-theme="rose"] {
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* ============================================================
+ * BRAND SURFACES — glass, depth and motion.
+ * All purely visual. Every effect is gated on the laurel theme or
+ * reads tokens that fall back to the old look on other themes.
+ * ============================================================ */
+
+@layer components {
+  /* Soft ambient light behind the whole app: two out-of-focus pools
+   * of laurel orange and navy. Fixed so it doesn't scroll. */
+  .brand-canvas {
+    background-color: var(--background);
+    background-image:
+      radial-gradient(60rem 40rem at 105% -10%, var(--ambient-1), transparent 60%),
+      radial-gradient(50rem 36rem at -10% 110%, var(--ambient-2), transparent 60%);
+    background-attachment: fixed;
+  }
+
+  /* Frosted glass for chrome that floats over content. */
+  .glass {
+    background-color: var(--glass);
+    border-color: var(--glass-border);
+    -webkit-backdrop-filter: saturate(160%) blur(16px);
+    backdrop-filter: saturate(160%) blur(16px);
+  }
+
+  .brand-gradient-text {
+    background-image: var(--brand-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .brand-wordmark {
+    font-family: var(--font-display), Georgia, serif;
+    letter-spacing: 0.01em;
+  }
+
+  /* Staggered entrance for page content. */
+  .rise-in {
+    animation: rise-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Cards: soft depth instead of a hard ring, and a gentle lift when
+ * the card is itself clickable. */
+html[data-theme="laurel"] [data-slot="card"] {
+  box-shadow: var(--elev-1);
+  --tw-ring-color: var(--glass-border);
+  transition:
+    box-shadow 200ms ease,
+    transform 200ms ease;
+}
+html[data-theme="laurel"] a[data-slot="card"]:hover,
+html[data-theme="laurel"] button[data-slot="card"]:hover,
+html[data-theme="laurel"] a:hover > [data-slot="card"] {
+  box-shadow: var(--elev-2);
+  transform: translateY(-2px);
+}
+
+/* Primary buttons: a subtle sheen from the laurel gradient and a
+ * press that feels physical. */
+html[data-theme="laurel"] [data-slot="button"].bg-primary {
+  background-image: linear-gradient(180deg, oklch(1 0 0 / 0.14), oklch(1 0 0 / 0) 60%);
+  box-shadow:
+    0 1px 0 oklch(1 0 0 / 0.18) inset,
+    0 2px 8px -2px var(--primary-soft-2);
+}
+html[data-theme="laurel"] [data-slot="button"]:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* Inputs: clearer focus so staff always know where they're typing. */
+html[data-theme="laurel"] [data-slot="input"]:focus-visible,
+html[data-theme="laurel"] [data-slot="textarea"]:focus-visible {
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+/* Thin, quiet scrollbars that match the theme. */
+html[data-theme="laurel"] * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--muted-foreground) 40%, transparent) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in {
+    animation: none;
+  }
+  html[data-theme="laurel"] [data-slot="card"],
+  html[data-theme="laurel"] [data-slot="button"] {
+    transition: none;
+    transform: none !important;
   }
 }

@@ -74,6 +74,14 @@ export const chartColors = {
     fill: "fill-teal-600",
     text: "text-teal-600",
   },
+  // Local addition: follows the active theme's accent, so charts pick
+  // up the brand colour (laurel ember / flame) without hard-coding it.
+  primary: {
+    bg: "bg-primary",
+    stroke: "stroke-primary",
+    fill: "fill-primary",
+    text: "text-primary",
+  },
 } as const satisfies {
   [color: string]: {
     [key in ColorUtility]: string

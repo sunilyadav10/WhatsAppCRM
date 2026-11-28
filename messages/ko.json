@@ -41,7 +41,10 @@
     "defaultAvatar": "아바타",
     "menuProfile": "프로필",
     "menuSettings": "설정",
-    "menuSignOut": "로그아웃"
+    "menuSignOut": "로그아웃",
+    "navGroupFrontDesk": "프런트 데스크",
+    "navGroupGrowth": "영업 및 홍보",
+    "navGroupAutomation": "자동화"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -2049,6 +2052,10 @@
         "dark": "다크"
       },
       "themes": {
+        "laurel": {
+          "name": "로렐",
+          "tagline": "StayWise 색상: 낮에는 밝게, 밤에는 짙은 네이비로."
+        },
         "violet": {
           "name": "바이올렛",
           "tagline": "자신감에 경쾌함을 더한 기본 테마입니다."
