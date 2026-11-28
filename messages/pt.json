@@ -535,6 +535,9 @@
       "summaryTitle": "Resumo do hóspede",
       "refreshSummary": "Atualizar resumo",
       "hideSummary": "Ocultar resumo",
+      "panelHint": "Um breve resumo com IA desta conversa. Não é guardado.",
+      "showMore": "Ver resumo",
+      "showLess": "Ocultar texto do resumo",
       "suggestReplies": "Sugerir respostas",
       "suggesting": "Pensando…",
       "suggestionsLabel": "Respostas sugeridas",
@@ -545,13 +548,8 @@
       "notConfigured": "A IA ainda não está configurada. Ative-a em Configurações, Assistente de IA.",
       "noMessages": "Ainda não há mensagens do hóspede para usar.",
       "unreachable": "Não foi possível acessar o assistente de IA.",
-      "checkIn": "Check-in",
-      "checkOut": "Check-out",
-      "room": "Quarto",
-      "guests": "Hóspedes",
-      "requests": "Pedidos especiais",
+      "requests": "Pedidos",
       "openQuestions": "A responder",
-      "nextStep": "Próximo passo",
       "tone": {
         "positive": "Satisfeito",
         "neutral": "Neutro",
@@ -559,11 +557,11 @@
         "upset": "Irritado"
       },
       "intent": {
-        "new_booking": "Nova reserva",
-        "change_booking": "Alteração de reserva",
         "question": "Pergunta",
-        "special_request": "Pedido especial",
+        "request": "Pedido",
+        "booking": "Reserva",
         "complaint": "Reclamação",
+        "feedback": "Comentário",
         "cancellation": "Cancelamento",
         "other": "Outro"
       }

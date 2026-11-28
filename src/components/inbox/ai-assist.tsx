@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowRight, CircleHelp, Languages, Loader2, RefreshCw, Sparkles, X } from "lucide-react";
+import { ChevronDown, CircleHelp, Languages, Loader2, RefreshCw, Sparkles, X } from "lucide-react";
 import type { GuestBrief, GuestTone } from "@/lib/ai/assist";
 import { toast } from "sonner";
 import { useCan } from "@/hooks/use-can";
@@ -49,30 +49,132 @@ const TONE_STYLE: Record<GuestTone, string> = {
   upset: "bg-red-500",
 };
 
-/**
- * On-demand guest summary at the top of the thread. Collapsed it is a
- * single quiet button; once asked for, it shows the guest's tone and
- * intent, the stay details mentioned so far, requests, unanswered
- * questions and a suggested next step. Remount per conversation (key it
- * by id) so a summary never leaks across threads.
- */
-export function AiSummaryBar({ conversationId }: { conversationId: string }) {
+// ---- shared summary state ------------------------------------------
+// The chips above the chat and the summary in the contact panel show the
+// same brief, so it lives in one small store keyed by conversation. It is
+// kept in memory only: nothing is saved, and a reload starts clean.
+
+type BriefEntry = { brief: GuestBrief | null; loading: boolean };
+const EMPTY_ENTRY: BriefEntry = { brief: null, loading: false };
+const briefs = new Map<string, BriefEntry>();
+const listeners = new Set<() => void>();
+
+function setEntry(id: string, entry: BriefEntry) {
+  briefs.set(id, entry);
+  listeners.forEach((l) => l());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function useGuestBrief(conversationId: string | null) {
   const t = useTranslations("Inbox.aiAssist");
-  const canSend = useCan("send-messages");
   const assist = useAssist();
-  const [brief, setBrief] = useState<GuestBrief | null>(null);
-  const [loading, setLoading] = useState(false);
+  const entry = useSyncExternalStore(
+    subscribe,
+    () => (conversationId ? briefs.get(conversationId) ?? EMPTY_ENTRY : EMPTY_ENTRY),
+    () => EMPTY_ENTRY,
+  );
 
   const run = useCallback(async () => {
-    if (loading) return;
-    setLoading(true);
+    if (!conversationId) return;
+    const current = briefs.get(conversationId) ?? EMPTY_ENTRY;
+    if (current.loading) return;
+    setEntry(conversationId, { ...current, loading: true });
     const data = await assist(conversationId, "summary");
-    setLoading(false);
-    if (data) {
-      if (data.brief?.summary) setBrief(data.brief);
-      else toast.error(t("failed"));
+    const latest = briefs.get(conversationId) ?? EMPTY_ENTRY;
+    if (data?.brief?.summary) {
+      setEntry(conversationId, { brief: data.brief, loading: false });
+    } else {
+      if (data) toast.error(t("failed"));
+      setEntry(conversationId, { ...latest, loading: false });
     }
-  }, [assist, conversationId, loading, t]);
+  }, [assist, conversationId, t]);
+
+  const clear = useCallback(() => {
+    if (conversationId) setEntry(conversationId, EMPTY_ENTRY);
+  }, [conversationId]);
+
+  return { ...entry, run, clear };
+}
+
+const chip =
+  "inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-foreground";
+const iconButton =
+  "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-60";
+
+function SummaryButton({ loading, onClick }: { loading: boolean; onClick: () => void }) {
+  const t = useTranslations("Inbox.aiAssist");
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={loading}
+      className="ai-cue inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium text-foreground disabled:opacity-70"
+    >
+      {loading ? (
+        <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden />
+      ) : (
+        <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
+      )}
+      {loading ? t("summarizing") : t("summarize")}
+    </button>
+  );
+}
+
+/** Summary text, requests and unanswered questions. */
+function BriefDetails({ brief }: { brief: GuestBrief }) {
+  const t = useTranslations("Inbox.aiAssist");
+  return (
+    <>
+      <p className="whitespace-pre-line text-sm leading-relaxed text-foreground">{brief.summary}</p>
+      {brief.requests.length > 0 && (
+        <div className="mt-3">
+          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{t("requests")}</p>
+          <ul className="mt-1 flex flex-wrap gap-1.5">
+            {brief.requests.map((r) => (
+              <li key={r} className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-foreground">
+                {r}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {brief.openQuestions.length > 0 && (
+        <div className="mt-3">
+          <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            {t("openQuestions")}
+          </p>
+          <ul className="mt-1 space-y-1">
+            {brief.openQuestions.map((q) => (
+              <li key={q} className="flex gap-2 text-sm text-foreground">
+                <CircleHelp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden />
+                <span className="min-w-0">{q}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * Slim bar above the chat. Before a summary exists it is one quiet
+ * button; afterwards it shows only the quick-read chips (mood, intent,
+ * language) so the chat keeps its space. The summary text itself lives in
+ * the contact panel; when that panel is closed or the screen is too
+ * narrow for it (`showText`), the bar can expand to show the text.
+ */
+export function AiSummaryBar({ conversationId, showText }: { conversationId: string; showText: boolean }) {
+  const t = useTranslations("Inbox.aiAssist");
+  const canSend = useCan("send-messages");
+  const { brief, loading, run, clear } = useGuestBrief(conversationId);
+  const [open, setOpen] = useState(false);
 
   // Viewers can't use AI (the route is agent+), so don't offer it.
   if (!canSend) return null;
@@ -80,145 +182,109 @@ export function AiSummaryBar({ conversationId }: { conversationId: string }) {
   if (!brief) {
     return (
       <div className="flex justify-center border-b border-border/60 bg-card/60 px-4 py-1.5">
-        <button
-          type="button"
-          onClick={run}
-          disabled={loading}
-          className="ai-cue inline-flex h-7 items-center gap-1.5 rounded-full border px-3 text-xs font-medium text-foreground disabled:opacity-70"
-        >
-          {loading ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden />
-          ) : (
-            <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
-          )}
-          {loading ? t("summarizing") : t("summarize")}
-        </button>
+        <SummaryButton loading={loading} onClick={run} />
       </div>
     );
   }
 
-  const facts: Array<[string, string | null]> = [
-    [t("checkIn"), brief.checkIn],
-    [t("checkOut"), brief.checkOut],
-    [t("room"), brief.roomType],
-    [t("guests"), brief.guests],
-  ];
-  const shownFacts = facts.filter((f): f is [string, string] => Boolean(f[1]));
-
   return (
-    <section
-      aria-label={t("summaryTitle")}
-      className="rise-in max-h-[45%] shrink-0 overflow-y-auto border-b border-border bg-card px-4 py-3"
-    >
-      {/* Header: title, the quick-read chips, actions. */}
-      <div className="flex items-start gap-2">
-        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-foreground/80">
+    <section aria-label={t("summaryTitle")} className="rise-in shrink-0 border-b border-border bg-card px-4 py-1.5">
+      <div className="flex items-center gap-2">
+        <Sparkles className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
+          <h3 className="mr-1 hidden shrink-0 text-[11px] sm:block font-semibold uppercase tracking-wide text-foreground/80">
             {t("summaryTitle")}
           </h3>
           {brief.tone && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-foreground">
+            <span className={cn(chip, "shrink-0")}>
               <span className={cn("h-2 w-2 rounded-full", TONE_STYLE[brief.tone])} aria-hidden />
               {t(`tone.${brief.tone}`)}
             </span>
           )}
-          {brief.intent && (
-            <span className="inline-flex items-center rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-foreground">
-              {t(`intent.${brief.intent}`)}
-            </span>
-          )}
+          {brief.intent && <span className={cn(chip, "shrink-0")}>{t(`intent.${brief.intent}`)}</span>}
           {brief.language && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-foreground">
+            <span className={cn(chip, "shrink-0")}>
               <Languages className="h-3 w-3 text-muted-foreground" aria-hidden />
               {brief.language}
             </span>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        {showText && (
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-label={open ? t("showLess") : t("showMore")}
+            title={open ? t("showLess") : t("showMore")}
+            className={iconButton}
+          >
+            <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={run}
+          disabled={loading}
+          aria-label={t("refreshSummary")}
+          title={t("refreshSummary")}
+          className={iconButton}
+        >
+          <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
+        </button>
+        <button type="button" onClick={clear} aria-label={t("hideSummary")} title={t("hideSummary")} className={iconButton}>
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      {showText && open && (
+        <div className="mt-1.5 max-h-48 overflow-y-auto pb-1.5">
+          <BriefDetails brief={brief} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * The summary text in the contact panel, below Notes. Shares its state
+ * with the bar above the chat, so asking from either place fills both.
+ */
+export function AiSummaryPanel({ conversationId }: { conversationId: string | null }) {
+  const t = useTranslations("Inbox.aiAssist");
+  const canSend = useCan("send-messages");
+  const { brief, loading, run } = useGuestBrief(conversationId);
+
+  if (!canSend || !conversationId) return null;
+
+  return (
+    <section aria-label={t("summaryTitle")} className="mt-4 border-t border-border pt-4">
+      <div className="flex items-center gap-2 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        <Sparkles className="h-3 w-3 text-primary" aria-hidden />
+        <span className="flex-1">{t("summaryTitle")}</span>
+        {brief && (
           <button
             type="button"
             onClick={run}
             disabled={loading}
             aria-label={t("refreshSummary")}
             title={t("refreshSummary")}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-60"
+            className="-my-1 inline-flex h-6 w-6 items-center justify-center rounded-md hover:bg-muted hover:text-foreground disabled:opacity-60"
           >
-            <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
+            <RefreshCw className={cn("h-3 w-3", loading && "animate-spin")} />
           </button>
-          <button
-            type="button"
-            onClick={() => setBrief(null)}
-            aria-label={t("hideSummary")}
-            title={t("hideSummary")}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        )}
       </div>
-
-      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground">{brief.summary}</p>
-
-      {shownFacts.length > 0 && (
-        <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {shownFacts.map(([label, value]) => (
-            <div key={label} className="min-w-0 rounded-lg border border-border bg-background px-2.5 py-1.5">
-              <dt className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
-              <dd className="truncate text-sm font-medium text-foreground" title={value}>
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
-      {(brief.specialRequests.length > 0 || brief.openQuestions.length > 0) && (
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          {brief.specialRequests.length > 0 && (
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                {t("requests")}
-              </p>
-              <ul className="mt-1 flex flex-wrap gap-1.5">
-                {brief.specialRequests.map((r) => (
-                  <li
-                    key={r}
-                    className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-foreground"
-                  >
-                    {r}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {brief.openQuestions.length > 0 && (
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                {t("openQuestions")}
-              </p>
-              <ul className="mt-1 space-y-1">
-                {brief.openQuestions.map((q) => (
-                  <li key={q} className="flex gap-2 text-sm text-foreground">
-                    <CircleHelp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden />
-                    <span className="min-w-0">{q}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      )}
-
-      {brief.nextStep && (
-        <div className="mt-3 flex items-start gap-2 rounded-lg border border-primary/25 bg-primary/[0.06] px-3 py-2">
-          <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
-          <p className="text-sm text-foreground">
-            <span className="font-semibold">{t("nextStep")}: </span>
-            {brief.nextStep}
-          </p>
-        </div>
-      )}
+      <div className="mt-2">
+        {brief ? (
+          <div className="rise-in rounded-lg border border-border bg-background px-3 py-2.5">
+            <BriefDetails brief={brief} />
+          </div>
+        ) : (
+          <div className="rounded-lg border border-dashed border-border px-3 py-3 text-center">
+            <p className="mb-2 text-xs text-muted-foreground">{t("panelHint")}</p>
+            <SummaryButton loading={loading} onClick={run} />
+          </div>
+        )}
+      </div>
     </section>
   );
 }

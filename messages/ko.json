@@ -535,6 +535,9 @@
       "summaryTitle": "고객 요약",
       "refreshSummary": "요약 새로 고침",
       "hideSummary": "요약 숨기기",
+      "panelHint": "이 대화의 짧은 AI 요약입니다. 저장되지 않습니다.",
+      "showMore": "요약 보기",
+      "showLess": "요약 숨기기",
       "suggestReplies": "답장 추천",
       "suggesting": "생각하는 중…",
       "suggestionsLabel": "추천 답장",
@@ -545,13 +548,8 @@
       "notConfigured": "AI가 아직 설정되지 않았습니다. 설정의 AI 어시스턴트에서 켜세요.",
       "noMessages": "아직 참고할 고객 메시지가 없습니다.",
       "unreachable": "AI 어시스턴트에 연결할 수 없습니다.",
-      "checkIn": "체크인",
-      "checkOut": "체크아웃",
-      "room": "객실",
-      "guests": "인원",
-      "requests": "특별 요청",
+      "requests": "요청 사항",
       "openQuestions": "답변 대기",
-      "nextStep": "다음 단계",
       "tone": {
         "positive": "만족",
         "neutral": "보통",
@@ -559,11 +557,11 @@
         "upset": "불만"
       },
       "intent": {
-        "new_booking": "신규 예약",
-        "change_booking": "예약 변경",
         "question": "문의",
-        "special_request": "특별 요청",
-        "complaint": "불만 제기",
+        "request": "요청",
+        "booking": "예약",
+        "complaint": "불만",
+        "feedback": "피드백",
         "cancellation": "취소",
         "other": "기타"
       }

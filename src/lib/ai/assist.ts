@@ -3,9 +3,9 @@ import { detectGuestLanguage, languageInstruction } from './language'
 
 /**
  * Agent-facing AI helpers that sit alongside the reply draft:
- *  - `summary`: a structured guest brief (summary, tone, intent, stay
- *    details, requests, open questions, next step) at the top of the
- *    thread.
+ *  - `summary`: a short guest brief (summary, tone, intent, language,
+ *    requests, open questions). The quick-read chips sit above the chat
+ *    and the text lives in the contact panel.
  *  - `suggestions`: up to three short candidate replies, shown as chips
  *    above the composer. Picking one only fills the composer.
  *
@@ -24,11 +24,11 @@ export const GUEST_TONES = ['positive', 'neutral', 'concerned', 'upset'] as cons
 export type GuestTone = (typeof GUEST_TONES)[number]
 
 export const GUEST_INTENTS = [
-  'new_booking',
-  'change_booking',
   'question',
-  'special_request',
+  'request',
+  'booking',
   'complaint',
+  'feedback',
   'cancellation',
   'other',
 ] as const
@@ -40,13 +40,8 @@ export interface GuestBrief {
   tone: GuestTone | null
   intent: GuestIntent | null
   language: string | null
-  checkIn: string | null
-  checkOut: string | null
-  roomType: string | null
-  guests: string | null
-  specialRequests: string[]
+  requests: string[]
   openQuestions: string[]
-  nextStep: string | null
 }
 
 /** Most suggestions we ever show; more than three slows the eye down. */
@@ -75,20 +70,15 @@ export function buildAssistSystemPrompt(
   const parts: string[] = []
   if (kind === 'summary') {
     parts.push(
-      'You help front-desk staff at a hotel or hospitality business catch up on a WhatsApp conversation with a guest.',
+      'You help staff at a business catch up on a WhatsApp conversation with a guest or customer.',
       'Return only a JSON object, with no code fences and nothing before or after it, using exactly these keys:\n' +
         '{\n' +
-        '  "summary": string, one or two short sentences for the staff member on what the guest wants and where things stand,\n' +
+        '  "summary": string, two or three short sentences for the staff member on what the guest wants and where things stand,\n' +
         `  "tone": one of ${GUEST_TONES.map((t) => `"${t}"`).join(', ')}, the guest's mood,\n` +
         `  "intent": one of ${GUEST_INTENTS.map((t) => `"${t}"`).join(', ')}, the main reason for the conversation,\n` +
         '  "language": string, the language the guest writes in, in English (for example "English", "Hindi"),\n' +
-        '  "checkIn": string or null, the arrival date as the guest gave it,\n' +
-        '  "checkOut": string or null, the departure date or number of nights as the guest gave it,\n' +
-        '  "roomType": string or null,\n' +
-        '  "guests": string or null, the party size (for example "2 adults, 1 child"),\n' +
-        '  "specialRequests": array of short strings (for example "late check-in", "airport pickup", "anniversary"),\n' +
-        '  "openQuestions": array of short strings, questions from the guest the business has not answered yet,\n' +
-        '  "nextStep": string or null, the single most useful thing the staff member should do next\n' +
+        '  "requests": array of short strings, things the guest has asked for,\n' +
+        '  "openQuestions": array of short strings, questions from the guest the business has not answered yet\n' +
         '}\n' +
         'Write every string value in plain English for the staff member, whatever language the guest used. ' +
         'Use null or an empty array when the conversation does not say; never guess.',
@@ -155,13 +145,8 @@ export function parseGuestBrief(raw: string, detectedLanguage: string | null = n
     intent: oneOf(obj.intent, GUEST_INTENTS),
     // Our own detection is more reliable than the model's for scripts.
     language: detectedLanguage ?? field(obj.language),
-    checkIn: field(obj.checkIn),
-    checkOut: field(obj.checkOut),
-    roomType: field(obj.roomType),
-    guests: field(obj.guests),
-    specialRequests: list(obj.specialRequests),
+    requests: list(obj.requests),
     openQuestions: list(obj.openQuestions),
-    nextStep: field(obj.nextStep),
   }
 }
 
@@ -189,13 +174,8 @@ function emptyBrief(summary: string): GuestBrief {
     tone: null,
     intent: null,
     language: null,
-    checkIn: null,
-    checkOut: null,
-    roomType: null,
-    guests: null,
-    specialRequests: [],
+    requests: [],
     openQuestions: [],
-    nextStep: null,
   }
 }
 

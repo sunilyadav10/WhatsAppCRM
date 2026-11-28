@@ -88,38 +88,37 @@ describe('suggestions language', () => {
 
 describe('parseGuestBrief', () => {
   const full = JSON.stringify({
-    summary: 'Wants a Deluxe King for 12 to 14 Dec. Price quoted.',
+    summary: 'Asked about parking and late arrival. Parking was confirmed.',
     tone: 'Positive',
-    intent: 'new booking',
+    intent: 'Question',
     language: 'English',
-    checkIn: '12 Dec',
-    checkOut: '14 Dec',
-    roomType: 'Deluxe King',
-    guests: '2 adults',
-    specialRequests: ['Late check-in', 'late check-in', 'Airport pickup'],
-    openQuestions: [],
-    nextStep: 'Confirm the booking and send payment details',
+    requests: ['Late arrival', 'late arrival', 'Quiet room'],
+    openQuestions: ['Is breakfast included?'],
   })
 
   it('reads a clean JSON brief and normalises enums and lists', () => {
     const b = parseGuestBrief(full)!
     expect(b.tone).toBe('positive')
-    expect(b.intent).toBe('new_booking')
-    expect(b.specialRequests).toEqual(['Late check-in', 'Airport pickup'])
-    expect(b.openQuestions).toEqual([])
-    expect(b.nextStep).toMatch(/Confirm the booking/)
+    expect(b.intent).toBe('question')
+    expect(b.requests).toEqual(['Late arrival', 'Quiet room'])
+    expect(b.openQuestions).toEqual(['Is breakfast included?'])
+  })
+
+  it('no longer returns booking fields', () => {
+    const b = parseGuestBrief(JSON.stringify({ summary: 'Hi', checkIn: '12 Dec', roomType: 'King' }))!
+    expect(Object.keys(b).sort()).toEqual(['intent', 'language', 'openQuestions', 'requests', 'summary', 'tone'])
   })
 
   it('tolerates code fences and prose around the JSON', () => {
-    expect(parseGuestBrief('Sure! ```json\n' + full + '\n```')!.roomType).toBe('Deluxe King')
+    expect(parseGuestBrief('Sure! ```json\n' + full + '\n```')!.tone).toBe('positive')
   })
 
   it('drops unknown enum values and placeholder strings', () => {
-    const b = parseGuestBrief(JSON.stringify({ summary: 'Hi', tone: 'ecstatic', intent: 'x', roomType: 'N/A', guests: 'null' }))!
+    const b = parseGuestBrief(JSON.stringify({ summary: 'Hi', tone: 'ecstatic', intent: 'x', language: 'N/A', requests: ['null', 'Cot'] }))!
     expect(b.tone).toBeNull()
     expect(b.intent).toBeNull()
-    expect(b.roomType).toBeNull()
-    expect(b.guests).toBeNull()
+    expect(b.language).toBeNull()
+    expect(b.requests).toEqual(['Cot'])
   })
 
   it('prefers the detected language over the model', () => {

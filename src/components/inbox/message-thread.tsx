@@ -128,6 +128,11 @@ interface MessageThreadProps {
    */
   contactPanelOpen?: boolean;
   onToggleContactPanel?: () => void;
+  /**
+   * True when the contact panel is on screen and shows the AI summary
+   * text, so the bar above the chat keeps to the quick-read chips.
+   */
+  summaryInPanel?: boolean;
 }
 
 function formatDateSeparator(dateStr: string, t: ReturnType<typeof useTranslations>, locale: string): string {
@@ -187,6 +192,7 @@ export function MessageThread({
   onRefresh,
   contactPanelOpen,
   onToggleContactPanel,
+  summaryInPanel = false,
 }: MessageThreadProps) {
   const t = useTranslations("Inbox.messageThread");
   const locale = useLocale();
@@ -1195,7 +1201,11 @@ export function MessageThread({
 
       {/* On-demand AI brief of the conversation. Keyed by id so a
           summary never carries over to another thread. */}
-      <AiSummaryBar key={conversation.id} conversationId={conversation.id} />
+      <AiSummaryBar
+        key={conversation.id}
+        conversationId={conversation.id}
+        showText={!summaryInPanel}
+      />
 
       {/* Messages Area */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4">
