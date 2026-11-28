@@ -461,8 +461,45 @@ html[data-theme="laurel"] * {
   scrollbar-color: color-mix(in oklch, var(--muted-foreground) 40%, transparent) transparent;
 }
 
+/* AI entry points: a gradient outline that marks them as special, a
+ * soft glow on hover, and a light sweep that plays twice on first
+ * render to draw the eye without nagging. Works on every theme:
+ * --brand-gradient falls back to --primary outside Laurel. */
+.ai-cue {
+  position: relative;
+  overflow: hidden;
+  border-color: transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    var(--brand-gradient) border-box;
+  transition: box-shadow 200ms ease;
+}
+.ai-cue:hover:not(:disabled) {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 18%, transparent);
+}
+.ai-cue::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklch, var(--primary) 22%, transparent) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  animation: ai-sweep 1.6s ease-in-out 0.8s 2;
+}
+@keyframes ai-sweep {
+  to {
+    transform: translateX(120%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .rise-in {
+  .rise-in,
+  .ai-cue::after {
     animation: none;
   }
   html[data-theme="laurel"] [data-slot="card"],
