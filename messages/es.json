@@ -41,7 +41,10 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configuración",
-    "menuSignOut": "Cerrar sesión"
+    "menuSignOut": "Cerrar sesión",
+    "navGroupFrontDesk": "Recepción",
+    "navGroupGrowth": "Ventas y difusión",
+    "navGroupAutomation": "Automatización"
   },
   "Header": {
     "dashboard": "Panel",
@@ -2049,6 +2052,10 @@
         "dark": "oscuro"
       },
       "themes": {
+        "laurel": {
+          "name": "Laurel",
+          "tagline": "Los colores de StayWise: claros de día, azul marino de noche."
+        },
         "violet": {
           "name": "Violeta",
           "tagline": "El predeterminado: transmite confianza con un toque divertido."

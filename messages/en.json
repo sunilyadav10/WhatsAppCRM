@@ -41,7 +41,10 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Profile",
     "menuSettings": "Settings",
-    "menuSignOut": "Sign out"
+    "menuSignOut": "Sign out",
+    "navGroupFrontDesk": "Front desk",
+    "navGroupGrowth": "Sales and outreach",
+    "navGroupAutomation": "Automation"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -2049,6 +2052,10 @@
         "dark": "dark"
       },
       "themes": {
+        "laurel": {
+          "name": "Laurel",
+          "tagline": "StayWise colours: bright by day, deep navy at night."
+        },
         "violet": {
           "name": "Violet",
           "tagline": "The default — confident, slightly playful."

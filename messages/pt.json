@@ -41,7 +41,10 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
-    "menuSignOut": "Sair"
+    "menuSignOut": "Sair",
+    "navGroupFrontDesk": "Recepção",
+    "navGroupGrowth": "Vendas e divulgação",
+    "navGroupAutomation": "Automação"
   },
   "Header": {
     "dashboard": "Painel",
@@ -2049,6 +2052,10 @@
         "dark": "escuro"
       },
       "themes": {
+        "laurel": {
+          "name": "Laurel",
+          "tagline": "As cores da StayWise: claras de dia, azul-marinho à noite."
+        },
         "violet": {
           "name": "Violeta",
           "tagline": "O padrão — transmite confiança com um toque descontraído."
