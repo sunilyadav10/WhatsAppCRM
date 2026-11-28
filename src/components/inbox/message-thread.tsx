@@ -48,6 +48,7 @@ import {
   CHAT_MEDIA_BUCKET,
   type SendMediaPayload,
 } from "./message-composer";
+import { AiSummaryBar } from "./ai-assist";
 import { deleteAccountMedia } from "@/lib/storage/upload-media";
 import { TemplatePicker } from "./template-picker";
 import { AiThreadBanner } from "./ai-thread-banner";
@@ -1191,6 +1192,10 @@ export function MessageThread({
           </DropdownMenu>
         </div>
       </div>
+
+      {/* On-demand AI brief of the conversation. Keyed by id so a
+          summary never carries over to another thread. */}
+      <AiSummaryBar key={conversation.id} conversationId={conversation.id} />
 
       {/* Messages Area */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4">

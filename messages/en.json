@@ -529,6 +529,45 @@
       "noDeals": "No deals",
       "addNotePlaceholder": "Add a note..."
     },
+    "aiAssist": {
+      "summarize": "Summarise conversation",
+      "summarizing": "Summarising…",
+      "summaryTitle": "Guest summary",
+      "refreshSummary": "Refresh summary",
+      "hideSummary": "Hide summary",
+      "suggestReplies": "Suggest replies",
+      "suggesting": "Thinking…",
+      "suggestionsLabel": "Suggested replies",
+      "useSuggestion": "Use this reply. You can edit it before sending.",
+      "moreSuggestions": "New suggestions",
+      "dismissSuggestions": "Hide suggestions",
+      "failed": "The AI assistant couldn't help with this one. Try again.",
+      "notConfigured": "AI isn't set up yet. Turn it on in Settings, AI Assistant.",
+      "noMessages": "There are no guest messages to work from yet.",
+      "unreachable": "Couldn't reach the AI assistant.",
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
+      "room": "Room",
+      "guests": "Guests",
+      "requests": "Special requests",
+      "openQuestions": "Still to answer",
+      "nextStep": "Next step",
+      "tone": {
+        "positive": "Happy",
+        "neutral": "Neutral",
+        "concerned": "Concerned",
+        "upset": "Upset"
+      },
+      "intent": {
+        "new_booking": "New booking",
+        "change_booking": "Change to booking",
+        "question": "Question",
+        "special_request": "Special request",
+        "complaint": "Complaint",
+        "cancellation": "Cancellation",
+        "other": "Other"
+      }
+    },
     "aiBanner": {
       "pausedTitle": "AI assistant is paused here",
       "activeText": "AI assistant is replying automatically",

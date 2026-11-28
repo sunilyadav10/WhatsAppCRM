@@ -55,6 +55,7 @@ import {
 import { validateInteractivePayload } from "@/lib/whatsapp/interactive";
 import type { InteractiveMessagePayload, QuickReply } from "@/types";
 import { QuickReplyPicker } from "./quick-reply-picker";
+import { AiReplySuggestions } from "./ai-assist";
 
 /** Media content types an agent can send from the composer. */
 export type ComposerMediaKind = "image" | "video" | "document" | "audio";
@@ -312,6 +313,23 @@ export function MessageComposer({
       setDrafting(false);
     }
   }, [drafting, conversationId, adjustHeight, t]);
+
+  // Drop a suggested reply into the composer, cursor at the end, so the
+  // agent can adjust it before sending.
+  const handlePickSuggestion = useCallback(
+    (suggestion: string) => {
+      setText(suggestion);
+      requestAnimationFrame(() => {
+        adjustHeight();
+        const el = textareaRef.current;
+        if (el) {
+          el.focus();
+          el.setSelectionRange(el.value.length, el.value.length);
+        }
+      });
+    },
+    [adjustHeight],
+  );
 
   // ---- Interactive message + quick replies --------------------------
 
@@ -578,6 +596,17 @@ export function MessageComposer({
             {t("templates")}
           </Button>
         </div>
+      )}
+
+      {/* AI reply suggestions: on demand only. Picking one fills the
+          composer for review; nothing is sent automatically. */}
+      {!draft && !recording && (
+        <AiReplySuggestions
+          key={conversationId}
+          conversationId={conversationId}
+          disabled={inputsDisabled}
+          onPick={handlePickSuggestion}
+        />
       )}
 
       {/* Hidden file inputs driven by the attach menu. */}

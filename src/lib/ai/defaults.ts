@@ -1,4 +1,5 @@
-import type { AiProvider } from './types'
+import type { AiProvider, ChatMessage } from './types'
+import { detectGuestLanguage, languageInstruction } from './language'
 
 // ============================================================
 // Tunables + prompt scaffold for the AI reply assistant.
@@ -55,8 +56,11 @@ export function buildSystemPrompt(args: {
   mode: 'draft' | 'auto_reply'
   /** Knowledge-base excerpts retrieved for the current question. */
   knowledge?: string[]
+  /** The conversation the reply is for. Used to pin the reply language
+   *  to the guest's; omitted, the prompt asks the model to match them. */
+  transcript?: ChatMessage[]
 }): string {
-  const { userPrompt, mode, knowledge } = args
+  const { userPrompt, mode, knowledge, transcript } = args
   const parts: string[] = [
     'You are a customer-messaging assistant for a business that uses a WhatsApp CRM. ' +
       'You are shown the recent WhatsApp conversation between the business (assistant) and a customer (user). ' +
@@ -90,6 +94,10 @@ export function buildSystemPrompt(args: {
           .join('\n\n---\n\n')}`,
     )
   }
+
+  // Last, so it outranks a business context or knowledge base written
+  // in another language.
+  parts.push(languageInstruction(transcript ? detectGuestLanguage(transcript) : null))
 
   return parts.join('\n\n')
 }

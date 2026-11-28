@@ -274,7 +274,9 @@ html[data-theme="laurel"][data-mode="light"] {
   --secondary: oklch(0.955 0.007 270);
   --secondary-foreground: oklch(0.28 0.035 268);
   --muted: oklch(0.955 0.007 270);
-  --muted-foreground: oklch(0.5 0.025 268);
+  /* Darker than the stock neutrals so secondary text (timestamps,
+   * labels, previews) stays readable on the light lobby surfaces. */
+  --muted-foreground: oklch(0.45 0.028 268);
   --accent: oklch(0.95 0.008 270);
   --accent-foreground: oklch(0.28 0.035 268);
   --border: oklch(0.915 0.008 268);
@@ -316,7 +318,7 @@ html[data-theme="laurel"][data-mode="dark"] {
   --secondary: oklch(0.275 0.038 268);
   --secondary-foreground: oklch(0.95 0.008 270);
   --muted: oklch(0.275 0.038 268);
-  --muted-foreground: oklch(0.73 0.025 266);
+  --muted-foreground: oklch(0.77 0.025 266);
   --accent: oklch(0.29 0.04 268);
   --accent-foreground: oklch(0.95 0.008 270);
   --border: oklch(0.32 0.036 268);

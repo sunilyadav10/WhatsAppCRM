@@ -529,6 +529,45 @@
       "noDeals": "Sin negocios",
       "addNotePlaceholder": "Agregar una nota..."
     },
+    "aiAssist": {
+      "summarize": "Resumir conversación",
+      "summarizing": "Resumiendo…",
+      "summaryTitle": "Resumen del huésped",
+      "refreshSummary": "Actualizar resumen",
+      "hideSummary": "Ocultar resumen",
+      "suggestReplies": "Sugerir respuestas",
+      "suggesting": "Pensando…",
+      "suggestionsLabel": "Respuestas sugeridas",
+      "useSuggestion": "Usar esta respuesta. Puedes editarla antes de enviarla.",
+      "moreSuggestions": "Nuevas sugerencias",
+      "dismissSuggestions": "Ocultar sugerencias",
+      "failed": "El asistente de IA no pudo ayudar esta vez. Inténtalo de nuevo.",
+      "notConfigured": "La IA aún no está configurada. Actívala en Ajustes, Asistente de IA.",
+      "noMessages": "Todavía no hay mensajes del huésped con los que trabajar.",
+      "unreachable": "No se pudo conectar con el asistente de IA.",
+      "checkIn": "Llegada",
+      "checkOut": "Salida",
+      "room": "Habitación",
+      "guests": "Huéspedes",
+      "requests": "Peticiones especiales",
+      "openQuestions": "Pendiente de responder",
+      "nextStep": "Siguiente paso",
+      "tone": {
+        "positive": "Contento",
+        "neutral": "Neutral",
+        "concerned": "Preocupado",
+        "upset": "Molesto"
+      },
+      "intent": {
+        "new_booking": "Nueva reserva",
+        "change_booking": "Cambio de reserva",
+        "question": "Pregunta",
+        "special_request": "Petición especial",
+        "complaint": "Queja",
+        "cancellation": "Cancelación",
+        "other": "Otro"
+      }
+    },
     "aiBanner": {
       "pausedTitle": "El asistente de IA está en pausa aquí",
       "activeText": "El asistente de IA está respondiendo automáticamente",
