@@ -16,6 +16,12 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Build with AI.** On the Automations and Flows pages, describe what
+  you want in plain words and AI drafts it. Automations open unsaved and
+  switched off in the editor; flows are saved as inactive drafts. Tags
+  are matched by name to your existing tags, anything unclear is left
+  blank for you to pick, and the usual checks run before it can be
+  switched on.
 - **Ask AI step in automations and flows.** AI can now act inside an
   automation or flow, using the account's AI settings and knowledge base:
   - *Write and send a reply*: AI writes the next WhatsApp message,

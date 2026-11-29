@@ -1241,7 +1241,8 @@
       "loadFailed": "자동화를 불러오지 못했습니다",
       "awayCardName": "부재 중",
       "awayCardDesc": "설정에서 영업시간과 부재 중 답장을 한 곳에서 설정하세요.",
-      "readyMade": "준비된 자동화"
+      "readyMade": "준비된 자동화",
+      "buildWithAi": "AI로 만들기"
     },
     "edit": {
       "loading": "불러오는 중...",
@@ -1553,7 +1554,8 @@
       "triggerKeyword": "트리거 조건: {keywords}",
       "triggerFirstInbound": "연락처의 첫 수신 메시지에서 트리거됨",
       "triggerManual": "수동 트리거",
-      "cloneFailedStatus": "복제 실패: {status}"
+      "cloneFailedStatus": "복제 실패: {status}",
+      "buildWithAi": "AI로 만들기"
     },
     "edit": {
       "notFound": "플로우를 찾을 수 없습니다.",
@@ -3412,7 +3414,10 @@
         "savedIndexFailed": "저장되었지만 의미 기반 색인에 실패했습니다({message}). 키워드 검색은 계속 작동합니다. 재색인을 사용해 다시 시도하세요.",
         "savedNotIndexed": "저장되었지만 색인에 실패했습니다({message}). 아직 문서를 검색할 수 없습니다. 재색인을 사용해 다시 시도하세요.",
         "savedKeywordOnly": "키워드 검색만으로 저장되었습니다 — 임베딩 키를 복호화할 수 없습니다(ENCRYPTION_KEY를 확인한 후 키를 다시 입력하세요)."
-      }
+      },
+      "buildKindInvalid": "kind는 automation 또는 flow여야 합니다",
+      "buildDescriptionTooShort": "무엇을 해야 하는지 한두 문장으로 설명해 주세요.",
+      "buildUnparseable": "AI가 초안으로 만들지 못했습니다. 트리거와 단계를 더 간단히 설명해 보세요."
     },
     "automations": {
       "copyName": "{name} (복사본)",
@@ -3591,5 +3596,32 @@
     "useTemplate": "사용하기",
     "utility": "유틸리티",
     "marketing": "마케팅"
+  },
+  "BuildWithAi": {
+    "build": "초안 만들기",
+    "building": "만드는 중…",
+    "cancel": "취소",
+    "tryOne": "또는 예시로 시작하기",
+    "failed": "초안을 만들지 못했습니다. 다시 시도하세요.",
+    "ready": "초안이 준비되었습니다. 검토 후 저장하고 켜세요.",
+    "readyWithIssues": "초안이 준비되었습니다. 켜기 전에 {count}개 항목을 확인해야 합니다.",
+    "automation": {
+      "title": "AI로 자동화 만들기",
+      "description": "언제 실행하고 무엇을 할지 설명하세요. AI가 편집기에 초안을 만듭니다.",
+      "placeholder": "예: 영업시간 외에 메시지가 오면 아침에 답장한다고 알리고, 영업시간 외 태그를 붙인 뒤 다음 팀원에게 배정하세요.",
+      "reviewNote": "초안은 저장되지 않고 꺼진 상태로 열립니다. 저장하고 켜기 전에는 아무것도 보내지 않습니다.",
+      "example1": "신규 고객이 처음 메시지를 보내면 환영하고 가격, 영업시간, 상담 버튼을 보여 주세요.",
+      "example2": "메시지가 오면 AI가 불만인지 판단합니다. 불만이면 불만 태그를 붙이고 팀원에게 배정하고, 아니면 AI가 답합니다.",
+      "example3": "누군가 가격이나 비용을 말하면 가격표로 답하고 예약할지 물어보세요."
+    },
+    "flow": {
+      "title": "AI로 플로우 만들기",
+      "description": "원하는 대화를 설명하세요. AI가 노드를 만들고 연결합니다.",
+      "placeholder": "예: 누군가 \"예약\"이라고 쓰면 이름, 날짜, 인원을 묻고 요약과 함께 팀에 넘기세요.",
+      "reviewNote": "초안은 비활성 플로우로 저장됩니다. 편집기에서 검토한 뒤 활성화하세요.",
+      "example1": "누군가 \"예약\"이라고 쓰면 이름, 날짜, 인원을 묻고 요약과 함께 팀에 넘기세요.",
+      "example2": "신규 고객에게 영업, 지원, 기타 버튼으로 필요한 것을 묻고 짧은 설명을 받은 뒤 팀에 넘기세요.",
+      "example3": "누군가 \"도움\"이라고 쓰면 AI가 답한 뒤 예/아니오 버튼으로 해결되었는지 묻고, 아니오면 팀에 넘기세요."
+    }
   }
 }

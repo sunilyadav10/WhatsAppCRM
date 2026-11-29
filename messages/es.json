@@ -1241,7 +1241,8 @@
       "loadFailed": "No se pudieron cargar las automatizaciones",
       "awayCardName": "Fuera de la oficina",
       "awayCardDesc": "Configura tu horario y una respuesta de ausencia en Ajustes.",
-      "readyMade": "Prediseñadas"
+      "readyMade": "Prediseñadas",
+      "buildWithAi": "Crear con IA"
     },
     "edit": {
       "loading": "Cargando...",
@@ -1553,7 +1554,8 @@
       "triggerKeyword": "Se activa con: {keywords}",
       "triggerFirstInbound": "Se activa con el primer mensaje entrante de un contacto",
       "triggerManual": "Activación manual",
-      "cloneFailedStatus": "Error al clonar: {status}"
+      "cloneFailedStatus": "Error al clonar: {status}",
+      "buildWithAi": "Crear con IA"
     },
     "edit": {
       "notFound": "Flujo no encontrado.",
@@ -3412,7 +3414,10 @@
         "savedIndexFailed": "Guardado, pero la indexación semántica falló ({message}). La búsqueda por palabras clave sigue funcionando; usa Reindexar para reintentar.",
         "savedNotIndexed": "Guardado, pero la indexación falló ({message}). El documento aún no aparece en las búsquedas; usa Reindexar para reintentar.",
         "savedKeywordOnly": "Guardado solo con búsqueda por palabras clave: no se pudo descifrar tu clave de embeddings (revisa ENCRYPTION_KEY y vuelve a ingresar la clave)."
-      }
+      },
+      "buildKindInvalid": "kind debe ser automation o flow",
+      "buildDescriptionTooShort": "Describe en una o dos frases lo que debe hacer.",
+      "buildUnparseable": "La IA no pudo convertir eso en un borrador. Describe el disparador y los pasos de forma más sencilla."
     },
     "automations": {
       "copyName": "{name} (Copia)",
@@ -3591,5 +3596,32 @@
     "useTemplate": "Usar esta",
     "utility": "Utilidad",
     "marketing": "Marketing"
+  },
+  "BuildWithAi": {
+    "build": "Crear borrador",
+    "building": "Creando…",
+    "cancel": "Cancelar",
+    "tryOne": "O empieza con un ejemplo",
+    "failed": "No se pudo crear el borrador. Inténtalo de nuevo.",
+    "ready": "Borrador listo. Revísalo, guárdalo y actívalo.",
+    "readyWithIssues": "Borrador listo. {count, plural, =1 {Una cosa necesita} other {# cosas necesitan}} tu atención antes de activarlo.",
+    "automation": {
+      "title": "Crear una automatización con IA",
+      "description": "Describe cuándo debe ejecutarse y qué debe hacer. La IA la prepara en el editor.",
+      "placeholder": "Por ejemplo: Cuando alguien escriba fuera del horario, dile que responderemos por la mañana, etiquétalo como Fuera de horario y asigna el chat al siguiente compañero.",
+      "reviewNote": "El borrador se abre sin guardar y desactivado. No se envía nada hasta que lo guardes y lo actives.",
+      "example1": "Cuando un cliente nuevo escriba por primera vez, dale la bienvenida y ofrece botones de Precios, Horario y Hablar con nosotros.",
+      "example2": "Cuando llegue un mensaje, que la IA decida si es una queja. Si sí, etiqueta Queja y asígnalo a un compañero; si no, que responda la IA.",
+      "example3": "Cuando alguien diga precio o costo, responde con la lista de precios y pregunta si quiere reservar."
+    },
+    "flow": {
+      "title": "Crear un flujo con IA",
+      "description": "Describe la conversación que quieres. La IA crea los nodos y los conecta.",
+      "placeholder": "Por ejemplo: Cuando alguien escriba \"reservar\", pide nombre, fecha y número de personas y pasa el chat al equipo con un resumen.",
+      "reviewNote": "El borrador se guarda como flujo inactivo. Revísalo en el editor y actívalo cuando estés conforme.",
+      "example1": "Cuando alguien escriba \"reservar\", pide nombre, fecha y número de personas y pásalo al equipo con un resumen.",
+      "example2": "Pregunta a los clientes nuevos qué necesitan con botones Ventas, Soporte y Otro. Recoge una breve descripción y pásalo al equipo.",
+      "example3": "Cuando alguien escriba \"ayuda\", que la IA responda y luego pregunte si se resolvió con botones Sí y No. Si No, pásalo al equipo."
+    }
   }
 }

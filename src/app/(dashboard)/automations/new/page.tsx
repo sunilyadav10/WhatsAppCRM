@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, useMemo } from "react"
+import { Suspense, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 
 import {
@@ -11,6 +11,8 @@ import {
 import { AUTOMATION_TEMPLATES, type TemplateSlug } from "@/lib/automations/templates"
 import { browserTimeZone, withConditionTimezone } from "@/lib/automations/time-of-day"
 import type { AutomationStepType, AutomationTriggerType } from "@/types"
+import { AI_AUTOMATION_DRAFT_KEY } from "@/components/ai/build-with-ai-dialog"
+import type { AutomationDraft, AutomationDraftStep } from "@/lib/ai/build-draft"
 
 // `useSearchParams` requires a Suspense boundary or the production build
 // bails to CSR and errors out. Thin wrapper supplies it; the inner
@@ -26,6 +28,26 @@ export default function NewAutomationPage() {
 function NewAutomationPageInner() {
   const params = useSearchParams()
   const template = params.get("template") as TemplateSlug | null
+  const fromAi = params.get("draft") === "ai"
+  // A Build with AI draft is handed over in sessionStorage (it can be
+  // larger than a URL should carry). Read it after mount so the server
+  // render and the first client render match, then open the builder.
+  const [aiInitial, setAiInitial] = useState<BuilderInitial | null | undefined>(undefined)
+  useEffect(() => {
+    if (!fromAi) return
+    let next: BuilderInitial | null = null
+    try {
+      const raw = sessionStorage.getItem(AI_AUTOMATION_DRAFT_KEY)
+      if (raw) {
+        next = fromAiDraft(JSON.parse(raw) as AutomationDraft)
+        sessionStorage.removeItem(AI_AUTOMATION_DRAFT_KEY)
+      }
+    } catch {
+      next = null
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of browser-only storage
+    setAiInitial(next)
+  }, [fromAi])
 
   const initial: BuilderInitial = useMemo(() => {
     if (template && AUTOMATION_TEMPLATES[template]) {
@@ -61,7 +83,33 @@ function NewAutomationPageInner() {
     }
   }, [template])
 
+  if (fromAi) {
+    if (aiInitial === undefined) return null
+    return <AutomationBuilder key="ai-draft" initial={aiInitial ?? initial} />
+  }
   return <AutomationBuilder initial={initial} />
+}
+
+function fromAiDraft(d: AutomationDraft): BuilderInitial | null {
+  if (!d || !Array.isArray(d.steps)) return null
+  const convert = (steps: AutomationDraftStep[]): BuilderStep[] =>
+    steps.map((s) => ({
+      cid: uid(),
+      step_type: s.step_type as AutomationStepType,
+      step_config: s.step_config ?? {},
+      branches:
+        s.step_type === "condition"
+          ? { yes: convert(s.branches?.yes ?? []), no: convert(s.branches?.no ?? []) }
+          : undefined,
+    }))
+  return {
+    name: d.name ?? "",
+    description: d.description ?? "",
+    trigger_type: (d.trigger_type as AutomationTriggerType) ?? "new_message_received",
+    trigger_config: d.trigger_config ?? {},
+    is_active: false,
+    steps: convert(d.steps),
+  }
 }
 
 interface SeedRow {

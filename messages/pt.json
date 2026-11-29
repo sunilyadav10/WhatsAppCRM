@@ -1241,7 +1241,8 @@
       "loadFailed": "Falha ao carregar as automações",
       "awayCardName": "Fora do escritório",
       "awayCardDesc": "Defina seu horário e uma resposta de ausência em Configurações.",
-      "readyMade": "Prontas"
+      "readyMade": "Prontas",
+      "buildWithAi": "Criar com IA"
     },
     "edit": {
       "loading": "Carregando...",
@@ -1553,7 +1554,8 @@
       "triggerKeyword": "Acionado por: {keywords}",
       "triggerFirstInbound": "Acionado pela primeira mensagem recebida de um contato",
       "triggerManual": "Acionamento manual",
-      "cloneFailedStatus": "Falha ao clonar: {status}"
+      "cloneFailedStatus": "Falha ao clonar: {status}",
+      "buildWithAi": "Criar com IA"
     },
     "edit": {
       "notFound": "Fluxo não encontrado.",
@@ -3412,7 +3414,10 @@
         "savedIndexFailed": "Salvo, mas a indexação semântica falhou ({message}). A busca por palavras-chave continua funcionando; use Reindexar para tentar novamente.",
         "savedNotIndexed": "Salvo, mas a indexação falhou ({message}). O documento ainda não pode ser encontrado na busca; use Reindexar para tentar novamente.",
         "savedKeywordOnly": "Salvo apenas com busca por palavras-chave — não foi possível descriptografar sua chave de embeddings (verifique a ENCRYPTION_KEY e informe a chave novamente)."
-      }
+      },
+      "buildKindInvalid": "kind deve ser automation ou flow",
+      "buildDescriptionTooShort": "Descreva em uma ou duas frases o que deve fazer.",
+      "buildUnparseable": "A IA não conseguiu transformar isso em um rascunho. Descreva o gatilho e os passos de forma mais simples."
     },
     "automations": {
       "copyName": "{name} (Cópia)",
@@ -3591,5 +3596,32 @@
     "useTemplate": "Usar este",
     "utility": "Utilidade",
     "marketing": "Marketing"
+  },
+  "BuildWithAi": {
+    "build": "Criar rascunho",
+    "building": "Criando…",
+    "cancel": "Cancelar",
+    "tryOne": "Ou comece com um exemplo",
+    "failed": "Não foi possível criar o rascunho. Tente novamente.",
+    "ready": "Rascunho pronto. Revise, salve e ative.",
+    "readyWithIssues": "Rascunho pronto. {count, plural, =1 {Um item precisa} other {# itens precisam}} da sua atenção antes de ativar.",
+    "automation": {
+      "title": "Criar uma automação com IA",
+      "description": "Descreva quando deve rodar e o que deve fazer. A IA monta no editor.",
+      "placeholder": "Por exemplo: Quando alguém escrever fora do horário, diga que responderemos de manhã, marque como Fora do horário e atribua a conversa ao próximo colega.",
+      "reviewNote": "O rascunho abre sem salvar e desativado. Nada é enviado até você salvar e ativar.",
+      "example1": "Quando um cliente novo escrever pela primeira vez, dê boas-vindas e ofereça botões Preços, Horário e Falar conosco.",
+      "example2": "Quando chegar uma mensagem, a IA decide se é uma reclamação. Se sim, marque Reclamação e atribua a um colega; se não, a IA responde.",
+      "example3": "Quando alguém disser preço ou valor, responda com a tabela de preços e pergunte se quer reservar."
+    },
+    "flow": {
+      "title": "Criar um fluxo com IA",
+      "description": "Descreva a conversa que você quer. A IA cria os nós e os conecta.",
+      "placeholder": "Por exemplo: Quando alguém escrever \"reservar\", peça nome, data e número de pessoas e passe a conversa para a equipe com um resumo.",
+      "reviewNote": "O rascunho é salvo como fluxo inativo. Revise no editor e ative quando estiver satisfeito.",
+      "example1": "Quando alguém escrever \"reservar\", peça nome, data e número de pessoas e passe para a equipe com um resumo.",
+      "example2": "Pergunte aos clientes novos o que precisam com botões Vendas, Suporte e Outro. Colete uma breve descrição e passe para a equipe.",
+      "example3": "Quando alguém escrever \"ajuda\", a IA responde e depois pergunta se resolveu com botões Sim e Não. Se Não, passe para a equipe."
+    }
   }
 }

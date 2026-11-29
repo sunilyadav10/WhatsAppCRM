@@ -20,6 +20,7 @@ import {
   UtensilsCrossed,
   BedDouble,
   ConciergeBell,
+  Sparkles,
 } from "lucide-react"
 
 import { createClient } from "@/lib/supabase/client"
@@ -50,6 +51,7 @@ import { cn } from "@/lib/utils"
 import { matchesFilter, usesFor, type LibraryFilter } from "@/lib/library/tags"
 import { LibraryFilterBar, LibraryTagLine } from "@/components/library/library-filter"
 import Link from "next/link"
+import { BuildWithAiDialog } from "@/components/ai/build-with-ai-dialog"
 
 const TEMPLATE_ORDER: TemplateSlug[] = [
   "welcome_message",
@@ -83,6 +85,7 @@ export default function AutomationsPage() {
   const [pendingDelete, setPendingDelete] = useState<Automation | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [libraryOpen, setLibraryOpen] = useState<boolean | null>(null)
+  const [buildOpen, setBuildOpen] = useState(false)
   const [filter, setFilter] = useState<LibraryFilter>({ industry: "all", use: "all" })
   const libraryUses = useMemo(() => usesFor(TEMPLATE_TAGS, filter.industry), [filter.industry])
   const libraryItems = useMemo(
@@ -204,6 +207,15 @@ export default function AutomationsPage() {
           <GatedButton
             canAct={canCreate}
             gateReason={tGate("reasons.createAutomations")}
+            variant="outline"
+            onClick={() => setBuildOpen(true)}
+          >
+            <Sparkles className="h-4 w-4" />
+            {t("buildWithAi")}
+          </GatedButton>
+          <GatedButton
+            canAct={canCreate}
+            gateReason={tGate("reasons.createAutomations")}
             onClick={() => router.push("/automations/new")}
             className="bg-primary text-primary-foreground hover:bg-primary/90"
           >
@@ -313,6 +325,8 @@ export default function AutomationsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <BuildWithAiDialog kind="automation" open={buildOpen} onOpenChange={setBuildOpen} />
     </div>
   )
 }

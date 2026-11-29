@@ -1241,7 +1241,8 @@
       "loadFailed": "Failed to load automations",
       "awayCardName": "Out of Office",
       "awayCardDesc": "Set your opening hours and one away reply in Settings.",
-      "readyMade": "Ready-made"
+      "readyMade": "Ready-made",
+      "buildWithAi": "Build with AI"
     },
     "edit": {
       "loading": "Loading...",
@@ -1553,7 +1554,8 @@
       "triggerKeyword": "Triggers on: {keywords}",
       "triggerFirstInbound": "Triggers on a contact's first-ever inbound message",
       "triggerManual": "Manual trigger",
-      "cloneFailedStatus": "Clone failed: {status}"
+      "cloneFailedStatus": "Clone failed: {status}",
+      "buildWithAi": "Build with AI"
     },
     "edit": {
       "notFound": "Flow not found.",
@@ -3412,7 +3414,10 @@
         "savedIndexFailed": "Saved, but semantic indexing failed ({message}). Lexical search still works; use Reindex to retry.",
         "savedNotIndexed": "Saved, but indexing failed ({message}). The document is not searchable yet; use Reindex to retry.",
         "savedKeywordOnly": "Saved with keyword search only — your embeddings key could not be decrypted (check ENCRYPTION_KEY, then re-enter the key)."
-      }
+      },
+      "buildKindInvalid": "kind must be automation or flow",
+      "buildDescriptionTooShort": "Describe what it should do in a sentence or two.",
+      "buildUnparseable": "The AI could not turn that into a draft. Try describing the trigger and the steps more plainly."
     },
     "automations": {
       "copyName": "{name} (Copy)",
@@ -3591,5 +3596,32 @@
     "useTemplate": "Use this",
     "utility": "Utility",
     "marketing": "Marketing"
+  },
+  "BuildWithAi": {
+    "build": "Build draft",
+    "building": "Building…",
+    "cancel": "Cancel",
+    "tryOne": "Or start from an example",
+    "failed": "Couldn't build a draft. Try again.",
+    "ready": "Draft ready. Review it, then save and switch it on.",
+    "readyWithIssues": "Draft ready. {count, plural, =1 {One thing needs} other {# things need}} your attention before it can be switched on.",
+    "automation": {
+      "title": "Build an automation with AI",
+      "description": "Describe when it should run and what it should do. AI drafts it in the editor.",
+      "placeholder": "For example: When someone writes outside business hours, tell them we will reply in the morning, tag them as After hours and assign the chat to the next teammate.",
+      "reviewNote": "The draft opens unsaved and switched off. Nothing is sent until you save and switch it on.",
+      "example1": "When a new customer writes for the first time, welcome them and offer buttons for Prices, Opening hours and Talk to us.",
+      "example2": "When a message arrives, let AI decide if it is a complaint. If yes, tag Complaint and assign it to a teammate; if not, let AI answer.",
+      "example3": "When someone says price or cost, reply with our price list and ask if they want to book."
+    },
+    "flow": {
+      "title": "Build a flow with AI",
+      "description": "Describe the conversation you want. AI drafts the nodes and links them.",
+      "placeholder": "For example: When someone writes \"book\", ask for their name, date and number of people, then pass the chat to the team with a summary.",
+      "reviewNote": "The draft is saved as an inactive flow. Review it in the editor and activate it when you are happy.",
+      "example1": "When someone writes \"book\", ask for their name, date and number of people, then hand over to the team with a summary.",
+      "example2": "Ask new customers what they need with buttons for Sales, Support and Other. Collect a short description and hand over to the team.",
+      "example3": "When someone writes \"help\", let AI answer their question, then ask if that solved it with Yes and No buttons. If No, hand over to the team."
+    }
   }
 }
