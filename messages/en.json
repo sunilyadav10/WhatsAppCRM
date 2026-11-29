@@ -3020,7 +3020,9 @@
     },
     "media": {
       "idRequired": "Media ID is required",
-      "fetchFailed": "Failed to fetch media"
+      "fetchFailed": "Failed to fetch media",
+      "notFound": "This file could not be found, or you don't have access to it.",
+      "pathInvalid": "This file address isn't valid."
     },
     "react": {
       "idEmojiRequired": "message_id and emoji are required",

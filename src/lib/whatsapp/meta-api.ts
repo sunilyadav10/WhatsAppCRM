@@ -11,6 +11,7 @@
 
 import { isBusinessScopedUserId } from './wa-identity'
 import { getT } from '@/lib/i18n/translate'
+import { toMetaFetchableUrl } from '@/lib/storage/sign-chat-media'
 
 const ti = getT('Validation.interactive')
 
@@ -431,8 +432,10 @@ export interface SendMediaMessageArgs {
   accessToken: string
   to: string
   kind: MediaKind
-  /** Public URL Meta fetches at send time. */
+  /** URL Meta fetches at send time. Chat-media links are signed first. */
   link: string
+  /** Sending account. Only its own private files are signed for Meta. */
+  mediaAccountId?: string
   /** Optional caption — Meta caps at 1024 chars. Documents + images + videos accept it; audio does NOT. */
   caption?: string
   /** Document-only. Shown in the recipient's chat as the file name. Ignored for image/video/audio. */
@@ -455,14 +458,16 @@ export interface SendMediaMessageArgs {
 export async function sendMediaMessage(
   args: SendMediaMessageArgs,
 ): Promise<MetaSendResult> {
-  const { phoneNumberId, accessToken, to, kind, link, caption, filename, contextMessageId } = args
+  const { phoneNumberId, accessToken, to, kind, link, caption, filename, contextMessageId, mediaAccountId } = args
   if (!link) throw new Error('sendMediaMessage requires a link.')
   const url = `${META_API_BASE}/${phoneNumberId}/messages`
+  // Customer media lives in a private bucket; give Meta a signed link.
+  const fetchableLink = await toMetaFetchableUrl(link, mediaAccountId)
 
   // Audio accepts neither caption nor filename per Meta's spec — adding
   // either yields a 400. image/video/document accept a caption; only
   // document accepts a filename.
-  const media: Record<string, unknown> = { link }
+  const media: Record<string, unknown> = { link: fetchableLink }
   if (caption && kind !== 'audio') media.caption = caption
   if (kind === 'document' && filename) media.filename = filename
 
@@ -524,6 +529,8 @@ export interface SendTemplateMessageArgs {
   messageParams?: SendTimeParams
   /** Meta's message_id of the message being replied to. */
   contextMessageId?: string
+  /** Sending account. Only its own private header files are signed for Meta. */
+  mediaAccountId?: string
 }
 
 /**
@@ -559,12 +566,20 @@ export async function sendTemplateMessage(
   }
 
   if (template) {
+    // Header images/videos/documents uploaded through the app sit in the
+    // private chat-media bucket; Meta needs a signed link to fetch them.
+    const isMediaHeader = !!template.header_type && template.header_type !== 'text'
+    const rawHeaderUrl = messageParams?.headerMediaUrl ?? template.header_media_url ?? undefined
+    const headerMediaUrl =
+      isMediaHeader && rawHeaderUrl
+        ? await toMetaFetchableUrl(rawHeaderUrl, args.mediaAccountId)
+        : messageParams?.headerMediaUrl
     const components = buildSendComponents(template, {
       // Legacy callers pass body values in `params`; fold them into
       // `messageParams.body` so the new path covers them too.
       body: messageParams?.body ?? params,
       headerText: messageParams?.headerText,
-      headerMediaUrl: messageParams?.headerMediaUrl,
+      headerMediaUrl,
       headerMediaId: messageParams?.headerMediaId,
       buttonParams: messageParams?.buttonParams,
     })

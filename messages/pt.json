@@ -3020,7 +3020,9 @@
     },
     "media": {
       "idRequired": "O ID da mídia é obrigatório",
-      "fetchFailed": "Falha ao buscar a mídia"
+      "fetchFailed": "Falha ao buscar a mídia",
+      "notFound": "Este arquivo não foi encontrado ou você não tem acesso a ele.",
+      "pathInvalid": "O endereço deste arquivo não é válido."
     },
     "react": {
       "idEmojiRequired": "message_id e emoji são obrigatórios",
