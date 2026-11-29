@@ -2980,6 +2980,7 @@
       "tokenUndecryptable": "Stored access token can't be decrypted — likely ENCRYPTION_KEY changed. Re-enter the token to repair.",
       "phoneCheckFailed": "Phone metadata check failed: {message}",
       "wabaNoApps": "WABA has no subscribed apps. Re-save the configuration to subscribe.",
+      "notOnCloudApi": "Meta reports this number as {status} on {platform}, not connected to the Cloud API, so it receives no messages. Enter the two-step verification PIN above and save to register it.",
       "wabaCheckFailed": "WABA subscription check failed: {message}",
       "noWabaId": "No WABA ID on file — webhooks can't be wired without it. Add it in the form and re-save."
     },

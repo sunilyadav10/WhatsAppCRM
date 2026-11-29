@@ -2980,6 +2980,7 @@
       "tokenUndecryptable": "Não é possível descriptografar o token de acesso salvo — provavelmente a ENCRYPTION_KEY mudou. Informe o token novamente para corrigir.",
       "phoneCheckFailed": "Falha na verificação dos dados do número: {message}",
       "wabaNoApps": "O WABA não tem apps inscritos. Salve a configuração novamente para inscrevê-lo.",
+      "notOnCloudApi": "A Meta informa que este número está {status} em {platform}, sem conexão com a Cloud API, então ele não recebe mensagens. Digite o PIN de verificação em duas etapas acima e salve para registrá-lo.",
       "wabaCheckFailed": "Falha na verificação da inscrição do WABA: {message}",
       "noWabaId": "Nenhum WABA ID registrado — os webhooks não podem ser conectados sem ele. Adicione-o no formulário e salve novamente."
     },

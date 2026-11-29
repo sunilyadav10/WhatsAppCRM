@@ -213,6 +213,24 @@ export function explainMetaError(
     )
   }
 
+  // Meta's newer account model: the number's WhatsApp account no longer
+  // exposes phone_numbers / subscribed_apps; its linked Messaging Account
+  // does. Typing the WhatsApp account ID fails with "nonexisting field".
+  if (
+    code === 100 &&
+    (step === 'waba_phone_numbers' || step === 'subscribe_waba' || step === 'subscribed_apps') &&
+    /nonexisting field/i.test(err.message)
+  ) {
+    return build(
+      `Meta has no phone numbers or app subscriptions on ${withId(target.noun, target.id)}. ` +
+        'This account probably uses Meta’s newer setup, where those live on the linked Messaging ' +
+        'Account. Use the Messaging Account ID instead (WhatsApp Manager → Account tools, or the ' +
+        'account shown for this number in Business Settings → WhatsApp accounts).',
+      'waba_id',
+      'user',
+    )
+  }
+
   if (code === 100) {
     if (step === 'register' && /pin/i.test(err.message)) {
       return build(
