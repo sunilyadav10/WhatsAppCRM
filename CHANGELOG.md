@@ -15,6 +15,18 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Share your number.** **Settings > WhatsApp** now gives you a wa.me
+  chat link with an optional ready-made message, a QR code to download
+  for print and the front desk, and a floating chat button for your
+  website (pick text, colour and side, then copy the code). Adds the
+  `qrcode` package, which draws the QR code in the browser so the link
+  never leaves the app.
+- **Contact export.** Admins can download every contact as CSV from the
+  Contacts page, with tags, opt-out state and custom fields. The first
+  columns match the import format, so the file can be imported again.
+  Cells that a spreadsheet would run as a formula are made safe.
+- **Outside business hours** condition for automations, using the hours
+  from **Settings > Inbox**.
 - **New chat from the inbox.** The new chat button finds a contact or
   takes a new number (with country code) and opens the chat. A chat with
   no customer message yet asks for a template, as WhatsApp requires.
@@ -38,6 +50,11 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Docker host.
 
 ### Changed
+
+- **One away reply.** The "Out of Office" automation template is gone,
+  because it duplicated the away message and could send customers two
+  replies. Its card on Automations now opens **Settings > Inbox**, where
+  business hours and the away message live.
 
 - Customer media is private; the app and Meta get short-lived links.
 - Round-robin assignment now spreads conversations across online

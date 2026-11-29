@@ -638,7 +638,11 @@
       "toastBulkDeleted": "{count} contacts deleted",
       "filterByTag": "Filter by {name}",
       "removeTagFilter": "Remove {name} filter",
-      "selectContact": "Select {name}"
+      "selectContact": "Select {name}",
+      "exportBtn": "Export CSV",
+      "exportDone": "Exported {count, plural, one {# contact} other {# contacts}}",
+      "exportTruncated": "Exported the first {count} contacts. Filter or split your list to export the rest.",
+      "exportFailed": "Couldn't export contacts. Try again."
     },
     "form": {
       "addTitle": "Add Contact",
@@ -1230,7 +1234,9 @@
         "duplicateError": "Failed to duplicate",
         "deleteError": "Failed to delete"
       },
-      "loadFailed": "Failed to load automations"
+      "loadFailed": "Failed to load automations",
+      "awayCardName": "Out of Office",
+      "awayCardDesc": "Set your opening hours and one away reply in Settings."
     },
     "edit": {
       "loading": "Loading...",
@@ -1406,7 +1412,8 @@
           "tag_presence": "Tag presence",
           "contact_field": "Contact field",
           "message_content": "Message content",
-          "time_of_day": "Time of day"
+          "time_of_day": "Time of day",
+          "outside_business_hours": "Outside business hours"
         },
         "operandLabel": "Operand",
         "placeholderTime": "HH:mm-HH:mm",
@@ -1425,7 +1432,8 @@
         "matchExact": "Exact",
         "waitForReply": "Wait for reply before continuing",
         "waitForReplyHint": "Pauses here until the customer taps a button or replies (up to 24h). The steps after this one, including If/Else on message content, then use their reply.",
-        "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed."
+        "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed.",
+        "businessHoursHint": "Uses the opening hours from Settings > Inbox. No value needed."
       },
       "preview": {
         "noText": "no text yet",
@@ -2520,6 +2528,33 @@
       "removeUseDefault": "Remove and use the default",
       "removed": "Sender removed",
       "removeFailed": "Could not remove the sender"
+    },
+    "share": {
+      "title": "Share your number",
+      "description": "Give customers an easy way to start a chat: a link, a QR code, or a button for your website.",
+      "notConnected": "Connect your WhatsApp number first. The link, QR code and button appear here once it is connected.",
+      "prefill": "Ready-made message (optional)",
+      "prefillPlaceholder": "Hi, I'd like to know more about...",
+      "prefillHint": "Customers see this text already typed when the chat opens. They can change it before sending.",
+      "link": "Chat link",
+      "copy": "Copy",
+      "copiedLink": "Link copied",
+      "qrAlt": "QR code that opens a WhatsApp chat with your business",
+      "qrTitle": "QR code",
+      "qrHint": "Print it on menus, receipts, posters or the front desk. Scanning it opens a chat with you.",
+      "download": "Download PNG",
+      "buttonTitle": "Chat button for your website",
+      "buttonHint": "Paste this code just before the closing body tag of your website. It adds a floating button that opens a chat with you.",
+      "buttonLabel": "Button text",
+      "buttonColor": "Colour",
+      "buttonPosition": "Position",
+      "right": "Bottom right",
+      "left": "Bottom left",
+      "preview": "Preview",
+      "copyCode": "Copy code",
+      "copiedCode": "Code copied",
+      "defaultLabel": "Chat with us",
+      "copyFailed": "Copy failed"
     }
   },
   "SignupPage": {
@@ -2757,11 +2792,6 @@
       "name": "Welcome Message",
       "description": "Auto-reply to first-time contacts with a greeting.",
       "text": "Hi! 👋 Thanks for reaching out. We'll get back to you shortly."
-    },
-    "out_of_office": {
-      "name": "Out of Office",
-      "description": "Auto-reply during off-hours so nobody is left waiting.",
-      "text": "Thanks for your message! Our team is offline right now (9am–6pm) and will reply first thing tomorrow."
     },
     "lead_qualifier": {
       "name": "Lead Qualifier",

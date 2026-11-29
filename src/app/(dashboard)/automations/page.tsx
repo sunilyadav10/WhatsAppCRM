@@ -43,17 +43,16 @@ import {
 import { AUTOMATION_TEMPLATES, type TemplateSlug } from "@/lib/automations/templates"
 import { triggerMeta, formatRelative, isKnownTrigger } from "@/lib/automations/trigger-meta"
 import { cn } from "@/lib/utils"
+import Link from "next/link"
 
 const TEMPLATE_ORDER: TemplateSlug[] = [
   "welcome_message",
-  "out_of_office",
   "lead_qualifier",
   "follow_up_reminder",
 ]
 
 const TEMPLATE_ICON: Record<TemplateSlug, typeof Zap> = {
   welcome_message: MessageCircle,
-  out_of_office: Clock,
   lead_qualifier: Users,
   follow_up_reminder: PhoneCall,
 }
@@ -200,6 +199,19 @@ export default function AutomationsPage() {
                 </button>
               )
             })}
+            {/* Away replies live in Settings > Inbox with the business
+                hours, so there is one place to set them and customers
+                never get two out-of-office messages. */}
+            <Link
+              href="/settings?tab=inbox"
+              className="group flex flex-col items-start rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/50 hover:bg-card/80"
+            >
+              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary/15">
+                <Clock className="h-5 w-5" />
+              </div>
+              <div className="text-sm font-semibold text-foreground">{t("awayCardName")}</div>
+              <p className="mt-1 text-xs text-muted-foreground">{t("awayCardDesc")}</p>
+            </Link>
           </div>
         </section>
       )}
