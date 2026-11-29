@@ -176,8 +176,29 @@ export async function GET() {
     (checks.waba_subscribed_to_app ?? false) &&
     (checks.meta_cloud_api_connected ?? checks.locally_marked_registered)
 
+  // Persist the outcome so the settings page can show "working /
+  // broken, last checked at" without re-asking Meta on every load
+  // (migration 061). RLS limits this to admins; a viewer's run still
+  // returns the result, it just isn't saved.
+  const checkedAt = new Date().toISOString()
+  const status: 'working' | 'broken' = live ? 'working' : 'broken'
+  const { error: saveError } = await supabase
+    .from('whatsapp_config')
+    .update({
+      last_check_at: checkedAt,
+      last_check_status: status,
+      last_check_detail: { checks, errors },
+    })
+    .eq('account_id', accountId)
+  if (saveError) {
+    console.warn('[verify-registration] Could not store the check result:', saveError.message)
+  }
+
   return NextResponse.json({
     live,
+    status,
+    checked_at: checkedAt,
+    last_inbound_at: config.last_inbound_at ?? null,
     checks,
     errors,
     last_registration_error: config.last_registration_error ?? null,

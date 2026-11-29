@@ -313,6 +313,14 @@ export interface WhatsAppConfig {
   subscribed_apps_at?: string;
   /** Last error from /register; cleared on success. */
   last_registration_error?: string;
+  /** When the connection check last ran (migration 061). */
+  last_check_at?: string | null;
+  /** Outcome of that check. */
+  last_check_status?: 'working' | 'broken' | null;
+  /** `{ checks, errors }` from that check. */
+  last_check_detail?: { checks?: Record<string, boolean | null>; errors?: string[] } | null;
+  /** When the webhook last received a message for this number. */
+  last_inbound_at?: string | null;
   /**
    * When true (the default), the inbound webhook copies received media
    * into the `chat-media` bucket so attachments outlive Meta's ~30-day

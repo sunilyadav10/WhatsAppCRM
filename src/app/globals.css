@@ -510,3 +510,66 @@ html[data-theme="laurel"] * {
     transform: none !important;
   }
 }
+
+/* ------------------------------------------------------------
+ * WhatsApp connection health tones (settings card).
+ * Explicit light / dark values so the card keeps AA contrast in
+ * both Front Desk and Night Audit modes, whatever the accent theme.
+ * ------------------------------------------------------------ */
+:root {
+  --wa-ok: oklch(0.56 0.14 155);
+  --wa-bad: oklch(0.56 0.2 27);
+}
+.wa-tone-ok {
+  --tone-bg: oklch(0.975 0.025 155);
+  --tone-border: oklch(0.86 0.07 155);
+  --tone-chip: oklch(0.92 0.06 155);
+  --tone-icon: oklch(0.48 0.13 155);
+  --tone-fg: oklch(0.33 0.09 155);
+}
+.wa-tone-bad {
+  --tone-bg: oklch(0.975 0.02 27);
+  --tone-border: oklch(0.85 0.08 27);
+  --tone-chip: oklch(0.92 0.05 27);
+  --tone-icon: oklch(0.52 0.19 27);
+  --tone-fg: oklch(0.36 0.13 27);
+}
+.wa-tone-warn {
+  --tone-bg: oklch(0.98 0.03 85);
+  --tone-border: oklch(0.86 0.09 85);
+  --tone-chip: oklch(0.93 0.07 85);
+  --tone-icon: oklch(0.55 0.13 70);
+  --tone-fg: oklch(0.38 0.09 60);
+}
+.wa-tone-neutral {
+  --tone-bg: var(--muted);
+  --tone-border: var(--border);
+  --tone-chip: var(--background);
+  --tone-icon: var(--muted-foreground);
+  --tone-fg: var(--foreground);
+}
+html[data-mode="dark"] {
+  --wa-ok: oklch(0.76 0.14 155);
+  --wa-bad: oklch(0.72 0.17 27);
+}
+html[data-mode="dark"] .wa-tone-ok {
+  --tone-bg: oklch(0.27 0.05 155);
+  --tone-border: oklch(0.42 0.08 155);
+  --tone-chip: oklch(0.34 0.07 155);
+  --tone-icon: oklch(0.8 0.14 155);
+  --tone-fg: oklch(0.92 0.05 155);
+}
+html[data-mode="dark"] .wa-tone-bad {
+  --tone-bg: oklch(0.27 0.06 27);
+  --tone-border: oklch(0.44 0.11 27);
+  --tone-chip: oklch(0.34 0.09 27);
+  --tone-icon: oklch(0.76 0.16 27);
+  --tone-fg: oklch(0.92 0.04 27);
+}
+html[data-mode="dark"] .wa-tone-warn {
+  --tone-bg: oklch(0.28 0.05 75);
+  --tone-border: oklch(0.45 0.09 75);
+  --tone-chip: oklch(0.35 0.07 75);
+  --tone-icon: oklch(0.82 0.13 80);
+  --tone-fg: oklch(0.93 0.05 85);
+}
