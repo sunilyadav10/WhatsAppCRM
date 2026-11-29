@@ -55,6 +55,9 @@
     "pipelines": "파이프라인",
     "broadcasts": "브로드캐스트",
     "automations": "자동화",
+    "flows": "플로우",
+    "aiAgents": "AI 에이전트",
+    "reports": "팀 보고서",
     "settings": "설정",
     "openMenu": "메뉴 열기",
     "openAccountMenu": "계정 메뉴 열기",
@@ -1996,7 +1999,8 @@
         "Utility": "유틸리티",
         "Authentication": "인증"
       },
-      "fromLibrary": "라이브러리에서 시작"
+      "fromLibrary": "라이브러리에서 시작",
+      "adminOnlyHint": "관리자만 템플릿을 제출, 동기화 또는 삭제할 수 있습니다. 보기와 초안 작성은 계속 가능합니다."
     },
     "roles": {
       "admin": "관리자",
@@ -2144,7 +2148,8 @@
         "toastWorking": "WhatsApp이 정상 작동합니다. Meta가 메시지를 전달하고 있습니다.",
         "toastBroken": "WhatsApp이 작동하지 않습니다. 실패한 항목을 확인하세요.",
         "toastUnreachable": "검사를 실행하지 못했습니다. 잠시 후 다시 시도하세요."
-      }
+      },
+      "adminOnlyHint": "관리자만 WhatsApp 연결을 변경할 수 있습니다."
     },
     "sections": {
       "overview": "개요",

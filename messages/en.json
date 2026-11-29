@@ -55,6 +55,9 @@
     "pipelines": "Pipelines",
     "broadcasts": "Broadcasts",
     "automations": "Automations",
+    "flows": "Flows",
+    "aiAgents": "AI Agents",
+    "reports": "Team report",
     "settings": "Settings",
     "openMenu": "Open menu",
     "openAccountMenu": "Open account menu",
@@ -1996,7 +1999,8 @@
         "Utility": "Utility",
         "Authentication": "Authentication"
       },
-      "fromLibrary": "Start from library"
+      "fromLibrary": "Start from library",
+      "adminOnlyHint": "Only admins can submit, sync or delete templates. You can still browse and draft."
     },
     "roles": {
       "admin": "Admin",
@@ -2144,7 +2148,8 @@
         "toastWorking": "WhatsApp is working. Meta is delivering messages.",
         "toastBroken": "WhatsApp is not working. See the failed checks.",
         "toastUnreachable": "Could not run the check. Try again in a moment."
-      }
+      },
+      "adminOnlyHint": "Only admins can change the WhatsApp connection."
     },
     "sections": {
       "overview": "Overview",

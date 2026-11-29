@@ -515,7 +515,7 @@ export function WhatsAppConfig() {
                 </AlertDescription>
                 <Button
                   onClick={handleReset}
-                  disabled={resetting}
+                  disabled={resetting || !canEditSettings}
                   size="sm"
                   className="mt-3 bg-amber-600 hover:bg-amber-700 text-white"
                 >
@@ -745,7 +745,7 @@ export function WhatsAppConfig() {
         <div className="flex flex-wrap gap-3">
           <Button
             onClick={handleSave}
-            disabled={saving}
+            disabled={saving || !canEditSettings}
             className="bg-primary hover:bg-primary/90 text-primary-foreground"
           >
             {saving ? (
@@ -779,7 +779,7 @@ export function WhatsAppConfig() {
             <Button
               variant="outline"
               onClick={handleReset}
-              disabled={resetting}
+              disabled={resetting || !canEditSettings}
               className="border-red-900 text-red-400 hover:text-red-300 hover:bg-red-950/40"
             >
               {resetting ? (
@@ -794,6 +794,9 @@ export function WhatsAppConfig() {
                 </>
               )}
             </Button>
+          )}
+          {!canEditSettings && (
+            <p className="basis-full text-xs text-muted-foreground">{t('adminOnlyHint')}</p>
           )}
         </div>
       </div>
