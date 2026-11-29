@@ -16,6 +16,7 @@
 // for API broadcasts exactly as it does for dashboard ones.
 // ============================================================
 
+import { chunk } from '@/lib/supabase/paged-query';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { sendTemplateMessage } from '@/lib/whatsapp/meta-api';
@@ -82,6 +83,8 @@ export interface BroadcastPlan {
 
 export interface CreatedBroadcastPlan extends BroadcastPlan {
   duplicates: number;
+  /** Contacts skipped because they opted out of marketing. */
+  optedOut: number;
 }
 
 const MAX_RECIPIENTS = 1000;
@@ -237,12 +240,29 @@ export async function createBroadcast(
   // Pair each inserted recipient row back to its phone/params by
   // contact_id — unambiguous now that duplicates are collapsed.
   const byContact = new Map(deduped.map((r) => [r.contactId, r]));
-  const planned: PlannedRecipient[] = createdRows.map(
-    (row: { recipient_id: string; contact_id: string }) => {
+
+  // Opted-out contacts keep their recipient row (the DB marks it failed
+  // "Opted out", migration 066) but are never sent to.
+  const optedOutIds = new Set<string>();
+  for (const ids of chunk(deduped.map((r) => r.contactId))) {
+    const { data: rows, error: optErr } = await db
+      .from('contacts')
+      .select('id')
+      .in('id', ids)
+      .not('opted_out_at', 'is', null);
+    if (optErr) {
+      console.error('[broadcast-core] opt-out lookup failed:', optErr);
+      throw new BroadcastError('internal', 'Failed to check opt-outs', 500);
+    }
+    for (const row of rows ?? []) optedOutIds.add(row.id as string);
+  }
+
+  const planned: PlannedRecipient[] = createdRows
+    .filter((row: { contact_id: string }) => !optedOutIds.has(row.contact_id))
+    .map((row: { recipient_id: string; contact_id: string }) => {
       const r = byContact.get(row.contact_id)!;
       return { recipientRowId: row.recipient_id, phone: r.phone, params: r.params };
-    }
-  );
+    });
 
   return {
     broadcastId,
@@ -255,6 +275,7 @@ export async function createBroadcast(
     planned,
     rejected,
     duplicates: resolved.length - deduped.length,
+    optedOut: optedOutIds.size,
   };
 }
 

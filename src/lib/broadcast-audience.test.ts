@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import {
   countAudience,
+  countOptedOutInAudience,
   resolveAudienceContacts,
   type AudienceConfig,
 } from './broadcast-audience';
@@ -40,6 +41,10 @@ function cappedPostgrest(tables: Record<string, Row[]>) {
         },
         eq(col: string, value: unknown) {
           filters.push((row) => row[col] === value);
+          return builder;
+        },
+        not(col: string, op: string, value: unknown) {
+          if (op === 'is' && value === null) filters.push((row) => row[col] != null);
           return builder;
         },
         neq(col: string, value: unknown) {
@@ -378,5 +383,55 @@ describe('countAudience', () => {
       }),
     ).toBeNull();
     expect(await countAudience(db, { type: 'csv' })).toBeNull();
+  });
+});
+
+describe('countOptedOutInAudience', () => {
+  function withOptOuts(n: number, optedOut: number[]): Row[] {
+    return contacts(n).map((c, i) => ({
+      ...c,
+      phone_normalized: String(c.phone).replace(/\D/g, ''),
+      opted_out_at: optedOut.includes(i) ? '2026-11-01T00:00:00Z' : null,
+    }));
+  }
+
+  it('returns 0 when nobody has opted out', async () => {
+    const { db } = cappedPostgrest({ contacts: withOptOuts(50, []) });
+    expect(await countOptedOutInAudience(db, { type: 'all' })).toBe(0);
+  });
+
+  it('counts opted-out contacts in "all", minus excluded tags', async () => {
+    const rows = withOptOuts(1500, [1, 2, 1200]);
+    const { db } = cappedPostgrest({
+      contacts: rows,
+      contact_tags: tagRows([rows[2]], 'tag-x', 't'),
+    });
+    expect(await countOptedOutInAudience(db, { type: 'all' })).toBe(3);
+    expect(
+      await countOptedOutInAudience(db, { type: 'all', excludeTagIds: ['tag-x'] }),
+    ).toBe(2);
+  });
+
+  it('counts only opted-out contacts inside a tag audience', async () => {
+    const rows = withOptOuts(10, [0, 5]);
+    const { db } = cappedPostgrest({
+      contacts: rows,
+      contact_tags: tagRows(rows.slice(0, 3), 'tag-a', 't'),
+    });
+    expect(await countOptedOutInAudience(db, { type: 'tags', tagIds: ['tag-a'] })).toBe(1);
+  });
+
+  it('matches CSV rows by phone digits', async () => {
+    const rows = withOptOuts(10, [3]);
+    const { db } = cappedPostgrest({ contacts: rows });
+    const audience: AudienceConfig = {
+      type: 'csv',
+      csvContacts: [
+        { phone: String(rows[3].phone) },
+        { phone: String(rows[3].phone) },
+        { phone: String(rows[4].phone) },
+      ],
+    };
+    expect(await countOptedOutInAudience(db, audience)).toBe(1);
   });
 });

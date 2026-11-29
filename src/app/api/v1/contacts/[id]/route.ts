@@ -5,9 +5,11 @@
 // Both are account-scoped: a contact belonging to another account
 // returns 404 (never 403 — don't reveal it exists elsewhere).
 // PATCH updates only the fields present in the body; pass `tags` (an
-// array of tag names) to replace the contact's tags.
+// array of tag names) to replace the contact's tags, and `opted_out`
+// (boolean) to record a marketing opt-out or opt-in.
 // ============================================================
 
+import { setContactConsent } from '@/lib/consent/apply';
 import { requireApiKey } from '@/lib/auth/api-context';
 import { ok, fail, toApiErrorResponse } from '@/lib/api/v1/respond';
 import {
@@ -67,6 +69,10 @@ export async function PATCH(
       }
     }
 
+    if ('opted_out' in body && typeof body.opted_out !== 'boolean') {
+      return fail('bad_request', "'opted_out' must be a boolean", 400);
+    }
+
     if (Object.keys(updates).length > 0) {
       updates.updated_at = new Date().toISOString();
       const { error } = await ctx.supabase
@@ -78,6 +84,16 @@ export async function PATCH(
         console.error('[api/v1/contacts] update error:', error);
         return fail('internal', 'Failed to update contact', 500);
       }
+    }
+
+    if (typeof body.opted_out === 'boolean') {
+      await setContactConsent(
+        ctx.supabase,
+        ctx.accountId,
+        id,
+        body.opted_out ? 'opt_out' : 'opt_in',
+        'api'
+      );
     }
 
     if (Array.isArray(body.tags)) {

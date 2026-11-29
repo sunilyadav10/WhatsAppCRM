@@ -9,6 +9,7 @@ import {
   isValidE164,
   phoneVariants,
   isRecipientNotAllowedError,
+  normalizePhone,
 } from '@/lib/whatsapp/phone-utils'
 import {
   checkRateLimit,
@@ -16,6 +17,7 @@ import {
   RATE_LIMITS,
 } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
+import { chunk } from '@/lib/supabase/paged-query'
 
 const t = getT('Api')
 
@@ -163,11 +165,34 @@ export async function POST(request: Request) {
     }
     const templateRow = resolvedTemplate.row
 
+    // Never send marketing to someone who opted out (migration 066).
+    // The wizard already skips them; this is the server-side backstop.
+    const optedOut = new Set<string>()
+    const keys = [...new Set(recipients.map((r) => normalizePhone(r.phone)).filter(Boolean))]
+    for (const slice of chunk(keys)) {
+      const { data: rows } = await supabase
+        .from('contacts')
+        .select('phone_normalized')
+        .eq('account_id', accountId)
+        .in('phone_normalized', slice)
+        .not('opted_out_at', 'is', null)
+      for (const row of rows ?? []) optedOut.add(row.phone_normalized as string)
+    }
+
     const results: BroadcastResult[] = []
     let sentCount = 0
     let failedCount = 0
 
     for (const recipient of recipients) {
+      if (optedOut.has(normalizePhone(recipient.phone))) {
+        results.push({
+          phone: recipient.phone,
+          status: 'failed',
+          error: t('broadcast.optedOut'),
+        })
+        failedCount++
+        continue
+      }
       const sanitized = sanitizePhoneForMeta(recipient.phone)
 
       if (!isValidE164(sanitized)) {

@@ -115,6 +115,11 @@ export interface Contact {
   /** WhatsApp username without the leading @. Display only: usernames
    *  are user-changeable, so they must never key a contact. */
   wa_username?: string | null;
+  /** Set while the contact has opted out of marketing (migration 066).
+   *  Broadcasts skip them; service replies are still allowed. */
+  opted_out_at?: string | null;
+  consent_source?: 'keyword' | 'agent' | 'api' | 'import' | null;
+  consent_updated_at?: string | null;
   name?: string;
   email?: string;
   company?: string;

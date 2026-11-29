@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { fetchAllInChunks, fetchAllPages } from '@/lib/supabase/paged-query';
+import { chunk, fetchAllInChunks, fetchAllPages } from '@/lib/supabase/paged-query';
+import { normalizePhone } from '@/lib/whatsapp/phone-utils';
 import type { Contact } from '@/types';
 
 export type CustomFieldOperator = 'is' | 'is_not' | 'contains';
@@ -175,4 +176,62 @@ export async function countAudience(
   let size = 0;
   for (const id of ids) if (!excluded.has(id)) size++;
   return size;
+}
+
+/** Ids of every contact that has opted out of marketing (migration 066). */
+export function fetchOptedOutContactIds(db: SupabaseClient): Promise<Set<string>> {
+  return withContext('opted-out contacts', async () => {
+    const rows = await fetchAllPages<{ id: string }>((from, to) =>
+      db
+        .from('contacts')
+        .select('id')
+        .not('opted_out_at', 'is', null)
+        .order('id')
+        .range(from, to),
+    );
+    return new Set(rows.map((row) => row.id));
+  });
+}
+
+/**
+ * How many people in this audience have opted out and will be skipped
+ * when the broadcast sends. Shown next to the estimate so the number
+ * that actually goes out is never a surprise.
+ */
+export async function countOptedOutInAudience(
+  db: SupabaseClient,
+  audience: AudienceConfig,
+): Promise<number> {
+  if (audience.type === 'csv') {
+    const keys = [
+      ...new Set((audience.csvContacts ?? []).map((r) => normalizePhone(r.phone)).filter(Boolean)),
+    ];
+    const found = new Set<string>();
+    for (const slice of chunk(keys)) {
+      const { data, error } = await db
+        .from('contacts')
+        .select('phone_normalized')
+        .in('phone_normalized', slice)
+        .not('opted_out_at', 'is', null);
+      if (error) throw new Error(`Failed to fetch opted-out contacts: ${error.message}`);
+      for (const row of (data ?? []) as { phone_normalized: string }[]) found.add(row.phone_normalized);
+    }
+    return found.size;
+  }
+
+  const optedOut = await fetchOptedOutContactIds(db);
+  if (optedOut.size === 0) return 0;
+  const excluded = await fetchExcludedIds(db, audience);
+
+  if (audience.type === 'all') {
+    let n = 0;
+    for (const id of optedOut) if (!excluded.has(id)) n++;
+    return n;
+  }
+
+  const ids = await fetchAudienceContactIds(db, audience);
+  if (!ids) return 0;
+  let n = 0;
+  for (const id of ids) if (optedOut.has(id) && !excluded.has(id)) n++;
+  return n;
 }

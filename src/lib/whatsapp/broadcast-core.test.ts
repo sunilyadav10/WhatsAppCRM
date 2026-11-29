@@ -12,7 +12,11 @@ vi.mock('@/lib/whatsapp/encryption', () => ({
   decrypt: () => 'plain-access-token',
 }));
 vi.mock('@/lib/api/v1/contacts', () => ({
-  findOrCreateContact: vi.fn(async () => ({ id: 'c1' })),
+  // One contact per distinct phone digits; the existing fixtures all
+  // use +1 415 555 0123, which maps to c1.
+  findOrCreateContact: vi.fn(async (_db: unknown, _a: unknown, _u: unknown, input: { phone: string }) => ({
+    id: input.phone.replace(/\D/g, '').endsWith('0124') ? 'c2' : 'c1',
+  })),
 }));
 
 // These assertions all fire in the pure validation prologue, before
@@ -51,7 +55,7 @@ describe('createBroadcast validation', () => {
 // Build a Supabase-shaped mock that gets createBroadcast past its config +
 // template lookups and into persistence. `rpcResult` is what the atomic
 // create_broadcast_with_recipients RPC returns.
-function makeDb(rpcResult: { data: unknown; error: unknown }) {
+function makeDb(rpcResult: { data: unknown; error: unknown }, optedOut: string[] = []) {
   const calls = {
     rpc: [] as { name: string; args: unknown }[],
     // Incremented if the OLD non-atomic path (a direct broadcasts /
@@ -78,6 +82,23 @@ function makeDb(rpcResult: { data: unknown; error: unknown }) {
           select: () => chain,
           eq: () => chain,
           maybeSingle: () => Promise.resolve({ data: null, error: null }),
+        };
+        return chain;
+      }
+      if (table === 'contacts') {
+        // Opt-out lookup (migration 066): select('id').in('id', ids).not(...)
+        let ids: string[] = [];
+        const chain: Record<string, unknown> = {
+          select: () => chain,
+          in: (_col: string, values: string[]) => {
+            ids = values;
+            return chain;
+          },
+          not: () =>
+            Promise.resolve({
+              data: ids.filter((id) => optedOut.includes(id)).map((id) => ({ id })),
+              error: null,
+            }),
         };
         return chain;
       }
@@ -144,6 +165,27 @@ describe('createBroadcast recipient validation (#586)', () => {
     expect(plan.planned).toEqual([
       { recipientRowId: 'r-1', phone: '14155550123', params: ['first'] },
     ]);
+  });
+
+  it('never sends to an opted-out contact and counts it', async () => {
+    const { db } = makeDb(
+      {
+        data: [
+          { broadcast_id: 'b-1', recipient_id: 'r-1', contact_id: 'c1' },
+          { broadcast_id: 'b-1', recipient_id: 'r-2', contact_id: 'c2' },
+        ],
+        error: null,
+      },
+      ['c2'],
+    );
+
+    const plan = await createBroadcast(db, 'acc', 'user', {
+      templateName: 'promo',
+      recipients: [{ to: '+14155550123' }, { to: '+14155550124' }],
+    });
+
+    expect(plan.optedOut).toBe(1);
+    expect(plan.planned.map((p) => p.recipientRowId)).toEqual(['r-1']);
   });
 
   it('fails the whole request when no recipient carries a country code', async () => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { countAudience } from '@/lib/broadcast-audience';
+import { countAudience, countOptedOutInAudience } from '@/lib/broadcast-audience';
 import { parseBroadcastCsv } from '@/lib/broadcast-csv';
 import { CustomField, Tag } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import {
   ArrowRight,
   ArrowLeft,
   X,
+  BellOff,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -94,6 +95,7 @@ export function Step2SelectAudience({
   const [loadingTags, setLoadingTags] = useState(false);
   const [loadingFields, setLoadingFields] = useState(false);
   const [estimatedCount, setEstimatedCount] = useState<number | null>(null);
+  const [optedOutCount, setOptedOutCount] = useState(0);
   const [loadingCount, setLoadingCount] = useState(false);
   // The picked file's name, shown back to the user. The parsed rows
   // themselves live on `audience.csvContacts` (owned by the wizard) so
@@ -146,19 +148,26 @@ export function Step2SelectAudience({
     const seq = ++estimateSeq.current;
     setLoadingCount(true);
     let count: number | null;
+    let optedOut = 0;
+    const config = {
+      type: audience.type,
+      tagIds: audience.tagIds,
+      customField: audience.customField,
+      csvContacts: audience.csvContacts,
+      excludeTagIds: audience.excludeTagIds,
+    };
     try {
-      count = await countAudience(createClient(), {
-        type: audience.type,
-        tagIds: audience.tagIds,
-        customField: audience.customField,
-        csvContacts: audience.csvContacts,
-        excludeTagIds: audience.excludeTagIds,
-      });
+      count = await countAudience(createClient(), config);
+      if (count) {
+        // A failed opt-out lookup shouldn't hide the estimate.
+        optedOut = await countOptedOutInAudience(createClient(), config).catch(() => 0);
+      }
     } catch {
       count = null;
     }
     if (seq !== estimateSeq.current) return;
     setEstimatedCount(count);
+    setOptedOutCount(Math.min(optedOut, count ?? 0));
     setLoadingCount(false);
   }, [
     audience.type,
@@ -477,6 +486,12 @@ export function Step2SelectAudience({
               {estimatedCount.toLocaleString()}
             </span>
             <span className="text-xs text-muted-foreground">{t('selectAudience.estimatedRecipients')}</span>
+            {optedOutCount > 0 && (
+              <span className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
+                <BellOff className="h-3.5 w-3.5" aria-hidden />
+                {t('selectAudience.optedOutSkipped', { count: optedOutCount })}
+              </span>
+            )}
           </div>
         ) : (
           <p className="text-xs text-muted-foreground">

@@ -186,6 +186,7 @@ or phone) and `?tag=<tagId>`.
     {
       "id": "…", "phone": "+14155550123", "name": "Jane Doe",
       "email": null, "company": "Acme", "avatar_url": null,
+      "opted_out": false, "opted_out_at": null,
       "tags": [{ "id": "…", "name": "vip", "color": "#3b82f6" }],
       "created_at": "…", "updated_at": "…"
     }
@@ -210,8 +211,10 @@ list rows above).
 
 Read or update one contact. Scopes: `contacts:read` / `contacts:write`.
 `PATCH` updates only the fields you send (`name`, `email`, `company`);
-pass `tags` (an array of tag names) to replace the contact's tags. A
-contact in another account returns `404`.
+pass `tags` (an array of tag names) to replace the contact's tags, and
+`opted_out` (`true` / `false`) to record that the customer opted out of,
+or back into, marketing broadcasts. A contact in another account
+returns `404`.
 
 ### `GET /api/v1/conversations`
 
@@ -259,7 +262,9 @@ Invalid phone numbers — including any without a leading `+` and country
 code — are dropped and counted as `rejected`; if none are valid the
 request fails with `400 bad_request`. Recipients that resolve to a
 contact already listed earlier in the same request are messaged once and
-counted as `duplicates`. Response (202):
+counted as `duplicates`. Contacts that have opted out of marketing are
+listed on the broadcast as failed ("Opted out"), never messaged, and
+counted as `opted_out`. Response (202):
 
 ```json
 {
@@ -269,7 +274,8 @@ counted as `duplicates`. Response (202):
     "total_recipients": 2,
     "accepted": 2,
     "rejected": 0,
-    "duplicates": 0
+    "duplicates": 0,
+    "opted_out": 0
   }
 }
 ```

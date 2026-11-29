@@ -44,6 +44,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { planCustomValueWrites } from '@/lib/contacts/custom-value-writes';
 import { contactHandle } from '@/lib/whatsapp/wa-identity';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
+import { canSendMessages } from '@/lib/auth/roles';
+import { ConsentControl } from './consent-control';
 
 interface ContactDetailViewProps {
   open: boolean;
@@ -61,7 +63,7 @@ export function ContactDetailView({
   const t = useTranslations('Contacts.detailView');
   const locale = useLocale();
   const supabase = createClient();
-  const { accountId, defaultCurrency } = useAuth();
+  const { accountId, accountRole, defaultCurrency } = useAuth();
 
   const [contact, setContact] = useState<Contact | null>(null);
   const [loading, setLoading] = useState(false);
@@ -446,6 +448,13 @@ export function ContactDetailView({
                   </div>
                 </div>
               </div>
+              <ConsentControl
+                className="mt-3 -mx-3"
+                contactId={contact.id}
+                value={contact}
+                canEdit={accountRole ? canSendMessages(accountRole) : false}
+                onChange={(next) => setContact((prev) => (prev ? { ...prev, ...next } : prev))}
+              />
               <div className="mt-3">
                 <Button
                   size="sm"

@@ -795,6 +795,24 @@
       "toastRenameFailed": "필드 이름을 변경할 수 없습니다.",
       "toastDeleteFailed": "필드를 삭제할 수 없습니다.",
       "toastDeleted": "\"{name}\"을(를) 삭제했습니다."
+    },
+    "consent": {
+      "subscribed": "브로드캐스트 수신",
+      "subscribedHint": "마케팅 메시지가 이 연락처에 전달됩니다.",
+      "optedOut": "브로드캐스트 수신 거부",
+      "optedOutDetail": "{date}부터, {source}. 이 채팅의 답장은 계속 가능합니다.",
+      "optedOutHint": "브로드캐스트에서 이 연락처를 제외합니다. 이 채팅의 답장은 계속 가능합니다.",
+      "markOptedOut": "수신 거부로 표시",
+      "resubscribe": "다시 구독",
+      "optedOutToast": "연락처가 브로드캐스트 수신을 거부했습니다",
+      "optedInToast": "연락처가 다시 브로드캐스트를 받습니다",
+      "saveFailed": "마케팅 수신 동의를 업데이트하지 못했습니다",
+      "source": {
+        "keyword": "키워드 답장으로",
+        "agent": "상담원이 설정",
+        "api": "API로 설정",
+        "import": "가져오기로 설정"
+      }
     }
   },
   "Pipelines": {
@@ -1073,7 +1091,8 @@
         "audienceSummary": "대상 요약",
         "calculating": "계산 중…",
         "estimatedRecipients": "예상 수신자",
-        "selectTypeForEstimate": "예상치를 보려면 대상 유형을 선택하세요."
+        "selectTypeForEstimate": "예상치를 보려면 대상 유형을 선택하세요.",
+        "optedOutSkipped": "수신 거부 {count}명은 제외됩니다"
       },
       "personalize": {
         "title": "변수 개인화",
@@ -2253,7 +2272,7 @@
     },
     "inbox": {
       "title": "인박스",
-      "description": "대시보드가 팀의 답장 시간을 측정하는 기준입니다.",
+      "description": "답장 시간 목표와 고객이 마케팅 메시지 수신을 거부하는 방법입니다.",
       "replyTarget": "답장 시간 목표",
       "replyTargetDesc": "첫 답장을 이 시간보다 오래 기다린 대화를 대시보드에 표시하고, 답장 중앙값을 이 목표와 비교합니다.",
       "minutesLabel": "분",
@@ -2264,7 +2283,29 @@
       "saving": "저장 중...",
       "saveFailed": "답장 시간 목표를 저장하지 못했습니다",
       "saveSuccess": "답장 시간 목표가 업데이트되었습니다",
-      "loadFailed": "답장 시간 목표를 불러오지 못했습니다"
+      "loadFailed": "답장 시간 목표를 불러오지 못했습니다",
+      "consent": {
+        "title": "수신 거부 키워드",
+        "description": "고객이 이 단어 중 하나만 보내면 StayLine이 브로드캐스트를 중단하고 확인 메시지를 보냅니다. 상담원은 받은편지함에서 계속 답장할 수 있습니다.",
+        "enabled": "수신 거부 및 동의 키워드 처리",
+        "enabledHint": "다른 시스템이 수신 거부를 처리한다면 끄세요.",
+        "optOutKeywords": "수신 거부 단어",
+        "optInKeywords": "수신 동의 단어",
+        "keywordsHint": "쉼표로 구분하세요. 대소문자를 구분하지 않으며 메시지가 그 단어뿐일 때만 적용됩니다. 목록당 최대 {max}개.",
+        "overlap": "두 목록에 모두 있는 단어: {words}",
+        "optOutRequired": "수신 거부 단어를 하나 이상 추가하세요.",
+        "optOutReply": "수신 거부 확인 메시지",
+        "optInReply": "수신 동의 확인 메시지",
+        "optOutReplyPlaceholder": "더 이상 프로모션 메시지를 보내지 않습니다. 마음이 바뀌면 START로 답장하세요. 언제든지 여기로 메시지를 보내실 수 있습니다.",
+        "optInReplyPlaceholder": "다시 구독되었습니다. 프로모션 메시지를 중단하려면 언제든지 STOP으로 답장하세요.",
+        "replyHint": "비워 두면 기본 문구를 보냅니다.",
+        "adminOnlyHint": "계정 관리자만 이 설정을 변경할 수 있습니다.",
+        "save": "저장",
+        "saving": "저장 중...",
+        "saveFailed": "수신 거부 설정을 저장하지 못했습니다",
+        "saveSuccess": "수신 거부 설정이 업데이트되었습니다",
+        "loadFailed": "수신 거부 설정을 불러오지 못했습니다"
+      }
     },
     "aiConfig": {
       "title": "에이전트 설정",
@@ -3089,7 +3130,8 @@
       "recipientsRequired": "`recipients`(권장) 또는 `phone_numbers`를 제공하세요 — 비어 있지 않은 배열이어야 합니다",
       "templateNameRequired": "템플릿 이름은 필수입니다",
       "templateMalformed": "로컬 템플릿 데이터가 손상되었습니다 — 브로드캐스트 전에 설정에서 \"Meta에서 동기화\"를 실행해 복구하세요.",
-      "invalidPhoneFormat": "전화번호 형식이 올바르지 않습니다"
+      "invalidPhoneFormat": "전화번호 형식이 올바르지 않습니다",
+      "optedOut": "홍보 메시지 수신을 거부함"
     },
     "whatsappConfig": {
       "fetchFailed": "설정을 가져오지 못했습니다",
@@ -3159,6 +3201,12 @@
       "submitFailed": "템플릿을 제출하지 못했습니다.",
       "metaApiStatus": "Meta API 오류: {status}",
       "syncFailed": "템플릿을 동기화하지 못했습니다"
+    },
+    "consent": {
+      "optOutReply": "더 이상 홍보 메시지를 보내지 않겠습니다. 다시 받으려면 시작이라고 답장하세요. 문의는 언제든 여기로 보내 주세요.",
+      "optInReply": "다시 구독되었습니다. 홍보 메시지를 그만 받으려면 언제든 중지라고 답장하세요.",
+      "invalidAction": "action은 opt_out 또는 opt_in이어야 합니다.",
+      "contactNotFound": "연락처를 찾을 수 없습니다."
     }
   }
 }

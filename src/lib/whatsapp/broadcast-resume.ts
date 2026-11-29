@@ -116,13 +116,21 @@ export interface ResumePlan {
 interface RecipientRow {
   id: string;
   template_params: unknown;
-  contact: { phone?: string | null } | { phone?: string | null }[] | null;
+  contact: ContactBits | ContactBits[] | null;
+}
+
+interface ContactBits {
+  phone?: string | null;
+  opted_out_at?: string | null;
 }
 
 /** Supabase renders an embedded to-one join as an object or a 1-array. */
+function contactOf(row: RecipientRow): ContactBits | null {
+  return (Array.isArray(row.contact) ? row.contact[0] : row.contact) ?? null;
+}
+
 function contactPhone(row: RecipientRow): string | null {
-  const c = Array.isArray(row.contact) ? row.contact[0] : row.contact;
-  return c?.phone ?? null;
+  return contactOf(row)?.phone ?? null;
 }
 
 /**
@@ -156,6 +164,7 @@ export async function planBroadcastResume(
   const statuses = scopeStatuses(scope);
   const sendable: RecipientRow[] = [];
   const unsendable: string[] = [];
+  const optedOut: string[] = [];
   let inScopeCount: number | null = null;
   let scanned = 0;
 
@@ -171,7 +180,7 @@ export async function planBroadcastResume(
       error: recError,
     } = await db
       .from('broadcast_recipients')
-      .select('id, template_params, contact:contacts(phone)', { count: 'exact' })
+      .select('id, template_params, contact:contacts(phone, opted_out_at)', { count: 'exact' })
       .eq('broadcast_id', broadcastId)
       .in('status', statuses)
       // Oldest first, so repeated capped passes chew through the backlog
@@ -193,6 +202,12 @@ export async function planBroadcastResume(
     // it failed now: leaving it 'pending' would keep the broadcast in
     // 'sending' forever, which is the very symptom being fixed.
     for (const row of rows) {
+      // Opted out since the campaign was created: never send, even on
+      // a "retry failed" pass.
+      if (contactOf(row)?.opted_out_at) {
+        optedOut.push(row.id);
+        continue;
+      }
       const sanitized = sanitizePhoneForMeta(contactPhone(row) ?? '');
       if (isValidE164(sanitized)) sendable.push(row);
       else unsendable.push(row.id);
@@ -208,6 +223,13 @@ export async function planBroadcastResume(
         status: 'failed',
         error_message: 'No valid phone number on contact',
       })
+      .in('id', ids);
+  }
+
+  for (const ids of chunk(optedOut)) {
+    await db
+      .from('broadcast_recipients')
+      .update({ status: 'failed', error_message: 'Opted out' })
       .in('id', ids);
   }
 

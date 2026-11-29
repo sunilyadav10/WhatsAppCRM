@@ -795,6 +795,24 @@
       "toastRenameFailed": "Não foi possível renomear o campo.",
       "toastDeleteFailed": "Não foi possível excluir o campo.",
       "toastDeleted": "\"{name}\" excluído."
+    },
+    "consent": {
+      "subscribed": "Recebe transmissões",
+      "subscribedHint": "Mensagens de marketing chegam a este contato.",
+      "optedOut": "Descadastrado das transmissões",
+      "optedOutDetail": "Desde {date}, {source}. As respostas neste chat continuam funcionando.",
+      "optedOutHint": "As transmissões ignoram este contato. As respostas neste chat continuam funcionando.",
+      "markOptedOut": "Descadastrar",
+      "resubscribe": "Recadastrar",
+      "optedOutToast": "Contato descadastrado das transmissões",
+      "optedInToast": "O contato voltará a receber transmissões",
+      "saveFailed": "Não foi possível atualizar o consentimento de marketing",
+      "source": {
+        "keyword": "ao responder com uma palavra-chave",
+        "agent": "por um agente",
+        "api": "pela API",
+        "import": "por uma importação"
+      }
     }
   },
   "Pipelines": {
@@ -1073,7 +1091,8 @@
         "audienceSummary": "Resumo do público",
         "calculating": "Calculando…",
         "estimatedRecipients": "destinatários estimados",
-        "selectTypeForEstimate": "Selecione um tipo de público para ver a estimativa."
+        "selectTypeForEstimate": "Selecione um tipo de público para ver a estimativa.",
+        "optedOutSkipped": "{count, plural, one {# descadastrado, será ignorado} other {# descadastrados, serão ignorados}}"
       },
       "personalize": {
         "title": "Personalizar variáveis",
@@ -2253,7 +2272,7 @@
     },
     "inbox": {
       "title": "Caixa de entrada",
-      "description": "Como o painel mede o tempo de resposta da sua equipe.",
+      "description": "Metas de tempo de resposta e como os clientes cancelam mensagens de marketing.",
       "replyTarget": "Meta de tempo de resposta",
       "replyTargetDesc": "O painel destaca as conversas que esperam mais do que isso pela primeira resposta e compara sua mediana de resposta com essa meta.",
       "minutesLabel": "Minutos",
@@ -2264,7 +2283,29 @@
       "saving": "Salvando...",
       "saveFailed": "Não foi possível salvar a meta de tempo de resposta",
       "saveSuccess": "Meta de tempo de resposta atualizada",
-      "loadFailed": "Não foi possível carregar a meta de tempo de resposta"
+      "loadFailed": "Não foi possível carregar a meta de tempo de resposta",
+      "consent": {
+        "title": "Palavras de descadastro",
+        "description": "Quando um cliente envia só uma destas palavras, o StayLine para de enviar transmissões e confirma. Os agentes ainda podem responder na caixa de entrada.",
+        "enabled": "Tratar palavras de descadastro e recadastro",
+        "enabledHint": "Desative se outro sistema cuida dos descadastros.",
+        "optOutKeywords": "Palavras de descadastro",
+        "optInKeywords": "Palavras de recadastro",
+        "keywordsHint": "Separe com vírgulas. Não diferencia maiúsculas e só vale quando a mensagem é apenas a palavra. Até {max} palavras por lista.",
+        "overlap": "Estas palavras estão nas duas listas: {words}",
+        "optOutRequired": "Adicione pelo menos uma palavra de descadastro.",
+        "optOutReply": "Confirmação de descadastro",
+        "optInReply": "Confirmação de recadastro",
+        "optOutReplyPlaceholder": "Você não receberá mais mensagens promocionais nossas. Responda START se mudar de ideia. Você ainda pode falar conosco aqui quando quiser.",
+        "optInReplyPlaceholder": "Você foi recadastrado. Responda STOP a qualquer momento para parar as mensagens promocionais.",
+        "replyHint": "Deixe em branco para enviar o texto padrão.",
+        "adminOnlyHint": "Apenas administradores da conta podem alterar estas configurações.",
+        "save": "Salvar",
+        "saving": "Salvando...",
+        "saveFailed": "Não foi possível salvar as configurações de descadastro",
+        "saveSuccess": "Configurações de descadastro atualizadas",
+        "loadFailed": "Não foi possível carregar as configurações de descadastro"
+      }
     },
     "aiConfig": {
       "title": "Configuração do agente",
@@ -3089,7 +3130,8 @@
       "recipientsRequired": "Informe `recipients` (preferencial) ou `phone_numbers` — deve ser uma lista não vazia",
       "templateNameRequired": "O nome do modelo é obrigatório",
       "templateMalformed": "O registro local do modelo está corrompido — use \"Sincronizar da Meta\" em Configurações para corrigi-lo antes de disparar.",
-      "invalidPhoneFormat": "Formato de número de telefone inválido"
+      "invalidPhoneFormat": "Formato de número de telefone inválido",
+      "optedOut": "Cancelou o recebimento de mensagens promocionais"
     },
     "whatsappConfig": {
       "fetchFailed": "Falha ao buscar a configuração",
@@ -3159,6 +3201,12 @@
       "submitFailed": "Falha ao enviar o modelo.",
       "metaApiStatus": "Erro da API da Meta: {status}",
       "syncFailed": "Falha ao sincronizar os modelos"
+    },
+    "consent": {
+      "optOutReply": "Você não receberá mais mensagens promocionais nossas. Responda VOLTAR se mudar de ideia. Você ainda pode nos escrever aqui quando quiser.",
+      "optInReply": "Sua inscrição foi reativada. Responda SAIR a qualquer momento para parar de receber promoções.",
+      "invalidAction": "A ação deve ser opt_out ou opt_in.",
+      "contactNotFound": "Contato não encontrado."
     }
   }
 }

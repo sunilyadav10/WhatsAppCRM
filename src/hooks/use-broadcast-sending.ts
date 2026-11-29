@@ -490,7 +490,16 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       for (let i = 0; i < recipients.length; i += SEND_BATCH_SIZE) {
         const batch = recipients.slice(i, i + SEND_BATCH_SIZE);
 
-        const apiRecipients = batch
+        // Only rows still pending: the DB marks an opted-out contact's
+        // row failed on insert (migration 066), and those must never
+        // be sent.
+        const sendable = batch.filter(
+          (r) => r.status === 'pending' && !r.contact?.opted_out_at,
+        );
+        // Rows the DB already failed (opted out) count toward the
+        // campaign's failures for its final status.
+        failedCount += batch.length - sendable.length;
+        const apiRecipients = sendable
           .filter((r) => r.contact?.phone)
           .map((r) => ({
             phone: r.contact!.phone as string,
@@ -545,7 +554,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
             resultsByPhone.set(r.phone, r);
           }
 
-          for (const recipient of batch) {
+          for (const recipient of sendable) {
             const phone = recipient.contact?.phone;
             const result = phone ? resultsByPhone.get(phone) : undefined;
 
@@ -587,7 +596,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
             interruption = err.interruption;
             break;
           }
-          for (const recipient of batch) {
+          for (const recipient of sendable) {
             failedCount++;
             await supabase
               .from('broadcast_recipients')
