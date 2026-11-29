@@ -133,13 +133,13 @@ const LATIN_WORDS: Array<[string, Set<string>]> = [
 export function languageInstruction(language: string | null): string {
   if (language) {
     return (
-      `Language: the guest is writing in ${language}. Write your reply in ${language} only. ` +
+      `Language: the customer is writing in ${language}. Write your reply in ${language} only. ` +
       'Do this even if the business context, the knowledge base or earlier business replies are in a different language.'
     )
   }
   return (
-    "Language: reply in the language of the guest's most recent message. If it is too short to tell (for example a " +
+    "Language: reply in the language of the customer's most recent message. If it is too short to tell (for example a " +
     'greeting like "Hi"), use the language of their earlier messages, and if that is still unclear, use English. ' +
-    'Never switch to a language the guest has not used, even if the business context or knowledge base is in one.'
+    'Never switch to a language the customer has not used, even if the business context or knowledge base is in one.'
   )
 }

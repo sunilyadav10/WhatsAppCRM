@@ -70,22 +70,22 @@ export function buildAssistSystemPrompt(
   const parts: string[] = []
   if (kind === 'summary') {
     parts.push(
-      'You help staff at a business catch up on a WhatsApp conversation with a guest or customer.',
+      'You help staff at a business catch up on a WhatsApp conversation with a customer.',
       'Return only a JSON object, with no code fences and nothing before or after it, using exactly these keys:\n' +
         '{\n' +
-        '  "summary": string, two or three short sentences for the staff member on what the guest wants and where things stand,\n' +
-        `  "tone": one of ${GUEST_TONES.map((t) => `"${t}"`).join(', ')}, the guest's mood,\n` +
+        '  "summary": string, two or three short sentences for the staff member on what the customer wants and where things stand,\n' +
+        `  "tone": one of ${GUEST_TONES.map((t) => `"${t}"`).join(', ')}, the customer's mood,\n` +
         `  "intent": one of ${GUEST_INTENTS.map((t) => `"${t}"`).join(', ')}, the main reason for the conversation,\n` +
-        '  "language": string, the language the guest writes in, in English (for example "English", "Hindi"),\n' +
-        '  "requests": array of short strings, things the guest has asked for,\n' +
-        '  "openQuestions": array of short strings, questions from the guest the business has not answered yet\n' +
+        '  "language": string, the language the customer writes in, in English (for example "English", "Hindi"),\n' +
+        '  "requests": array of short strings, things the customer has asked for,\n' +
+        '  "openQuestions": array of short strings, questions from the customer the business has not answered yet\n' +
         '}\n' +
-        'Write every string value in plain English for the staff member, whatever language the guest used. ' +
+        'Write every string value in plain English for the staff member, whatever language the customer used. ' +
         'Use null or an empty array when the conversation does not say; never guess.',
     )
   } else {
     parts.push(
-      'You help front-desk staff at a hotel or hospitality business reply quickly to a guest on WhatsApp.',
+      'You help staff at a business reply quickly to a customer on WhatsApp.',
       `Write ${MAX_SUGGESTIONS} different short replies the business could send next, each a complete message under 160 characters, ` +
         'friendly and suitable for WhatsApp. ' +
         'Make them meaningfully different (for example: answer directly, ask a clarifying question, offer next steps). ' +
@@ -114,7 +114,7 @@ export function buildAssistMessages(kind: AssistKind, transcript: ChatMessage[])
   )
   const ask =
     kind === 'summary'
-      ? 'Return the JSON guest summary for this conversation.'
+      ? 'Return the JSON conversation summary for this conversation.'
       : `Suggest ${MAX_SUGGESTIONS} replies the business could send next.`
   return [
     {
