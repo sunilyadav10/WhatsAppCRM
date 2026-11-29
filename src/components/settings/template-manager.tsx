@@ -141,7 +141,7 @@ export function TemplateManager() {
   const categoryLabel = (category: string) =>
     t.has(`categoryLabels.${category}`) ? t(`categoryLabels.${category}`) : category;
   const supabase = createClient();
-  const { user, accountId, loading: authLoading } = useAuth();
+  const { user, accountId, loading: authLoading, canEditSettings } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
@@ -550,7 +550,7 @@ export function TemplateManager() {
             <Button
               variant="outline"
               onClick={handleSyncFromMeta}
-              disabled={syncing}
+              disabled={syncing || !canEditSettings}
               title={t('syncTitle')}
             >
               <RefreshCw className={`size-4 ${syncing ? 'animate-spin' : ''}`} />
@@ -668,7 +668,7 @@ export function TemplateManager() {
                       variant="ghost"
                       size="icon"
                       onClick={() => setTemplateToDelete(template)}
-                      disabled={deletingId === template.id}
+                      disabled={deletingId === template.id || !canEditSettings}
                       aria-label={
                         template.meta_template_id
                           ? t('deleteMetaLocallyAria')
@@ -1129,6 +1129,9 @@ export function TemplateManager() {
           </div>
 
           <DialogFooter className="bg-popover border-border">
+            {!canEditSettings && (
+              <p className="mr-auto self-center text-xs text-muted-foreground">{t('adminOnlyHint')}</p>
+            )}
             <Button
               variant="outline"
               onClick={() => setDialogOpen(false)}
@@ -1138,7 +1141,7 @@ export function TemplateManager() {
             </Button>
             <Button
               onClick={handleSubmit}
-              disabled={submitting || form.category === 'Authentication'}
+              disabled={submitting || form.category === 'Authentication' || !canEditSettings}
               className="bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               {submitting ? (

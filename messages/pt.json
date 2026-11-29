@@ -55,6 +55,9 @@
     "pipelines": "Pipelines",
     "broadcasts": "Disparos",
     "automations": "Automações",
+    "flows": "Fluxos",
+    "aiAgents": "Agentes de IA",
+    "reports": "Relatório da equipe",
     "settings": "Configurações",
     "openMenu": "Abrir menu",
     "openAccountMenu": "Abrir menu da conta",
@@ -1996,7 +1999,8 @@
         "Utility": "Utilidade",
         "Authentication": "Autenticação"
       },
-      "fromLibrary": "Começar pela biblioteca"
+      "fromLibrary": "Começar pela biblioteca",
+      "adminOnlyHint": "Apenas administradores podem enviar, sincronizar ou excluir modelos. Você ainda pode ver e preparar rascunhos."
     },
     "roles": {
       "admin": "Administrador",
@@ -2144,7 +2148,8 @@
         "toastWorking": "O WhatsApp está funcionando. A Meta está entregando mensagens.",
         "toastBroken": "O WhatsApp não está funcionando. Veja as verificações com falha.",
         "toastUnreachable": "Não foi possível rodar a verificação. Tente novamente em instantes."
-      }
+      },
+      "adminOnlyHint": "Apenas administradores podem alterar a conexão do WhatsApp."
     },
     "sections": {
       "overview": "Visão geral",
