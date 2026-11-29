@@ -52,6 +52,7 @@ export function TestRunDialog({
   onOpenChange: (open: boolean) => void
 }) {
   const t = useTranslations("Automations.test")
+  const tSteps = useTranslations("Automations.builder.steps")
   const { accountId } = useAuth()
   const [search, setSearch] = useState("")
   const [contacts, setContacts] = useState<PickContact[]>([])
@@ -109,7 +110,7 @@ export function TestRunDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FlaskConical className="size-4 text-primary" />
@@ -143,7 +144,7 @@ export function TestRunDialog({
                         picked?.id === c.id && "bg-primary/10 text-foreground",
                       )}
                     >
-                      <span className="truncate">{c.name || c.phone}</span>
+                      <span className="min-w-0 truncate">{c.name || c.phone}</span>
                       <span className="shrink-0 font-mono text-xs text-muted-foreground">{c.phone}</span>
                     </button>
                   </li>
@@ -175,26 +176,54 @@ export function TestRunDialog({
               >
                 {t(`status.${log.status}`)}
               </p>
-              <ol className="space-y-1">
+              <ol className="space-y-2">
                 {(log.steps_executed ?? []).map((s, i) => {
                   const Icon =
                     s.status === "failed" ? XCircle : s.status === "skipped" ? CircleSlash : CheckCircle2
                   return (
-                    <li key={`${s.step_id}-${i}`} className="flex items-start gap-2 text-xs">
+                    <li key={`${s.step_id}-${i}`} className="flex min-w-0 items-start gap-2 text-sm">
                       <Icon
                         className={cn(
-                          "mt-0.5 size-3.5 shrink-0",
-                          s.status === "failed" ? "text-destructive" : "text-muted-foreground",
+                          "mt-0.5 size-4 shrink-0",
+                          s.status === "failed"
+                            ? "text-destructive"
+                            : s.status === "skipped"
+                              ? "text-muted-foreground"
+                              : "text-primary",
                         )}
                         aria-hidden
                       />
-                      <span className="text-foreground">{s.step_type}</span>
-                      <span className="min-w-0 break-words text-muted-foreground">{s.detail}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                          <span className="text-foreground">
+                            {tSteps.has(s.step_type) ? tSteps(s.step_type) : s.step_type}
+                          </span>
+                          <span
+                            className={cn(
+                              "text-xs",
+                              s.status === "failed" ? "text-destructive" : "text-muted-foreground",
+                            )}
+                          >
+                            {t(`stepStatus.${s.status}`)}
+                          </span>
+                        </div>
+                        {s.detail &&
+                          (s.status === "failed" ? (
+                            <p className="mt-0.5 break-all text-xs text-destructive">{s.detail}</p>
+                          ) : (
+                            <details className="mt-0.5 text-xs text-muted-foreground">
+                              <summary className="cursor-pointer select-none hover:text-foreground">
+                                {t("details")}
+                              </summary>
+                              <p className="mt-1 break-all font-mono">{s.detail}</p>
+                            </details>
+                          ))}
+                      </div>
                     </li>
                   )
                 })}
               </ol>
-              {log.error_message && <p className="text-xs text-destructive">{log.error_message}</p>}
+              {log.error_message && <p className="break-all text-xs text-destructive">{log.error_message}</p>}
               <Link
                 href={`/automations/${automationId}/logs`}
                 className="inline-block text-xs text-primary hover:underline"
@@ -204,7 +233,7 @@ export function TestRunDialog({
             </div>
           )}
 
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               {t("close")}
             </Button>
