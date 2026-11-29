@@ -615,6 +615,9 @@ export interface CreateDealStepConfig {
 export interface WaitStepConfig {
   amount: number;
   unit: 'minutes' | 'hours' | 'days';
+  /** When the automation fires again for the same contact while a run
+   *  is still waiting here, cancel the older run so the wait restarts. */
+  restart?: boolean;
 }
 
 export type ConditionSubject =

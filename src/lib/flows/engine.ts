@@ -33,6 +33,7 @@
  */
 
 import { supabaseAdmin } from "./admin-client";
+import { dispatchConversationAssigned } from "@/lib/automations/engine";
 import {
   engineSendInteractiveButtons,
   engineSendInteractiveList,
@@ -508,6 +509,13 @@ async function executeHandoff(
       .from("conversations")
       .update(convUpdate)
       .eq("id", run.conversation_id);
+    if (cfg.assign_to) {
+      await dispatchConversationAssigned({
+        accountId: run.account_id,
+        conversationId: run.conversation_id,
+        agentId: cfg.assign_to,
+      });
+    }
   }
   await logEvent(db, run.id, "handoff", node.node_key, {
     note: cfg.note ?? null,

@@ -33,12 +33,14 @@ import {
   ArrowUp,
   MousePointerClick,
   List,
+  FlaskConical,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
+import { TestRunDialog } from "./test-run-dialog"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -659,6 +661,11 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
   const [state, setState] = useState<BuilderInitial>(initial)
   const [saving, setSaving] = useState(false)
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [testOpen, setTestOpen] = useState(false)
+  // Test runs use the saved version, so ask for a save first when the
+  // canvas has changes.
+  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initial))
+  const dirty = JSON.stringify(state) !== savedSnapshot
 
   function patchTop<K extends keyof BuilderInitial>(key: K, value: BuilderInitial[K]) {
     setState((s) => ({ ...s, [key]: value }))
@@ -730,6 +737,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         }
         return
       }
+      setSavedSnapshot(JSON.stringify(state))
       toast.success(isEditing ? t("toasts.saved") : t("toasts.created"))
       if (!isEditing && body?.automation?.id) {
         router.replace(`/automations/${body.automation.id}/edit`)
@@ -767,6 +775,16 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
             aria-label={t("activeAria")}
           />
         </div>
+        {isEditing && initial.id && (
+          <Button
+            variant="outline"
+            onClick={() => (dirty ? toast.info(t("testSaveFirst")) : setTestOpen(true))}
+            className="border-border text-muted-foreground hover:bg-muted"
+          >
+            <FlaskConical className="h-4 w-4" />
+            <span className="hidden sm:inline">{t("testRun")}</span>
+          </Button>
+        )}
         <Button
           onClick={save}
           disabled={saving}
@@ -776,6 +794,9 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
           {isEditing ? t("save") : t("saveDraft")}
         </Button>
       </header>
+      {isEditing && initial.id && (
+        <TestRunDialog automationId={initial.id} open={testOpen} onOpenChange={setTestOpen} />
+      )}
 
       {/* Canvas */}
       <div className="relative flex-1 overflow-y-auto">
@@ -859,7 +880,9 @@ function TriggerCard({
                 onChange={(e) => onTypeChange(e.target.value as AutomationTriggerType)}
                 className="w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none"
               >
-                {TRIGGER_OPTIONS.map((o) => (
+                {/* time_based never ran, so it is only listed for old
+                    automations that already use it. */}
+                {TRIGGER_OPTIONS.filter((o) => o.value !== "time_based" || type === "time_based").map((o) => (
                   <option key={o.value} value={o.value}>
                     {t(`triggers.${o.value}.label`)}
                   </option>
@@ -892,22 +915,9 @@ function TriggerCard({
               </div>
             )}
             {type === "time_based" && (
-              <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                  {t("schedule")}
-                </label>
-                <Input
-                  placeholder={t("schedulePlaceholder")}
-                  value={(config.schedule as string) ?? ""}
-                  onChange={(e) =>
-                    onConfigChange({ ...config, schedule: e.target.value })
-                  }
-                  className="bg-muted text-foreground"
-                />
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  {t("scheduleHint")}
-                </p>
-              </div>
+              <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-foreground">
+                {t("scheduleUnsupported")}
+              </p>
             )}
           </div>
         )}
@@ -1565,6 +1575,17 @@ function StepEditor({
               <option value="days">{t("config.units.days")}</option>
             </select>
           </FieldBlock>
+          <label className="col-span-2 flex items-start gap-2 text-xs text-muted-foreground">
+            <Switch
+              checked={cfg.restart === true}
+              onCheckedChange={(v) => set({ restart: Boolean(v) })}
+              aria-label={t("config.restartLabel")}
+            />
+            <span>
+              <span className="block font-medium text-foreground">{t("config.restartLabel")}</span>
+              {t("config.restartHint")}
+            </span>
+          </label>
         </div>
       )
     case "condition":

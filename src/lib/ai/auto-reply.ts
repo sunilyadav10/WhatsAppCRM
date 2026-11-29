@@ -1,3 +1,4 @@
+import { dispatchConversationAssigned } from '@/lib/automations/engine'
 import { supabaseAdmin } from './admin-client'
 import { loadAiConfig } from './config'
 import { buildConversationContext } from './context'
@@ -176,11 +177,19 @@ export async function dispatchInboundToAiReply(
       // Only set the assignee when a target is configured AND the thread
       // isn't already owned — never stomp an existing human assignment.
       if (config.handoffAgentId) {
-        await db
+        const { data: handed } = await db
           .from('conversations')
           .update({ assigned_agent_id: config.handoffAgentId })
           .eq('id', conversationId)
           .is('assigned_agent_id', null)
+          .select('id')
+        if (handed && handed.length > 0) {
+          await dispatchConversationAssigned({
+            accountId,
+            conversationId,
+            agentId: config.handoffAgentId,
+          })
+        }
       }
       return
     }

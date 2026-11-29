@@ -290,13 +290,13 @@ describe("validateTriggerForActivation", () => {
     ).toEqual([]);
   });
 
-  it("requires schedule on time_based triggers", () => {
-    expect(validateTriggerForActivation("time_based", {})).toEqual([
-      { path: "trigger.schedule", message: "schedule is required" },
-    ]);
-    expect(
-      validateTriggerForActivation("time_based", { schedule: "0 9 * * *" }),
-    ).toEqual([]);
+  it("refuses to activate time_based triggers, which have no runner", () => {
+    const issue = {
+      path: "trigger.schedule",
+      message: "Scheduled triggers are not supported. Use a scheduled broadcast instead.",
+    };
+    expect(validateTriggerForActivation("time_based", {})).toEqual([issue]);
+    expect(validateTriggerForActivation("time_based", { schedule: "0 9 * * *" })).toEqual([issue]);
   });
 
   it("requires tag_id on tag_added triggers", () => {
