@@ -181,6 +181,7 @@ import {
   requeueStalledExecutions,
   resumeAwaitingReply,
   resumePendingExecution,
+  runAutomationTest,
   runAutomationsForTrigger,
   triggerMatches,
 } from "./engine";
@@ -1257,5 +1258,95 @@ describe("wait_for_reply", () => {
         vi.useRealTimers();
       }
     });
+  });
+});
+
+describe("audit fixes", () => {
+  const auto = (overrides: Record<string, unknown> = {}) => ({
+    id: "a1",
+    account_id: ACCOUNT,
+    user_id: "u1",
+    trigger_type: "new_message_received",
+    trigger_config: {},
+    is_active: true,
+    ...overrides,
+  });
+  const step = (id: string, step_type: string, position: number, step_config: Record<string, unknown>) => ({
+    id,
+    automation_id: "a1",
+    step_type,
+    position,
+    parent_step_id: null,
+    branch: null,
+    step_config,
+  });
+  const sentTexts = () =>
+    vi.mocked(engineSendText).mock.calls.map(([a]) => (a as { text: string }).text);
+  const fire = (triggerType: "new_message_received" | "conversation_assigned" = "new_message_received") =>
+    runAutomationsForTrigger({
+      accountId: ACCOUNT,
+      triggerType,
+      contactId: "c1",
+      context: { message_text: "hi", conversation_id: "conv1" },
+    });
+
+  beforeEach(() => {
+    h.state.owned = { id: "c1" };
+    h.state.ownedConversation = { id: "conv1" };
+  });
+
+  it("restarts a wait instead of stacking when the automation fires again", async () => {
+    h.state.automations = [auto()];
+    h.state.steps = [
+      step("w", "wait", 0, { amount: 23, unit: "hours", restart: true }),
+      step("s", "send_message", 1, { text: "nudge" }),
+    ];
+    await fire();
+    await fire();
+    const statuses = h.state.pending.map((p) => p.status);
+    expect(statuses).toEqual(["superseded", "pending"]);
+  });
+
+  it("keeps parallel waits when restart is off", async () => {
+    h.state.automations = [auto()];
+    h.state.steps = [
+      step("w", "wait", 0, { amount: 1, unit: "hours" }),
+      step("s", "send_message", 1, { text: "later" }),
+    ];
+    await fire();
+    await fire();
+    expect(h.state.pending.map((p) => p.status)).toEqual(["pending", "pending"]);
+  });
+
+  it("does not loop when a conversation_assigned automation assigns again", async () => {
+    h.state.automations = [auto({ trigger_type: "conversation_assigned" })];
+    h.state.steps = [
+      step("as", "assign_conversation", 0, { mode: "specific", agent_id: "agent-2" }),
+      step("s", "send_message", 1, { text: "assigned" }),
+    ];
+    await fire("conversation_assigned");
+    expect(sentTexts()).toEqual(["assigned"]);
+  });
+
+  it("test run skips waits, runs every step, and logs trigger 'test'", async () => {
+    h.state.automations = [auto({ is_active: false })];
+    h.state.steps = [
+      step("s1", "send_message", 0, { text: "one" }),
+      step("w", "wait", 1, { amount: 2, unit: "days" }),
+      step("s2", "send_message", 2, { text: "two" }),
+    ];
+    const result = await runAutomationTest({ accountId: ACCOUNT, automationId: "a1", contactId: "c1" });
+    expect(result).toEqual({ ok: true, logId: "log1" });
+    expect(sentTexts()).toEqual(["one", "two"]);
+    expect(h.state.pending).toHaveLength(0);
+    expect(h.state.logInserts.at(-1)).toMatchObject({ trigger_event: "test" });
+  });
+
+  it("test run refuses an unknown contact", async () => {
+    h.state.automations = [auto()];
+    h.state.owned = null;
+    expect(
+      await runAutomationTest({ accountId: ACCOUNT, automationId: "a1", contactId: "nope" }),
+    ).toEqual({ ok: false, reason: "contact_not_found" });
   });
 });

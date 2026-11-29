@@ -153,6 +153,106 @@ export async function runAutomationsForTrigger(input: DispatchInput): Promise<vo
   }
 }
 
+interface ConversationAssignedInput {
+  accountId: string
+  conversationId: string
+  /** The new assignee. Unassigning (null) never fires the trigger. */
+  agentId: string | null | undefined
+  /** Context of the run that made the assignment, when an automation did. */
+  context?: AutomationContext
+  /** Trigger of the run that made the assignment, when an automation did. */
+  sourceTrigger?: string
+}
+
+/**
+ * Fire `conversation_assigned` after a conversation gets a new
+ * assignee. Every place that assigns (the inbox, AI take-over and
+ * hand-off, flows, the automation assign step) calls this, so the
+ * trigger behaves the same whoever made the change.
+ *
+ * A run that was itself started by `conversation_assigned` doesn't fire
+ * it again, so an "assigned, then reassign" automation can't loop.
+ * Never throws.
+ */
+export async function dispatchConversationAssigned(input: ConversationAssignedInput): Promise<void> {
+  if (!input.agentId) return
+  if (input.sourceTrigger === 'conversation_assigned') return
+  try {
+    const { data: conv } = await supabaseAdmin()
+      .from('conversations')
+      .select('contact_id')
+      .eq('id', input.conversationId)
+      .eq('account_id', input.accountId)
+      .maybeSingle()
+    if (!conv) return
+    await runAutomationsForTrigger({
+      accountId: input.accountId,
+      triggerType: 'conversation_assigned',
+      contactId: (conv as { contact_id: string | null }).contact_id ?? null,
+      context: {
+        ...(input.context ?? {}),
+        conversation_id: input.conversationId,
+        agent_id: input.agentId,
+      },
+    })
+  } catch (err) {
+    console.error('[automations] conversation_assigned dispatch failed:', err)
+  }
+}
+
+export type AutomationTestResult =
+  | { ok: true; logId: string | null }
+  | { ok: false; reason: 'not_found' | 'contact_not_found' }
+
+/**
+ * Run one automation now for one contact, whatever its trigger and even
+ * while it is turned off, so it can be tried before going live. Steps
+ * run for real (messages are sent), except plain waits, which are
+ * skipped so the whole run finishes at once. The run is logged with the
+ * trigger "test".
+ */
+export async function runAutomationTest(input: {
+  accountId: string
+  automationId: string
+  contactId: string
+  messageText?: string
+}): Promise<AutomationTestResult> {
+  const db = supabaseAdmin()
+  const { data: automation } = await db
+    .from('automations')
+    .select('*')
+    .eq('id', input.automationId)
+    .eq('account_id', input.accountId)
+    .maybeSingle()
+  if (!automation) return { ok: false, reason: 'not_found' }
+  const { data: contact } = await db
+    .from('contacts')
+    .select('id')
+    .eq('id', input.contactId)
+    .eq('account_id', input.accountId)
+    .maybeSingle()
+  if (!contact) return { ok: false, reason: 'contact_not_found' }
+  const { data: conv } = await db
+    .from('conversations')
+    .select('id')
+    .eq('account_id', input.accountId)
+    .eq('contact_id', input.contactId)
+    .maybeSingle()
+  const logId = await executeAutomation(automation as Automation, {
+    accountId: input.accountId,
+    triggerType: TEST_TRIGGER as AutomationTriggerType,
+    contactId: input.contactId,
+    context: {
+      message_text: input.messageText ?? '',
+      ...(conv ? { conversation_id: (conv as { id: string }).id } : {}),
+    },
+  })
+  return { ok: true, logId }
+}
+
+/** trigger_event recorded for runs started by runAutomationTest. */
+export const TEST_TRIGGER = 'test'
+
 /**
  * Resume a run that was parked at a wait step. Called from the cron
  * endpoint after it grabs a due `automation_pending_executions` row.
@@ -421,7 +521,7 @@ export async function requeueStalledExecutions(now: Date = new Date()): Promise<
 // Internal execution
 // ------------------------------------------------------------
 
-async function executeAutomation(automation: Automation, input: DispatchInput) {
+async function executeAutomation(automation: Automation, input: DispatchInput): Promise<string | null> {
   const db = supabaseAdmin()
 
   const { data: log, error: logErr } = await db
@@ -452,7 +552,7 @@ async function executeAutomation(automation: Automation, input: DispatchInput) {
 
   if (logErr || !log) {
     console.error('[automations] cannot create log:', logErr)
-    return
+    return null
   }
 
   await executeStepsFrom({
@@ -470,12 +570,16 @@ async function executeAutomation(automation: Automation, input: DispatchInput) {
   // Doing this with a client-side read-modify-write raced when the
   // same automation fired for two contacts simultaneously — both
   // would read N and both write N+1, losing one count permanently.
-  const { error: rpcErr } = await db.rpc('increment_automation_execution_count', {
-    p_automation_id: automation.id,
-  })
-  if (rpcErr) {
-    console.error('[automations] increment counter failed:', rpcErr)
+  // Test runs don't count towards the automation's run total.
+  if ((input.triggerType as string) !== TEST_TRIGGER) {
+    const { error: rpcErr } = await db.rpc('increment_automation_execution_count', {
+      p_automation_id: automation.id,
+    })
+    if (rpcErr) {
+      console.error('[automations] increment counter failed:', rpcErr)
+    }
   }
+  return log.id as string
 }
 
 interface ExecuteArgs {
@@ -533,7 +637,34 @@ async function executeStepsFrom(args: ExecuteArgs): Promise<ScopeOutcome> {
     // scope. The cron endpoint will pick it up later.
     if (step.step_type === 'wait') {
       const cfg = step.step_config as WaitStepConfig
+      if (args.triggerEvent === TEST_TRIGGER) {
+        results.push({
+          step_id: step.id,
+          step_type: step.step_type,
+          status: 'success',
+          detail: `skipped in test run (waits ${cfg.amount} ${cfg.unit})`,
+        })
+        continue
+      }
       const ms = waitMs(cfg)
+      // "Restart if triggered again": a newer run of this automation for
+      // the same contact replaces one still waiting here, so the timer
+      // starts over instead of stacking (one follow-up, not five).
+      if (cfg.restart && args.contactId) {
+        const { data: replaced } = await db
+          .from('automation_pending_executions')
+          .update({ status: 'superseded' })
+          .eq('automation_id', args.automation.id)
+          .eq('contact_id', args.contactId)
+          .eq('parked_step_id', step.id)
+          .eq('status', 'pending')
+          .select('log_id')
+        for (const row of (Array.isArray(replaced) ? replaced : []) as { log_id: string | null }[]) {
+          if (row.log_id && row.log_id !== args.logId) {
+            await finalizeLog(row.log_id, 'partial', tErr('restartedByNewerRun'))
+          }
+        }
+      }
       const { error: waitErr } = await db.from('automation_pending_executions').insert({
         automation_id: args.automation.id,
         // Tenancy: account_id required NOT NULL post-017.
@@ -869,11 +1000,21 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         agentId = (await resolveRoundRobinAssignee(db, args.automation.account_id)) ?? undefined
       }
       if (!agentId) return 'no agent resolved'
-      await db
+      const { data: assigned } = await db
         .from('conversations')
         .update({ assigned_agent_id: agentId })
         .eq('account_id', args.automation.account_id)
         .eq('contact_id', args.contactId)
+        .select('id')
+      for (const row of (Array.isArray(assigned) ? assigned : []) as { id: string }[]) {
+        await dispatchConversationAssigned({
+          accountId: args.automation.account_id,
+          conversationId: row.id,
+          agentId,
+          context: args.context,
+          sourceTrigger: args.automation.trigger_type,
+        })
+      }
       return `assigned to ${agentId}`
     }
 

@@ -1244,21 +1244,33 @@
       "back": "Back to Automations"
     },
     "logs": {
-      "title": "Execution logs",
+      "title": "Run history",
       "loadError": "Failed to load logs",
       "emptyTitle": "No executions yet",
-      "emptyDesc": "Trigger this automation to see runs here.",
+      "emptyDesc": "Runs appear here when the automation fires, or when you use Test run.",
       "unknownContact": "Unknown contact",
       "step": "{count} step",
       "stepPlural": "{count} steps",
       "noSteps": "No steps recorded.",
       "status": {
-        "success": "success",
-        "partial": "partial",
-        "failed": "failed"
+        "success": "Done",
+        "partial": "Waiting or stopped early",
+        "failed": "Failed"
       },
       "back": "Back",
-      "backAria": "Back"
+      "backAria": "Back",
+      "filterAria": "Filter runs",
+      "filter": {
+        "all": "All",
+        "success": "Done",
+        "partial": "Waiting",
+        "failed": "Failed"
+      },
+      "events": {
+        "test": "Test run",
+        "resumed_wait": "Continued after a wait",
+        "resumed_reply": "Continued after a reply"
+      }
     },
     "relative": {
       "never": "never",
@@ -1433,7 +1445,9 @@
         "waitForReply": "Wait for reply before continuing",
         "waitForReplyHint": "Pauses here until the customer taps a button or replies (up to 24h). The steps after this one, including If/Else on message content, then use their reply.",
         "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed.",
-        "businessHoursHint": "Uses the opening hours from Settings > Inbox. No value needed."
+        "businessHoursHint": "Uses the opening hours from Settings > Inbox. No value needed.",
+        "restartLabel": "Restart if triggered again",
+        "restartHint": "If the same contact triggers this automation again while it is waiting here, the wait starts over instead of sending twice."
       },
       "preview": {
         "noText": "no text yet",
@@ -1448,6 +1462,28 @@
         },
         "when": "when {subject}",
         "noUrl": "no url"
+      },
+      "scheduleUnsupported": "Scheduled automations are not supported. To send messages at a set time, use a scheduled broadcast. Switch this automation to another trigger to turn it on.",
+      "testRun": "Test run",
+      "testSaveFirst": "Save your changes first. A test run uses the saved version."
+    },
+    "test": {
+      "title": "Test run",
+      "description": "Runs this automation now for one contact, whatever its trigger. Messages are really sent, so pick your own number. Waits are skipped.",
+      "contact": "Contact",
+      "searchPlaceholder": "Search by name or phone",
+      "noContacts": "No contacts found",
+      "message": "Sample customer message (optional)",
+      "messagePlaceholder": "For example: pricing",
+      "hint": "Used by keyword and message conditions, and wherever a step inserts the customer's message.",
+      "run": "Run test",
+      "close": "Close",
+      "failed": "The test run could not start",
+      "viewLogs": "Open run history",
+      "status": {
+        "success": "Finished. Every step ran.",
+        "partial": "Paused at a step that waits for a reply.",
+        "failed": "Stopped at a failed step."
       }
     }
   },
@@ -2791,17 +2827,17 @@
     "welcome_message": {
       "name": "Welcome Message",
       "description": "Auto-reply to first-time contacts with a greeting.",
-      "text": "Hi! 👋 Thanks for reaching out. We'll get back to you shortly."
+      "text": "Hi, thanks for reaching out. We'll get back to you shortly."
     },
     "lead_qualifier": {
       "name": "Lead Qualifier",
       "description": "Ask qualification questions to filter inbound leads.",
       "keywords": "pricing,quote,buy",
-      "text": "Great — happy to help with pricing! Quick question: roughly how many seats are you looking for?"
+      "text": "Thanks for asking. To give you an accurate quote, could you tell us what you're looking for and when you need it?"
     },
     "follow_up_reminder": {
       "name": "Follow-up Reminder",
-      "description": "Send a nudge if a contact has not replied within 24 hours.",
+      "description": "Nudge a customer who goes quiet, before WhatsApp's 24-hour reply window closes.",
       "text": "Just circling back — did you have any other questions for us? Happy to help!"
     }
   },
@@ -2921,7 +2957,8 @@
       "conversationNotInAccount": "conversation does not belong to this account",
       "noContactForConversation": "cannot resolve conversation: no contact",
       "noConversation": "cannot send: contact has no existing conversation",
-      "tagAddedNoConversation": "tag_added automation cannot send: contact has no existing conversation"
+      "tagAddedNoConversation": "tag_added automation cannot send: contact has no existing conversation",
+      "restartedByNewerRun": "Stopped: the automation started again for this contact, so the wait restarted."
     }
   },
   "Validation": {
@@ -3009,7 +3046,8 @@
       "matchTypeInvalid": "match type must be \"exact\", \"contains\" or \"word\"",
       "scheduleRequired": "schedule is required",
       "replyIdRequired": "at least one reply id is required",
-      "replyIdsEmpty": "reply ids cannot be empty strings"
+      "replyIdsEmpty": "reply ids cannot be empty strings",
+      "scheduleUnsupported": "Scheduled triggers are not supported. Use a scheduled broadcast instead."
     },
     "templates": {
       "nameRequired": "Template name is required.",
@@ -3184,7 +3222,9 @@
       "copyFailed": "copy failed",
       "invalidActiveConfig": "Cannot keep automation active with invalid configuration",
       "invalidActivateConfig": "Cannot activate automation with invalid configuration",
-      "nameTriggerRequired": "name and trigger_type are required"
+      "nameTriggerRequired": "name and trigger_type are required",
+      "testContactRequired": "Choose a contact to test with",
+      "testContactNotFound": "That contact isn't in this account"
     },
     "contacts": {
       "tagIdRequired": "tag_id required"
@@ -3290,6 +3330,9 @@
     "newChat": {
       "invalidPhone": "Enter the number with a + and country code, for example +44 7700 900123.",
       "missingTarget": "Choose a contact or enter a phone number."
+    },
+    "assign": {
+      "invalidAgent": "agent_id must be a user id or null"
     }
   }
 }

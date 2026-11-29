@@ -1244,21 +1244,33 @@
       "back": "자동화로 돌아가기"
     },
     "logs": {
-      "title": "실행 로그",
+      "title": "실행 기록",
       "loadError": "로그를 불러오지 못했습니다",
       "emptyTitle": "아직 실행 기록이 없습니다",
-      "emptyDesc": "이 자동화를 실행시켜 여기서 결과를 확인하세요.",
+      "emptyDesc": "자동화가 실행되거나 테스트 실행을 사용하면 여기에 표시됩니다.",
       "unknownContact": "알 수 없는 연락처",
       "step": "단계 {count}개",
       "stepPlural": "단계 {count}개",
       "noSteps": "기록된 단계가 없습니다.",
       "status": {
-        "success": "성공",
-        "partial": "부분 성공",
+        "success": "완료",
+        "partial": "대기 중 또는 조기 중지",
         "failed": "실패"
       },
       "back": "뒤로",
-      "backAria": "뒤로"
+      "backAria": "뒤로",
+      "filterAria": "실행 필터",
+      "filter": {
+        "all": "전체",
+        "success": "완료",
+        "partial": "대기 중",
+        "failed": "실패"
+      },
+      "events": {
+        "test": "테스트 실행",
+        "resumed_wait": "대기 후 계속됨",
+        "resumed_reply": "답장 후 계속됨"
+      }
     },
     "relative": {
       "never": "없음",
@@ -1433,7 +1445,9 @@
         "waitForReply": "계속하기 전에 답장 기다리기",
         "waitForReplyHint": "고객이 버튼을 누르거나 답장할 때까지 여기서 멈춥니다(최대 24시간). 이후 단계(메시지 내용 조건 포함)는 그 답장을 사용합니다.",
         "closeConversationHint": "대화 상태를 \"닫힘\"으로 설정합니다. 추가 설정이 필요 없습니다.",
-        "businessHoursHint": "설정 > 받은편지함의 영업시간을 사용합니다. 값이 필요하지 않습니다."
+        "businessHoursHint": "설정 > 받은편지함의 영업시간을 사용합니다. 값이 필요하지 않습니다.",
+        "restartLabel": "다시 트리거되면 재시작",
+        "restartHint": "같은 연락처가 여기서 대기 중에 이 자동화를 다시 트리거하면 두 번 보내지 않고 대기를 다시 시작합니다."
       },
       "preview": {
         "noText": "아직 텍스트 없음",
@@ -1448,6 +1462,28 @@
         },
         "when": "{subject} 조건",
         "noUrl": "URL 없음"
+      },
+      "scheduleUnsupported": "예약 자동화는 지원되지 않습니다. 정해진 시간에 보내려면 예약 브로드캐스트를 사용하세요. 켜려면 다른 트리거로 바꾸세요.",
+      "testRun": "테스트 실행",
+      "testSaveFirst": "먼저 변경 사항을 저장하세요. 테스트는 저장된 버전을 사용합니다."
+    },
+    "test": {
+      "title": "테스트 실행",
+      "description": "트리거와 관계없이 지금 한 연락처에 대해 이 자동화를 실행합니다. 메시지가 실제로 전송되므로 본인 번호를 선택하세요. 대기는 건너뜁니다.",
+      "contact": "연락처",
+      "searchPlaceholder": "이름 또는 전화번호로 검색",
+      "noContacts": "연락처가 없습니다",
+      "message": "고객 메시지 예시 (선택)",
+      "messagePlaceholder": "예: 가격",
+      "hint": "키워드 및 메시지 조건과 고객 메시지를 넣는 단계에서 사용됩니다.",
+      "run": "테스트 실행",
+      "close": "닫기",
+      "failed": "테스트를 시작할 수 없습니다",
+      "viewLogs": "실행 기록 열기",
+      "status": {
+        "success": "완료. 모든 단계가 실행되었습니다.",
+        "partial": "답장을 기다리는 단계에서 일시 중지되었습니다.",
+        "failed": "실패한 단계에서 중지되었습니다."
       }
     }
   },
@@ -2791,17 +2827,17 @@
     "welcome_message": {
       "name": "환영 메시지",
       "description": "처음 연락한 연락처에게 인사말로 자동 응답합니다.",
-      "text": "안녕하세요! 👋 연락 주셔서 감사합니다. 곧 답변드리겠습니다."
+      "text": "안녕하세요, 연락 주셔서 감사합니다. 곧 답변드리겠습니다."
     },
     "lead_qualifier": {
       "name": "리드 검증",
       "description": "검증 질문으로 유입 리드를 선별합니다.",
       "keywords": "가격,견적,구매",
-      "text": "좋습니다 — 가격 안내를 도와드리겠습니다! 간단한 질문: 대략 몇 개의 좌석(라이선스)이 필요하신가요?"
+      "text": "문의 감사합니다. 정확한 견적을 드리기 위해 원하시는 내용과 필요한 시기를 알려주시겠어요?"
     },
     "follow_up_reminder": {
       "name": "후속 리마인더",
-      "description": "연락처가 24시간 이내에 답장하지 않으면 리마인더를 보냅니다.",
+      "description": "WhatsApp의 24시간 응답 창이 닫히기 전에 답이 없는 고객에게 알림을 보냅니다.",
       "text": "다시 연락드립니다 — 다른 궁금한 점이 있으신가요? 기꺼이 도와드리겠습니다!"
     }
   },
@@ -2921,7 +2957,8 @@
       "conversationNotInAccount": "대화가 이 계정에 속하지 않습니다",
       "noContactForConversation": "대화를 확인할 수 없습니다: 연락처 없음",
       "noConversation": "전송할 수 없습니다: 연락처에 기존 대화가 없습니다",
-      "tagAddedNoConversation": "tag_added 자동화가 전송할 수 없습니다: 연락처에 기존 대화가 없습니다"
+      "tagAddedNoConversation": "tag_added 자동화가 전송할 수 없습니다: 연락처에 기존 대화가 없습니다",
+      "restartedByNewerRun": "중지됨: 이 연락처에 대해 자동화가 다시 시작되어 대기가 재시작되었습니다."
     }
   },
   "Validation": {
@@ -3009,7 +3046,8 @@
       "matchTypeInvalid": "일치 유형은 \"exact\", \"contains\" 또는 \"word\"여야 합니다",
       "scheduleRequired": "일정은 필수입니다",
       "replyIdRequired": "응답 ID가 하나 이상 필요합니다",
-      "replyIdsEmpty": "응답 ID는 빈 문자열일 수 없습니다"
+      "replyIdsEmpty": "응답 ID는 빈 문자열일 수 없습니다",
+      "scheduleUnsupported": "예약 트리거는 지원되지 않습니다. 예약 브로드캐스트를 사용하세요."
     },
     "templates": {
       "nameRequired": "템플릿 이름은 필수입니다.",
@@ -3184,7 +3222,9 @@
       "copyFailed": "복제하지 못했습니다",
       "invalidActiveConfig": "잘못된 설정으로는 자동화를 활성 상태로 유지할 수 없습니다",
       "invalidActivateConfig": "잘못된 설정으로는 자동화를 활성화할 수 없습니다",
-      "nameTriggerRequired": "이름과 트리거는 필수입니다"
+      "nameTriggerRequired": "이름과 트리거는 필수입니다",
+      "testContactRequired": "테스트할 연락처를 선택하세요",
+      "testContactNotFound": "해당 연락처가 이 계정에 없습니다"
     },
     "contacts": {
       "tagIdRequired": "tag_id는 필수입니다"
@@ -3290,6 +3330,9 @@
     "newChat": {
       "invalidPhone": "+와 국가 번호를 포함해 입력하세요. 예: +82 10 1234 5678",
       "missingTarget": "연락처를 선택하거나 번호를 입력하세요."
+    },
+    "assign": {
+      "invalidAgent": "agent_id는 사용자 ID 또는 null이어야 합니다"
     }
   }
 }

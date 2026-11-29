@@ -20,7 +20,7 @@ import type {
 } from "@/types"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { formatRelative } from "@/lib/automations/trigger-meta"
+import { formatRelative, isKnownTrigger } from "@/lib/automations/trigger-meta"
 
 export default function AutomationLogsPage({
   params,
@@ -31,6 +31,8 @@ export default function AutomationLogsPage({
   const router = useRouter()
   const t = useTranslations("Automations.logs")
   const tRelative = useTranslations("Automations.relative")
+  const tTriggers = useTranslations("Automations.builder.triggers")
+  const [filter, setFilter] = useState<"all" | AutomationLog["status"]>("all")
 
   const [automation, setAutomation] = useState<Automation | null>(null)
   const [logs, setLogs] = useState<AutomationLog[] | null>(null)
@@ -101,6 +103,30 @@ export default function AutomationLogsPage({
         </div>
       </div>
 
+      {logs.length > 0 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("filterAria")}>
+          {(["all", "success", "partial", "failed"] as const).map((f) => {
+            const count = f === "all" ? logs.length : logs.filter((l) => l.status === f).length
+            return (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFilter(f)}
+                aria-pressed={filter === f}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-xs transition-colors",
+                  filter === f
+                    ? "border-primary/40 bg-primary/10 text-foreground"
+                    : "border-border text-muted-foreground hover:bg-muted",
+                )}
+              >
+                {t(`filter.${f}`)} ({count})
+              </button>
+            )
+          })}
+        </div>
+      )}
+
       {logs.length === 0 ? (
         <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40">
           <p className="text-sm text-foreground">{t("emptyTitle")}</p>
@@ -110,7 +136,7 @@ export default function AutomationLogsPage({
         </div>
       ) : (
         <ul className="space-y-2">
-          {logs.map((log) => {
+          {logs.filter((l) => filter === "all" || l.status === filter).map((log) => {
             const isOpen = openLogId === log.id
             return (
               <li
@@ -133,7 +159,12 @@ export default function AutomationLogsPage({
                       {log.contact?.name ?? log.contact?.phone ?? t("unknownContact")}
                     </div>
                     <div className="truncate text-xs text-muted-foreground">
-                      {log.trigger_event} · {log.steps_executed?.length ?? 0}{" "}
+                      {isKnownTrigger(log.trigger_event)
+                        ? tTriggers(`${log.trigger_event}.label`)
+                        : ["test", "resumed_wait", "resumed_reply"].includes(log.trigger_event)
+                          ? t(`events.${log.trigger_event}`)
+                          : log.trigger_event}{" "}
+                      · {log.steps_executed?.length ?? 0}{" "}
                       {log.steps_executed?.length === 1 ? t("step", { count: 1 }).replace("1 ", "") : t("stepPlural", { count: log.steps_executed?.length ?? 0 }).replace(/^[0-9]+ /, "")}
                     </div>
                   </div>

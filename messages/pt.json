@@ -1244,21 +1244,33 @@
       "back": "Voltar às automações"
     },
     "logs": {
-      "title": "Logs de execução",
+      "title": "Histórico de execuções",
       "loadError": "Falha ao carregar os logs",
       "emptyTitle": "Nenhuma execução ainda",
-      "emptyDesc": "Acione esta automação para ver as execuções aqui.",
+      "emptyDesc": "As execuções aparecem aqui quando a automação é acionada ou quando você usa Testar.",
       "unknownContact": "Contato desconhecido",
       "step": "{count} etapa",
       "stepPlural": "{count} etapas",
       "noSteps": "Nenhuma etapa registrada.",
       "status": {
-        "success": "sucesso",
-        "partial": "parcial",
-        "failed": "falhou"
+        "success": "Concluída",
+        "partial": "Aguardando ou parou antes",
+        "failed": "Falhou"
       },
       "back": "Voltar",
-      "backAria": "Voltar"
+      "backAria": "Voltar",
+      "filterAria": "Filtrar execuções",
+      "filter": {
+        "all": "Todas",
+        "success": "Concluídas",
+        "partial": "Aguardando",
+        "failed": "Com falha"
+      },
+      "events": {
+        "test": "Teste",
+        "resumed_wait": "Continuou após uma espera",
+        "resumed_reply": "Continuou após uma resposta"
+      }
     },
     "relative": {
       "never": "nunca",
@@ -1433,7 +1445,9 @@
         "waitForReply": "Aguardar resposta antes de continuar",
         "waitForReplyHint": "Pausa aqui até o cliente tocar em um botão ou responder (até 24h). As etapas seguintes, incluindo Se/Senão no conteúdo da mensagem, usam essa resposta.",
         "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária.",
-        "businessHoursHint": "Usa o horário de Configurações > Caixa de entrada. Não precisa de valor."
+        "businessHoursHint": "Usa o horário de Configurações > Caixa de entrada. Não precisa de valor.",
+        "restartLabel": "Reiniciar se for acionada de novo",
+        "restartHint": "Se o mesmo contato acionar esta automação de novo enquanto ela espera aqui, a espera recomeça em vez de enviar duas vezes."
       },
       "preview": {
         "noText": "sem texto ainda",
@@ -1448,6 +1462,28 @@
         },
         "when": "quando {subject}",
         "noUrl": "sem URL"
+      },
+      "scheduleUnsupported": "Automações agendadas não são suportadas. Para enviar mensagens em um horário definido, use uma transmissão agendada. Troque o gatilho para ativá-la.",
+      "testRun": "Testar",
+      "testSaveFirst": "Salve as alterações primeiro. O teste usa a versão salva."
+    },
+    "test": {
+      "title": "Teste",
+      "description": "Executa esta automação agora para um contato, seja qual for o gatilho. As mensagens são enviadas de verdade, então escolha seu próprio número. As esperas são ignoradas.",
+      "contact": "Contato",
+      "searchPlaceholder": "Buscar por nome ou telefone",
+      "noContacts": "Nenhum contato encontrado",
+      "message": "Mensagem de exemplo do cliente (opcional)",
+      "messagePlaceholder": "Por exemplo: preços",
+      "hint": "Usada pelas condições de palavra-chave e de mensagem, e pelas etapas que inserem a mensagem do cliente.",
+      "run": "Executar teste",
+      "close": "Fechar",
+      "failed": "Não foi possível iniciar o teste",
+      "viewLogs": "Abrir histórico de execuções",
+      "status": {
+        "success": "Concluído. Todas as etapas foram executadas.",
+        "partial": "Pausado em uma etapa que espera resposta.",
+        "failed": "Parou em uma etapa com erro."
       }
     }
   },
@@ -2791,17 +2827,17 @@
     "welcome_message": {
       "name": "Mensagem de boas-vindas",
       "description": "Responda automaticamente a novos contatos com uma saudação.",
-      "text": "Olá! 👋 Obrigado por entrar em contato. Responderemos em breve."
+      "text": "Olá, obrigado pelo contato. Responderemos em breve."
     },
     "lead_qualifier": {
       "name": "Qualificador de leads",
       "description": "Faça perguntas de qualificação para filtrar leads recebidos.",
       "keywords": "preço,orçamento,comprar",
-      "text": "Ótimo — será um prazer ajudar com os preços! Uma pergunta rápida: quantas licenças, aproximadamente, você precisa?"
+      "text": "Obrigado pelo interesse. Para enviar um orçamento exato, pode nos dizer o que procura e para quando precisa?"
     },
     "follow_up_reminder": {
       "name": "Lembrete de acompanhamento",
-      "description": "Envie um lembrete se o contato não responder em 24 horas.",
+      "description": "Envie um lembrete ao cliente que parou de responder, antes que a janela de 24 horas do WhatsApp feche.",
       "text": "Passando para saber — ficou com mais alguma dúvida? Estamos à disposição!"
     }
   },
@@ -2921,7 +2957,8 @@
       "conversationNotInAccount": "a conversa não pertence a esta conta",
       "noContactForConversation": "não foi possível identificar a conversa: sem contato",
       "noConversation": "não é possível enviar: o contato não tem uma conversa existente",
-      "tagAddedNoConversation": "a automação tag_added não pode enviar: o contato não tem uma conversa existente"
+      "tagAddedNoConversation": "a automação tag_added não pode enviar: o contato não tem uma conversa existente",
+      "restartedByNewerRun": "Interrompida: a automação começou de novo para este contato, então a espera recomeçou."
     }
   },
   "Validation": {
@@ -3009,7 +3046,8 @@
       "matchTypeInvalid": "o tipo de correspondência deve ser \"exact\", \"contains\" ou \"word\"",
       "scheduleRequired": "o agendamento é obrigatório",
       "replyIdRequired": "é necessário pelo menos um ID de resposta",
-      "replyIdsEmpty": "os IDs de resposta não podem ser vazios"
+      "replyIdsEmpty": "os IDs de resposta não podem ser vazios",
+      "scheduleUnsupported": "Gatilhos agendados não são suportados. Use uma transmissão agendada."
     },
     "templates": {
       "nameRequired": "O nome do modelo é obrigatório.",
@@ -3184,7 +3222,9 @@
       "copyFailed": "falha ao duplicar",
       "invalidActiveConfig": "Não é possível manter a automação ativa com configuração inválida",
       "invalidActivateConfig": "Não é possível ativar a automação com configuração inválida",
-      "nameTriggerRequired": "Nome e gatilho são obrigatórios"
+      "nameTriggerRequired": "Nome e gatilho são obrigatórios",
+      "testContactRequired": "Escolha um contato para o teste",
+      "testContactNotFound": "Esse contato não está nesta conta"
     },
     "contacts": {
       "tagIdRequired": "tag_id é obrigatório"
@@ -3290,6 +3330,9 @@
     "newChat": {
       "invalidPhone": "Digite o número com + e o código do país, por exemplo +55 11 91234 5678.",
       "missingTarget": "Escolha um contato ou digite um número."
+    },
+    "assign": {
+      "invalidAgent": "agent_id deve ser um id de usuário ou null"
     }
   }
 }

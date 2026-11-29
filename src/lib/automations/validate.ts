@@ -200,9 +200,9 @@ export function validateTriggerForActivation(
       })
     }
   } else if (triggerType === 'time_based') {
-    if (!nonEmpty(cfg.schedule)) {
-      issues.push({ path: 'trigger.schedule', message: t('scheduleRequired') })
-    }
+    // Never had a runner. Refuse activation rather than look active and
+    // do nothing; scheduled broadcasts cover "send at a time".
+    issues.push({ path: 'trigger.schedule', message: t('scheduleUnsupported') })
   } else if (triggerType === 'tag_added') {
     if (!nonEmpty(cfg.tag_id)) {
       issues.push({ path: 'trigger.tag_id', message: t('tagRequired') })

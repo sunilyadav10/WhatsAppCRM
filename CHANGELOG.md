@@ -15,6 +15,14 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Test run for automations.** From the automation editor, run the
+  saved automation now for one contact (pick your own number) and see
+  what each step did. Waits are skipped and the run shows in the
+  history as "Test run".
+- **Wait step: restart if triggered again.** A newer run for the same
+  contact replaces one still waiting, so a follow-up goes out once.
+- **Run history** shows trigger names in plain words and can be
+  filtered by Done, Waiting and Failed.
 - **Share your number.** **Settings > WhatsApp** now gives you a wa.me
   chat link with an optional ready-made message, a QR code to download
   for print and the front desk, and a floating chat button for your
@@ -50,6 +58,18 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   Docker host.
 
 ### Changed
+
+- **"Conversation assigned" automations now run.** The trigger was
+  listed but never fired. It now fires whenever a conversation gets an
+  assignee: from the inbox, AI take-over or hand-off, a flow, or an
+  automation (which can't re-trigger itself).
+- **"Time-based" trigger hidden.** It never had a runner, so it is no
+  longer offered and can't be switched on. Use a scheduled broadcast to
+  send at a set time.
+- **Quick-start templates fixed.** Follow-up Reminder waits 23 hours and
+  restarts on each new message, so it sends one nudge inside WhatsApp's
+  24-hour window instead of one per message after it closes. Welcome
+  Message no longer needs a tag before it can be turned on.
 
 - **One away reply.** The "Out of Office" automation template is gone,
   because it duplicated the away message and could send customers two

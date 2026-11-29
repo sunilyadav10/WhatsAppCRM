@@ -956,13 +956,19 @@ export function MessageThread({
     async (agentId: string | null) => {
       if (!conversation) return;
 
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("conversations")
-        .update({ assigned_agent_id: agentId })
-        .eq("id", conversation.id)
-        .select("assigned_agent_id")
-        .single();
+      let data: { assigned_agent_id?: string | null } | null = null;
+      let error: unknown = null;
+      try {
+        const res = await fetch(`/api/conversations/${conversation.id}/assign`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ agent_id: agentId }),
+        });
+        data = await res.json().catch(() => null);
+        if (!res.ok) error = data ?? res.status;
+      } catch (err) {
+        error = err;
+      }
 
       if (error) {
         console.error("Failed to update assignment:", error);

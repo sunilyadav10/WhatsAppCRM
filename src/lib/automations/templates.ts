@@ -57,10 +57,6 @@ export const AUTOMATION_TEMPLATES: Record<TemplateSlug, AutomationTemplateDefini
           text: t('welcome_message.text'),
         },
       },
-      {
-        step_type: 'add_tag',
-        step_config: { tag_id: '' },
-      },
     ],
   },
   lead_qualifier: {
@@ -97,8 +93,11 @@ export const AUTOMATION_TEMPLATES: Record<TemplateSlug, AutomationTemplateDefini
     trigger_config: {},
     steps: [
       {
+        // 23 hours, not 24: a free-text message only goes through while
+        // WhatsApp's 24-hour window from the customer's last message is
+        // open. Restart keeps it to one nudge after the last message.
         step_type: 'wait',
-        step_config: { amount: 1, unit: 'days' },
+        step_config: { amount: 23, unit: 'hours', restart: true },
       },
       {
         step_type: 'send_message',

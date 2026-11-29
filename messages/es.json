@@ -1244,21 +1244,33 @@
       "back": "Volver a automatizaciones"
     },
     "logs": {
-      "title": "Registros de ejecución",
+      "title": "Historial de ejecuciones",
       "loadError": "Error al cargar los registros",
       "emptyTitle": "Aún no hay ejecuciones",
-      "emptyDesc": "Activa esta automatización para ver sus ejecuciones aquí.",
+      "emptyDesc": "Las ejecuciones aparecen aquí cuando la automatización se activa o cuando usas Probar.",
       "unknownContact": "Contacto desconocido",
       "step": "{count} paso",
       "stepPlural": "{count} pasos",
       "noSteps": "No se registraron pasos.",
       "status": {
-        "success": "éxito",
-        "partial": "parcial",
-        "failed": "fallida"
+        "success": "Hecho",
+        "partial": "En espera o detenida antes",
+        "failed": "Error"
       },
       "back": "Atrás",
-      "backAria": "Atrás"
+      "backAria": "Atrás",
+      "filterAria": "Filtrar ejecuciones",
+      "filter": {
+        "all": "Todas",
+        "success": "Hechas",
+        "partial": "En espera",
+        "failed": "Con error"
+      },
+      "events": {
+        "test": "Prueba",
+        "resumed_wait": "Continuó tras una espera",
+        "resumed_reply": "Continuó tras una respuesta"
+      }
     },
     "relative": {
       "never": "nunca",
@@ -1433,7 +1445,9 @@
         "waitForReply": "Esperar respuesta antes de continuar",
         "waitForReplyHint": "Se detiene aquí hasta que el cliente toque un botón o responda (hasta 24 h). Los pasos siguientes, incluido Si/Si no sobre el contenido del mensaje, usan esa respuesta.",
         "closeConversationHint": "Cambia el estado de la conversación a \"cerrada\". No requiere configuración.",
-        "businessHoursHint": "Usa el horario de Ajustes > Bandeja de entrada. No necesita valor."
+        "businessHoursHint": "Usa el horario de Ajustes > Bandeja de entrada. No necesita valor.",
+        "restartLabel": "Reiniciar si se vuelve a activar",
+        "restartHint": "Si el mismo contacto vuelve a activar esta automatización mientras espera aquí, la espera empieza de nuevo en lugar de enviar dos veces."
       },
       "preview": {
         "noText": "sin texto aún",
@@ -1448,6 +1462,28 @@
         },
         "when": "cuando {subject}",
         "noUrl": "sin URL"
+      },
+      "scheduleUnsupported": "Las automatizaciones programadas no son compatibles. Para enviar mensajes a una hora fija, usa una difusión programada. Cambia el disparador para activarla.",
+      "testRun": "Probar",
+      "testSaveFirst": "Guarda los cambios primero. La prueba usa la versión guardada."
+    },
+    "test": {
+      "title": "Prueba",
+      "description": "Ejecuta esta automatización ahora para un contacto, sea cual sea su disparador. Los mensajes se envían de verdad, así que elige tu propio número. Las esperas se omiten.",
+      "contact": "Contacto",
+      "searchPlaceholder": "Buscar por nombre o teléfono",
+      "noContacts": "No se encontraron contactos",
+      "message": "Mensaje de ejemplo del cliente (opcional)",
+      "messagePlaceholder": "Por ejemplo: precios",
+      "hint": "Lo usan las condiciones de palabra clave y de mensaje, y los pasos que insertan el mensaje del cliente.",
+      "run": "Ejecutar prueba",
+      "close": "Cerrar",
+      "failed": "No se pudo iniciar la prueba",
+      "viewLogs": "Abrir historial de ejecuciones",
+      "status": {
+        "success": "Terminada. Se ejecutaron todos los pasos.",
+        "partial": "En pausa en un paso que espera respuesta.",
+        "failed": "Detenida en un paso con error."
       }
     }
   },
@@ -2791,17 +2827,17 @@
     "welcome_message": {
       "name": "Mensaje de bienvenida",
       "description": "Responde automáticamente a los contactos nuevos con un saludo.",
-      "text": "¡Hola! 👋 Gracias por escribirnos. Te responderemos en breve."
+      "text": "Hola, gracias por escribirnos. Te responderemos en breve."
     },
     "lead_qualifier": {
       "name": "Calificador de leads",
       "description": "Haz preguntas de calificación para filtrar los leads entrantes.",
       "keywords": "precio,cotización,comprar",
-      "text": "¡Genial! Con gusto te ayudamos con los precios. Una pregunta rápida: ¿cuántas licencias necesitas aproximadamente?"
+      "text": "Gracias por tu consulta. Para darte un presupuesto exacto, ¿nos cuentas qué buscas y para cuándo lo necesitas?"
     },
     "follow_up_reminder": {
       "name": "Recordatorio de seguimiento",
-      "description": "Envía un recordatorio si un contacto no ha respondido en 24 horas.",
+      "description": "Envía un recordatorio al cliente que deja de responder, antes de que se cierre la ventana de 24 horas de WhatsApp.",
       "text": "Solo para dar seguimiento: ¿tienes alguna otra pregunta? ¡Con gusto te ayudamos!"
     }
   },
@@ -2921,7 +2957,8 @@
       "conversationNotInAccount": "la conversación no pertenece a esta cuenta",
       "noContactForConversation": "no se pudo resolver la conversación: sin contacto",
       "noConversation": "no se puede enviar: el contacto no tiene una conversación existente",
-      "tagAddedNoConversation": "la automatización tag_added no puede enviar: el contacto no tiene una conversación existente"
+      "tagAddedNoConversation": "la automatización tag_added no puede enviar: el contacto no tiene una conversación existente",
+      "restartedByNewerRun": "Detenida: la automatización volvió a empezar para este contacto, así que la espera se reinició."
     }
   },
   "Validation": {
@@ -3009,7 +3046,8 @@
       "matchTypeInvalid": "el tipo de coincidencia debe ser \"exact\", \"contains\" o \"word\"",
       "scheduleRequired": "la programación es obligatoria",
       "replyIdRequired": "se requiere al menos un ID de respuesta",
-      "replyIdsEmpty": "los IDs de respuesta no pueden estar vacíos"
+      "replyIdsEmpty": "los IDs de respuesta no pueden estar vacíos",
+      "scheduleUnsupported": "Los disparadores programados no son compatibles. Usa una difusión programada."
     },
     "templates": {
       "nameRequired": "El nombre de la plantilla es obligatorio.",
@@ -3184,7 +3222,9 @@
       "copyFailed": "error al duplicar",
       "invalidActiveConfig": "No se puede mantener la automatización activa con una configuración no válida",
       "invalidActivateConfig": "No se puede activar la automatización con una configuración no válida",
-      "nameTriggerRequired": "El nombre y el disparador son obligatorios"
+      "nameTriggerRequired": "El nombre y el disparador son obligatorios",
+      "testContactRequired": "Elige un contacto para la prueba",
+      "testContactNotFound": "Ese contacto no está en esta cuenta"
     },
     "contacts": {
       "tagIdRequired": "tag_id es obligatorio"
@@ -3290,6 +3330,9 @@
     "newChat": {
       "invalidPhone": "Escribe el número con + y el código de país, por ejemplo +34 612 345 678.",
       "missingTarget": "Elige un contacto o escribe un número."
+    },
+    "assign": {
+      "invalidAgent": "agent_id debe ser un id de usuario o null"
     }
   }
 }
