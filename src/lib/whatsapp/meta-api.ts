@@ -26,6 +26,10 @@ export interface MetaPhoneInfo {
   display_phone_number: string
   verified_name?: string
   quality_rating?: string
+  /** CONNECTED once the number is registered and live on Cloud API. */
+  status?: string
+  /** CLOUD_API for Cloud API numbers; ON_PREMISE / NOT_APPLICABLE otherwise. */
+  platform_type?: string
 }
 
 export interface MetaPhoneHealth {
@@ -133,7 +137,7 @@ export async function verifyPhoneNumber(
   args: VerifyPhoneNumberArgs
 ): Promise<MetaPhoneInfo> {
   const { phoneNumberId, accessToken } = args
-  const url = `${META_API_BASE}/${phoneNumberId}?fields=id,display_phone_number,verified_name,quality_rating`
+  const url = `${META_API_BASE}/${phoneNumberId}?fields=id,display_phone_number,verified_name,quality_rating,status,platform_type`
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${accessToken}` },
   })

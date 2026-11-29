@@ -396,6 +396,26 @@ async function processWebhook(body: { entry?: WhatsAppWebhookEntry[] }) {
 
       const config = configRows[0]
 
+      // Live proof that delivery works, shown on the settings page.
+      // Throttled to one write a minute per number; failures are
+      // harmless and never block the message itself.
+      try {
+        const stampBefore = new Date(Date.now() - 60_000).toISOString()
+        void supabaseAdmin()
+          .from('whatsapp_config')
+          .update({ last_inbound_at: new Date().toISOString() })
+          .eq('id', config.id)
+          .or(`last_inbound_at.is.null,last_inbound_at.lt.${stampBefore}`)
+          .then(
+            ({ error }: { error: { message: string } | null }) => {
+              if (error) console.warn('[webhook] last_inbound_at stamp failed:', error.message)
+            },
+            () => {},
+          )
+      } catch (err) {
+        console.warn('[webhook] last_inbound_at stamp skipped:', err)
+      }
+
       const decryptedAccessToken = decrypt(config.access_token)
 
       for (let i = 0; i < value.messages.length; i++) {

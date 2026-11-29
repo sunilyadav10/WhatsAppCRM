@@ -218,3 +218,22 @@ describe("metaErrorPayload", () => {
     });
   });
 });
+
+describe("explainMetaError — newer Messaging Account model", () => {
+  it("points a WhatsApp account ID without phone_numbers at the Messaging Account ID", () => {
+    const x = explainMetaError(
+      metaErr({ code: 100, message: "(#100) Tried accessing nonexisting field (phone_numbers) on node type (WhatsAppBusinessAccount)" }),
+      "waba_phone_numbers",
+      { wabaId: "1757209551655636" },
+    );
+    expect(x.field).toBe("waba_id");
+    expect(x.side).toBe("user");
+    expect(x.summary).toMatch(/Messaging Account ID/);
+    expect(x.summary).toMatch(/1757209551655636/);
+  });
+
+  it("leaves other code-100 errors on the generic parameter message", () => {
+    const x = explainMetaError(metaErr({ code: 100, message: "Invalid parameter" }), "waba_phone_numbers", { wabaId: "1" });
+    expect(x.summary).not.toMatch(/Messaging Account ID/);
+  });
+});
