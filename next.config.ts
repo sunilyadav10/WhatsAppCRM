@@ -107,7 +107,9 @@ const nextConfig: NextConfig = {
     turbopackPluginRuntimeStrategy: "workerThreads",
     cpus: 4,
   },
-  // Stop `next dev` from overwriting the repo's hand-written AGENTS.md.
+  // Stop `next dev` from managing AGENTS.md. Since Next 16.4 this also
+  // strips any BEGIN/END:nextjs-agent-rules block, so the hand-written
+  // file deliberately carries no such markers (or it would be deleted).
   agentRules: false,
 
   /**

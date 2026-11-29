@@ -9,14 +9,14 @@
  * instead of a runtime rejection from Meta.
  */
 
+import { META_API_BASE } from '@/lib/whatsapp/graph-version'
+import type { BusinessProfile, BusinessProfileUpdate } from '@/lib/whatsapp/business-profile-shared'
 import { isBusinessScopedUserId } from './wa-identity'
 import { getT } from '@/lib/i18n/translate'
 import { toMetaFetchableUrl } from '@/lib/storage/sign-chat-media'
 
 const ti = getT('Validation.interactive')
 
-const META_API_VERSION = 'v21.0'
-const META_API_BASE = `https://graph.facebook.com/${META_API_VERSION}`
 
 export interface MetaSendResult {
   messageId: string
@@ -1310,4 +1310,71 @@ export async function downloadMedia(
     response.headers.get('content-type') || 'application/octet-stream'
   const buffer = Buffer.from(await response.arrayBuffer())
   return { buffer, contentType }
+}
+
+// ============================================================
+// WhatsApp Business profile (shown to customers in WhatsApp)
+// Field rules and categories live in business-profile-shared.ts.
+// ============================================================
+
+const PROFILE_FIELDS = 'about,address,description,email,profile_picture_url,websites,vertical'
+
+export async function getBusinessProfile(
+  args: VerifyPhoneNumberArgs,
+): Promise<BusinessProfile> {
+  const { phoneNumberId, accessToken } = args
+  const response = await fetch(
+    `${META_API_BASE}/${phoneNumberId}/whatsapp_business_profile?fields=${PROFILE_FIELDS}`,
+    { headers: { Authorization: `Bearer ${accessToken}` } },
+  )
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  const body = (await response.json()) as {
+    data?: Array<{
+      about?: string
+      description?: string
+      address?: string
+      email?: string
+      websites?: string[]
+      vertical?: string
+      profile_picture_url?: string
+    }>
+  }
+  const p = body.data?.[0] ?? {}
+  return {
+    about: p.about ?? '',
+    description: p.description ?? '',
+    address: p.address ?? '',
+    email: p.email ?? '',
+    websites: Array.isArray(p.websites) ? p.websites : [],
+    vertical: p.vertical ?? '',
+    profilePictureUrl: p.profile_picture_url ?? null,
+  }
+}
+
+export async function updateBusinessProfile(
+  args: VerifyPhoneNumberArgs & { update: BusinessProfileUpdate },
+): Promise<void> {
+  const { phoneNumberId, accessToken, update } = args
+  const body: Record<string, unknown> = { messaging_product: 'whatsapp' }
+  if (update.about !== undefined) body.about = update.about
+  if (update.description !== undefined) body.description = update.description
+  if (update.address !== undefined) body.address = update.address
+  if (update.email !== undefined) body.email = update.email
+  if (update.websites !== undefined) body.websites = update.websites
+  if (update.vertical !== undefined) body.vertical = update.vertical
+  if (update.profilePictureHandle) body.profile_picture_handle = update.profilePictureHandle
+
+  const response = await fetch(`${META_API_BASE}/${phoneNumberId}/whatsapp_business_profile`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
 }

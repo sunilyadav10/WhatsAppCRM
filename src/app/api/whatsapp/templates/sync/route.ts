@@ -1,3 +1,4 @@
+import { META_API_BASE } from '@/lib/whatsapp/graph-version'
 import { NextResponse } from 'next/server'
 import {
   ForbiddenError,
@@ -26,8 +27,6 @@ const t = getT('Api')
  * they remain visible so the user can notice drift and clean up.
  */
 
-const META_API_VERSION = 'v21.0'
-const META_API_BASE = `https://graph.facebook.com/${META_API_VERSION}`
 
 interface MetaButton {
   type: string

@@ -16,6 +16,11 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Edit your WhatsApp business profile.** In **Settings > WhatsApp**,
+  admins can change the photo, about line, category, description,
+  address, email and websites customers see in WhatsApp, with a live
+  preview and Meta's length limits shown as you type. Changing the photo
+  needs `META_APP_ID` set on the server.
 - **Auto-assign new chats.** In **Settings > Inbox**, switch on
   auto-assignment and a customer message in an open chat nobody owns
   goes to a teammate: someone online first, then whoever has the fewest
@@ -86,6 +91,10 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Meta Graph API v26.0.** All WhatsApp calls moved from v21.0, which
+  Meta switches off on 21 January 2027. Set `META_GRAPH_API_VERSION` to
+  try a newer version without a code change.
+
 - **"Conversation assigned" automations now run.** The trigger was
   listed but never fired. It now fires whenever a conversation gets an
   assignee: from the inbox, AI take-over or hand-off, a flow, or an
@@ -111,6 +120,9 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `X-StayLine-Webhook-Id` and `X-StayLine-Signature`.
 
 ### Fixed
+
+- `npm run dev` no longer deletes `AGENTS.md` (Next.js 16.4 removed
+  files that held only its managed block).
 
 - **Automation test run:** the window no longer spills past its edges.
   Steps show plain names with Done, Skipped or Failed, and technical
