@@ -1237,7 +1237,8 @@
       },
       "loadFailed": "Failed to load automations",
       "awayCardName": "Out of Office",
-      "awayCardDesc": "Set your opening hours and one away reply in Settings."
+      "awayCardDesc": "Set your opening hours and one away reply in Settings.",
+      "readyMade": "Ready-made"
     },
     "edit": {
       "loading": "Loading...",
@@ -1994,7 +1995,8 @@
         "Marketing": "Marketing",
         "Utility": "Utility",
         "Authentication": "Authentication"
-      }
+      },
+      "fromLibrary": "Start from library"
     },
     "roles": {
       "admin": "Admin",
@@ -2920,6 +2922,30 @@
       "name": "Follow-up Reminder",
       "description": "Nudge a customer who goes quiet, before WhatsApp's 24-hour reply window closes.",
       "text": "Just circling back — did you have any other questions for us? Happy to help!"
+    },
+    "restaurant_table_booking": {
+      "name": "Table booking request",
+      "description": "When a guest asks for a table, ask for date, time and party size, then pass the chat to your team.",
+      "keywords": "table,reservation,reserve",
+      "text": "Thank you for choosing us! To book your table, please reply with the date, time and number of guests. We will confirm shortly."
+    },
+    "restaurant_menu_hours": {
+      "name": "Menu and opening hours",
+      "description": "Answer questions about the menu and opening hours right away.",
+      "keywords": "menu,timings,opening hours,open today",
+      "text": "Thanks for asking! We are open [add your hours]. You can see our menu at [add your menu link]. Reply here if you would like to book a table."
+    },
+    "hotel_room_enquiry": {
+      "name": "Room enquiry",
+      "description": "When someone asks about rooms or rates, ask for dates and guests, then pass the chat to reservations.",
+      "keywords": "room,rate,tariff,availability",
+      "text": "Thank you for your interest in staying with us. Please share your check-in and check-out dates and the number of guests, and we will send you our best available rate."
+    },
+    "hotel_special_request": {
+      "name": "Guest special request",
+      "description": "Acknowledge requests such as airport pickup or early check-in and pass them to the front desk.",
+      "keywords": "pickup,early check-in,late check-out,special request",
+      "text": "Thank you, we have noted your request. Our front desk will confirm it with you shortly."
     }
   },
   "StarterFlows": {
@@ -2959,6 +2985,43 @@
       "askEmail": "Thanks {name}! What's your work email?",
       "askCompany": "Almost done — what's your company name?",
       "handoffNote": "New lead — name={name}, email={email}, company={company}."
+    },
+    "restaurant_table_booking": {
+      "name": "Table booking",
+      "description": "Collect date, time, party size and name, then pass the booking to your team with every answer.",
+      "keywords": "book a table,table booking",
+      "intro": "Happy to book a table for you. Just a few quick questions.",
+      "askDate": "Which date would you like to come?",
+      "askTime": "What time works for you?",
+      "askGuests": "How many guests?",
+      "askName": "And the name for the booking?",
+      "thanks": "Thank you! We are checking availability and will confirm here shortly.",
+      "handoffNote": "Table request: {date} at {time}, {guests} guests, name {name}."
+    },
+    "hotel_room_booking": {
+      "name": "Room booking enquiry",
+      "description": "Collect check-in and check-out dates, guests and special requests, then pass the enquiry to reservations.",
+      "keywords": "book a room,room booking,availability",
+      "intro": "Thank you for choosing to stay with us. A few quick questions so we can find the best room.",
+      "askCheckIn": "What is your check-in date?",
+      "askCheckOut": "And your check-out date?",
+      "askGuests": "How many guests, including children?",
+      "askRequests": "Any special requests, such as airport pickup or a quiet room? Reply 'none' if not.",
+      "thanks": "Thank you! Our reservations team will reply here with availability and our best rate.",
+      "handoffNote": "Room enquiry: check-in {check_in}, check-out {check_out}, guests {guests}, requests: {requests}."
+    },
+    "hotel_guest_profile": {
+      "name": "Guest profile before arrival",
+      "description": "Collect arrival time, bed type, dietary needs and any special occasion before the stay.",
+      "keywords": "guest profile,my preferences,pre check-in",
+      "intro": "We would love to get your stay just right. This takes under a minute.",
+      "askName": "May we have the full name on the booking?",
+      "askArrival": "What time do you expect to arrive?",
+      "askBed": "Do you prefer a king bed or twin beds?",
+      "askDiet": "Any dietary needs or allergies we should know about?",
+      "askOccasion": "Are you celebrating anything during your stay? Reply 'no' if not.",
+      "thanks": "Thank you! Your preferences are noted and our team will prepare for your arrival.",
+      "handoffNote": "Guest profile: {name}, arriving {arrival_time}, bed {bed}, diet {diet}, occasion {occasion}."
     }
   },
   "LibErrors": {
@@ -3449,5 +3512,31 @@
     "unnamed": "Unnamed teammate",
     "footnote": "Reply time counts from a customer's first unanswered message to the next reply from a person. The target ({minutes} min) is set in Settings > Inbox. Assigned counts from when this report was added.",
     "settingsLink": "Reply target and auto-assignment"
+  },
+  "Library": {
+    "industryLabel": "Business type",
+    "useLabel": "Used for",
+    "allIndustries": "All businesses",
+    "allUses": "All",
+    "industries": {
+      "general": "General",
+      "restaurant": "Restaurant",
+      "hotel": "Hotel"
+    },
+    "uses": {
+      "welcome": "Welcome",
+      "sales": "Sales",
+      "booking": "Booking",
+      "reservation": "Reservation",
+      "profile": "Guest profile",
+      "support": "Support",
+      "feedback": "Feedback",
+      "marketing": "Offers"
+    },
+    "templatesTitle": "Template library",
+    "templatesDescription": "Ready-made WhatsApp templates written to pass Meta review. Pick one to open it in the form, adjust the wording, then submit.",
+    "useTemplate": "Use this",
+    "utility": "Utility",
+    "marketing": "Marketing"
   }
 }

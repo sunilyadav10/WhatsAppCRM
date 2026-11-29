@@ -1237,7 +1237,8 @@
       },
       "loadFailed": "Falha ao carregar as automações",
       "awayCardName": "Fora do escritório",
-      "awayCardDesc": "Defina seu horário e uma resposta de ausência em Configurações."
+      "awayCardDesc": "Defina seu horário e uma resposta de ausência em Configurações.",
+      "readyMade": "Prontas"
     },
     "edit": {
       "loading": "Carregando...",
@@ -1994,7 +1995,8 @@
         "Marketing": "Marketing",
         "Utility": "Utilidade",
         "Authentication": "Autenticação"
-      }
+      },
+      "fromLibrary": "Começar pela biblioteca"
     },
     "roles": {
       "admin": "Administrador",
@@ -2920,6 +2922,30 @@
       "name": "Lembrete de acompanhamento",
       "description": "Envie um lembrete ao cliente que parou de responder, antes que a janela de 24 horas do WhatsApp feche.",
       "text": "Passando para saber — ficou com mais alguma dúvida? Estamos à disposição!"
+    },
+    "restaurant_table_booking": {
+      "name": "Pedido de mesa",
+      "description": "Quando um cliente pede mesa, pergunte data, horário e número de pessoas e passe a conversa para a equipe.",
+      "keywords": "mesa,reserva,reservar",
+      "text": "Obrigado por nos escolher! Para reservar sua mesa, responda com a data, o horário e o número de pessoas. Confirmaremos em breve."
+    },
+    "restaurant_menu_hours": {
+      "name": "Cardápio e horário",
+      "description": "Responda na hora perguntas sobre cardápio e horário de funcionamento.",
+      "keywords": "cardápio,cardapio,menu,horário,aberto",
+      "text": "Obrigado por perguntar! Funcionamos [adicione seu horário]. Veja nosso cardápio em [adicione o link do cardápio]. Responda aqui se quiser reservar uma mesa."
+    },
+    "hotel_room_enquiry": {
+      "name": "Consulta de quarto",
+      "description": "Quando alguém pergunta sobre quartos ou tarifas, peça datas e hóspedes e passe a conversa para reservas.",
+      "keywords": "quarto,tarifa,diária,disponibilidade",
+      "text": "Obrigado pelo interesse em se hospedar conosco. Informe as datas de entrada e saída e o número de hóspedes, e enviaremos nossa melhor tarifa disponível."
+    },
+    "hotel_special_request": {
+      "name": "Pedido especial do hóspede",
+      "description": "Confirme pedidos como transfer do aeroporto ou check-in antecipado e passe para a recepção.",
+      "keywords": "transfer,check-in antecipado,check-out tardio,pedido",
+      "text": "Obrigado, anotamos seu pedido. A recepção vai confirmar com você em breve."
     }
   },
   "StarterFlows": {
@@ -2959,6 +2985,43 @@
       "askEmail": "Obrigado, {name}! Qual é o seu e-mail profissional?",
       "askCompany": "Quase lá — qual é o nome da sua empresa?",
       "handoffNote": "Novo lead — nome={name}, e-mail={email}, empresa={company}."
+    },
+    "restaurant_table_booking": {
+      "name": "Reserva de mesa",
+      "description": "Colete data, horário, número de pessoas e nome, e passe a reserva para a equipe com todas as respostas.",
+      "keywords": "reservar mesa,reserva de mesa",
+      "intro": "Será um prazer reservar uma mesa. Só algumas perguntas rápidas.",
+      "askDate": "Para qual data?",
+      "askTime": "Qual horário fica bom?",
+      "askGuests": "Quantas pessoas?",
+      "askName": "E em nome de quem fica a reserva?",
+      "thanks": "Obrigado! Estamos verificando a disponibilidade e confirmaremos aqui em breve.",
+      "handoffNote": "Pedido de mesa: {date} às {time}, {guests} pessoas, em nome de {name}."
+    },
+    "hotel_room_booking": {
+      "name": "Consulta de reserva de quarto",
+      "description": "Colete datas de entrada e saída, hóspedes e pedidos especiais, e passe a consulta para reservas.",
+      "keywords": "reservar quarto,disponibilidade",
+      "intro": "Obrigado por escolher se hospedar conosco. Algumas perguntas rápidas para encontrarmos o melhor quarto.",
+      "askCheckIn": "Qual a data de entrada?",
+      "askCheckOut": "E a data de saída?",
+      "askGuests": "Quantos hóspedes, incluindo crianças?",
+      "askRequests": "Algum pedido especial, como transfer do aeroporto ou quarto silencioso? Responda 'nenhum' se não houver.",
+      "thanks": "Obrigado! Nossa equipe de reservas responderá aqui com a disponibilidade e a melhor tarifa.",
+      "handoffNote": "Consulta de quarto: entrada {check_in}, saída {check_out}, hóspedes {guests}, pedidos: {requests}."
+    },
+    "hotel_guest_profile": {
+      "name": "Perfil do hóspede antes da chegada",
+      "description": "Colete horário de chegada, tipo de cama, restrições alimentares e ocasiões especiais antes da estadia.",
+      "keywords": "perfil do hóspede,minhas preferências,pré check-in",
+      "intro": "Queremos deixar sua estadia perfeita. Leva menos de um minuto.",
+      "askName": "Qual o nome completo da reserva?",
+      "askArrival": "Que horas você pretende chegar?",
+      "askBed": "Prefere cama de casal ou duas camas de solteiro?",
+      "askDiet": "Alguma restrição alimentar ou alergia que devemos saber?",
+      "askOccasion": "Vai comemorar algo durante a estadia? Responda 'não' se não for.",
+      "thanks": "Obrigado! Anotamos suas preferências e vamos preparar tudo para sua chegada.",
+      "handoffNote": "Perfil do hóspede: {name}, chega {arrival_time}, cama {bed}, dieta {diet}, ocasião {occasion}."
     }
   },
   "LibErrors": {
@@ -3449,5 +3512,31 @@
     "unnamed": "Colega sem nome",
     "footnote": "O tempo de resposta conta da primeira mensagem sem resposta do cliente até a próxima resposta de uma pessoa. A meta ({minutes} min) é definida em Configurações > Caixa de entrada. Atribuídas contam desde que este relatório foi adicionado.",
     "settingsLink": "Meta de resposta e atribuição automática"
+  },
+  "Library": {
+    "industryLabel": "Tipo de negócio",
+    "useLabel": "Uso",
+    "allIndustries": "Todos os negócios",
+    "allUses": "Todos",
+    "industries": {
+      "general": "Geral",
+      "restaurant": "Restaurante",
+      "hotel": "Hotel"
+    },
+    "uses": {
+      "welcome": "Boas-vindas",
+      "sales": "Vendas",
+      "booking": "Novas reservas",
+      "reservation": "Gestão de reservas",
+      "profile": "Perfil do hóspede",
+      "support": "Suporte",
+      "feedback": "Avaliações",
+      "marketing": "Ofertas"
+    },
+    "templatesTitle": "Biblioteca de modelos",
+    "templatesDescription": "Modelos de WhatsApp prontos, escritos para passar na revisão da Meta. Escolha um para abrir no formulário, ajuste o texto e envie.",
+    "useTemplate": "Usar este",
+    "utility": "Utilidade",
+    "marketing": "Marketing"
   }
 }

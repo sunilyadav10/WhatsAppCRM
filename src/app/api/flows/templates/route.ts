@@ -30,6 +30,8 @@ export async function GET() {
     name: t.name,
     description: t.description,
     icon: t.icon,
+    industries: t.industries,
+    uses: t.uses,
     trigger_type: t.trigger_type,
     node_count: t.nodes.length,
   }))

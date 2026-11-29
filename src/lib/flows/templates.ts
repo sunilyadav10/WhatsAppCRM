@@ -30,6 +30,7 @@ import type {
   StartNodeConfig,
 } from "./types";
 import { getT } from "@/lib/i18n/translate";
+import type { LibraryTags } from "@/lib/library/tags";
 
 export type FlowTemplateNodeType =
   | "start"
@@ -56,12 +57,12 @@ export interface FlowTemplateNode {
     | Record<string, unknown>;
 }
 
-export interface FlowTemplate {
+export interface FlowTemplate extends LibraryTags {
   slug: string;
   name: string;
   description: string;
   /** Used by the gallery to surface a relevant icon. lucide-react name. */
-  icon: "MessageSquare" | "HelpCircle" | "UserPlus";
+  icon: "MessageSquare" | "HelpCircle" | "UserPlus" | "UtensilsCrossed" | "BedDouble" | "IdCard";
   trigger_type: "keyword" | "first_inbound_message" | "manual";
   trigger_config: KeywordTriggerConfig | Record<string, unknown>;
   entry_node_id: string;
@@ -83,6 +84,8 @@ function keywords(key: string): string[] {
 // ============================================================
 const WELCOME_MENU: FlowTemplate = {
   slug: "welcome_menu",
+  industries: ["general"],
+  uses: ["welcome", "support"],
   name: t("welcome_menu.name"),
   description: t("welcome_menu.description"),
   icon: "MessageSquare",
@@ -137,6 +140,8 @@ const WELCOME_MENU: FlowTemplate = {
 // ============================================================
 const FAQ_BOT: FlowTemplate = {
   slug: "faq_bot",
+  industries: ["general"],
+  uses: ["support"],
   name: t("faq_bot.name"),
   description: t("faq_bot.description"),
   icon: "HelpCircle",
@@ -236,6 +241,8 @@ const FAQ_BOT: FlowTemplate = {
 // ============================================================
 const LEAD_CAPTURE: FlowTemplate = {
   slug: "lead_capture",
+  industries: ["general"],
+  uses: ["sales"],
   name: t("lead_capture.name"),
   description: t("lead_capture.description"),
   icon: "UserPlus",
@@ -298,6 +305,106 @@ const LEAD_CAPTURE: FlowTemplate = {
 };
 
 // ============================================================
+// Industry starters: ask a few questions, then hand the chat to a
+// teammate with every answer in the note so nobody has to re-ask.
+// ============================================================
+
+interface Question {
+  key: string;
+  var_key: string;
+}
+
+function questionFlow(args: {
+  slug: string;
+  icon: FlowTemplate["icon"];
+  industries: LibraryTags["industries"];
+  uses: LibraryTags["uses"];
+  questions: Question[];
+}): FlowTemplate {
+  const { slug, questions } = args;
+  const vars = Object.fromEntries(questions.map((q) => [q.var_key, `{{vars.${q.var_key}}}`]));
+  const nodes: FlowTemplateNode[] = [
+    { node_key: "start", node_type: "start", config: { next_node_key: "intro" } },
+    {
+      node_key: "intro",
+      node_type: "send_message",
+      config: { text: t(`${slug}.intro`), next_node_key: questions[0].var_key } as SendMessageNodeConfig,
+    },
+    ...questions.map((q, i) => ({
+      node_key: q.var_key,
+      node_type: "collect_input" as const,
+      config: {
+        prompt_text: t(`${slug}.${q.key}`),
+        var_key: q.var_key,
+        next_node_key: questions[i + 1]?.var_key ?? "thanks",
+      } as CollectInputNodeConfig,
+    })),
+    {
+      node_key: "thanks",
+      node_type: "send_message",
+      config: { text: t(`${slug}.thanks`), next_node_key: "handoff" } as SendMessageNodeConfig,
+    },
+    {
+      node_key: "handoff",
+      node_type: "handoff",
+      config: { note: t(`${slug}.handoffNote`, vars) } as HandoffNodeConfig,
+    },
+  ];
+  return {
+    slug,
+    industries: args.industries,
+    uses: args.uses,
+    name: t(`${slug}.name`),
+    description: t(`${slug}.description`),
+    icon: args.icon,
+    trigger_type: "keyword",
+    trigger_config: { keywords: keywords(`${slug}.keywords`), match_type: "contains" },
+    entry_node_id: "start",
+    nodes,
+  };
+}
+
+const RESTAURANT_TABLE_BOOKING = questionFlow({
+  slug: "restaurant_table_booking",
+  icon: "UtensilsCrossed",
+  industries: ["restaurant"],
+  uses: ["reservation"],
+  questions: [
+    { key: "askDate", var_key: "date" },
+    { key: "askTime", var_key: "time" },
+    { key: "askGuests", var_key: "guests" },
+    { key: "askName", var_key: "name" },
+  ],
+});
+
+const HOTEL_ROOM_BOOKING = questionFlow({
+  slug: "hotel_room_booking",
+  icon: "BedDouble",
+  industries: ["hotel"],
+  uses: ["booking", "sales"],
+  questions: [
+    { key: "askCheckIn", var_key: "check_in" },
+    { key: "askCheckOut", var_key: "check_out" },
+    { key: "askGuests", var_key: "guests" },
+    { key: "askRequests", var_key: "requests" },
+  ],
+});
+
+const HOTEL_GUEST_PROFILE = questionFlow({
+  slug: "hotel_guest_profile",
+  icon: "IdCard",
+  industries: ["hotel"],
+  uses: ["profile"],
+  questions: [
+    { key: "askName", var_key: "name" },
+    { key: "askArrival", var_key: "arrival_time" },
+    { key: "askBed", var_key: "bed" },
+    { key: "askDiet", var_key: "diet" },
+    { key: "askOccasion", var_key: "occasion" },
+  ],
+});
+
+// ============================================================
 // Registry
 // ============================================================
 
@@ -305,6 +412,9 @@ const TEMPLATES: Record<string, FlowTemplate> = {
   welcome_menu: WELCOME_MENU,
   faq_bot: FAQ_BOT,
   lead_capture: LEAD_CAPTURE,
+  restaurant_table_booking: RESTAURANT_TABLE_BOOKING,
+  hotel_room_booking: HOTEL_ROOM_BOOKING,
+  hotel_guest_profile: HOTEL_GUEST_PROFILE,
 };
 
 export function getFlowTemplate(slug: string): FlowTemplate | null {

@@ -16,6 +16,21 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Ready-made library for General, Restaurant and Hotel businesses.**
+  Templates, automations and flows are tagged by business type and by
+  use (welcome, sales, booking, reservation, guest profile, support,
+  feedback, offers), with filter chips in every picker.
+  - **Settings > Templates > Start from library:** 21 WhatsApp templates
+    written to pass Meta review, such as table booking reminders, room
+    rate quotes, arrival confirmation the day before and post-stay
+    feedback. Picking one fills the normal form to adjust and submit.
+  - **Automations > Ready-made:** new restaurant (table request, menu
+    and hours) and hotel (room enquiry, special request) starters. The
+    gallery now stays one click away after your first automations.
+  - **Flows > New flow:** table booking, room booking enquiry and guest
+    profile flows that ask the questions and hand the chat to your team
+    with every answer in the note.
+  New industries are added in one place (`src/lib/library/tags.ts`).
 - **Edit your WhatsApp business profile.** In **Settings > WhatsApp**,
   admins can change the photo, about line, category, description,
   address, email and websites customers see in WhatsApp, with a live
