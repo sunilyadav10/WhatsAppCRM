@@ -938,7 +938,8 @@
       },
       "errorLoad": "Failed to load broadcasts",
       "broadcastInProgress": "Broadcast in progress",
-      "retry": "Retry"
+      "retry": "Retry",
+      "scheduledFor": "Scheduled · {when}"
     },
     "status": {
       "draft": "Draft",
@@ -1000,7 +1001,9 @@
       "toastResumeStartedCapped": "Sending {count} recipients in the background. {remaining} more will need another run.",
       "toastResumeFailed": "Could not resume: {error}",
       "unknownError": "Unknown error",
-      "unknownContact": "Unknown"
+      "unknownContact": "Unknown",
+      "scheduledTitle": "Scheduled for {when}",
+      "scheduledHint": "It will send automatically at this time. Delete it if you change your mind."
     },
     "new": {
       "title": "New Broadcast",
@@ -1018,7 +1021,8 @@
       "toastDraftSaved": "Draft saved",
       "broadcastFailed": "Broadcast failed",
       "toastSendTakenOver": "Another delivery took over this broadcast, so this tab stopped sending. Open the broadcast to follow its progress.",
-      "toastSendInterrupted": "Sending stopped because the connection to the server dropped. Open the broadcast and select Resume sending to reach the remaining recipients. The button appears within 5 minutes."
+      "toastSendInterrupted": "Sending stopped because the connection to the server dropped. Open the broadcast and select Resume sending to reach the remaining recipients. The button appears within 5 minutes.",
+      "toastScheduled": "Scheduled for {when}."
     },
     "wizard": {
       "next": "Next",
@@ -1130,7 +1134,19 @@
         "estimatedReach": "Estimated Reach",
         "language": "Language",
         "confirmTitle": "Confirm Broadcast",
-        "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone."
+        "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone.",
+        "whenLabel": "When should it go out?",
+        "whenNow": "Send now",
+        "whenNowHint": "Starts as soon as you confirm.",
+        "whenLater": "Schedule for later",
+        "whenLaterHint": "Pick a date and time. It sends automatically.",
+        "scheduleAtLabel": "Date and time",
+        "scheduleHelp": "Uses your computer's time zone. You can delete a scheduled broadcast any time before it starts.",
+        "scheduleInvalid": "Choose a date and time.",
+        "scheduleTooSoon": "Choose a time at least 5 minutes from now.",
+        "scheduleButton": "Schedule Broadcast",
+        "confirmScheduleTitle": "Confirm Schedule",
+        "confirmScheduleDesc": "This broadcast will go to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template on <b>{when}</b>."
       }
     },
     "sending": {

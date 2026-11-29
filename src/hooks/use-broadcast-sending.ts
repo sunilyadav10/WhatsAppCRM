@@ -51,6 +51,17 @@ interface BroadcastPayload {
    * falls back to the template's stored URL only when this is empty.
    */
   headerMediaUrl?: string;
+  /**
+   * When set (ISO time in the future), the broadcast is saved with its
+   * recipients and sent by the built-in scheduler at that time instead
+   * of now.
+   */
+  scheduledAt?: string | null;
+}
+
+function isMediaHeaderTemplate(template: MessageTemplate): boolean {
+  const h = template.header_type;
+  return h === 'image' || h === 'video' || h === 'document';
 }
 
 export type BroadcastSendInterruption = 'lease_lost' | 'lease_error';
@@ -345,7 +356,11 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
             customField: payload.audience.customField,
             excludeTagIds: payload.audience.excludeTagIds,
           },
-          status: 'sending',
+          status: payload.scheduledAt ? 'scheduled' : 'sending',
+          scheduled_at: payload.scheduledAt ?? null,
+          header_media_url: isMediaHeaderTemplate(payload.template)
+            ? payload.headerMediaUrl?.trim() || null
+            : null,
           total_recipients: contacts.length,
           sent_count: 0,
           delivered_count: 0,
@@ -420,6 +435,13 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
             }),
           );
         }
+      }
+
+      // A scheduled broadcast stops here: recipients and their values
+      // are stored, and the scheduler sends them at the chosen time.
+      if (payload.scheduledAt) {
+        setProgress(100);
+        return { broadcastId: broadcast.id, interruption: null };
       }
 
       // ── Step 4: Fetch recipients back (joined contact) ────────────

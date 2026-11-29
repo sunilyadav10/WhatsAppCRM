@@ -938,7 +938,8 @@
       },
       "errorLoad": "Error al cargar las difusiones",
       "broadcastInProgress": "Difusión en curso",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "scheduledFor": "Programada · {when}"
     },
     "status": {
       "draft": "Borrador",
@@ -1000,7 +1001,9 @@
       "toastResumeStartedCapped": "Enviando a {count} destinatarios en segundo plano. Otros {remaining} necesitarán otra ejecución.",
       "toastResumeFailed": "No se pudo reanudar: {error}",
       "unknownError": "Error desconocido",
-      "unknownContact": "Desconocido"
+      "unknownContact": "Desconocido",
+      "scheduledTitle": "Programada para el {when}",
+      "scheduledHint": "Se enviará automáticamente a esa hora. Elimínala si cambias de opinión."
     },
     "new": {
       "title": "Nueva difusión",
@@ -1018,7 +1021,8 @@
       "toastDraftSaved": "Borrador guardado",
       "broadcastFailed": "Falló la difusión",
       "toastSendTakenOver": "Otro envío tomó el control de esta difusión, así que esta pestaña dejó de enviar. Abre la difusión para seguir su progreso.",
-      "toastSendInterrupted": "El envío se detuvo porque se perdió la conexión con el servidor. Abre la difusión y usa Reanudar envío para enviar a los destinatarios restantes. El botón aparece en un máximo de 5 minutos."
+      "toastSendInterrupted": "El envío se detuvo porque se perdió la conexión con el servidor. Abre la difusión y usa Reanudar envío para enviar a los destinatarios restantes. El botón aparece en un máximo de 5 minutos.",
+      "toastScheduled": "Programada para {when}."
     },
     "wizard": {
       "next": "Siguiente",
@@ -1130,7 +1134,19 @@
         "estimatedReach": "Alcance estimado",
         "language": "Idioma",
         "confirmTitle": "Confirmar difusión",
-        "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer."
+        "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer.",
+        "whenLabel": "¿Cuándo debe enviarse?",
+        "whenNow": "Enviar ahora",
+        "whenNowHint": "Empieza en cuanto confirmes.",
+        "whenLater": "Programar para más tarde",
+        "whenLaterHint": "Elige fecha y hora. Se envía automáticamente.",
+        "scheduleAtLabel": "Fecha y hora",
+        "scheduleHelp": "Usa la zona horaria de tu equipo. Puedes eliminar una difusión programada antes de que empiece.",
+        "scheduleInvalid": "Elige una fecha y hora.",
+        "scheduleTooSoon": "Elige una hora al menos 5 minutos después de ahora.",
+        "scheduleButton": "Programar difusión",
+        "confirmScheduleTitle": "Confirmar programación",
+        "confirmScheduleDesc": "Esta difusión se enviará a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b> el <b>{when}</b>."
       }
     },
     "sending": {

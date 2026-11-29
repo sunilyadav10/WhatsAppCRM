@@ -68,9 +68,11 @@ docker run -d --env-file .env.local -e PORT=3000 -p 3000:3000 wacrm
   Attachment Storage; attachments received while it's off become
   unviewable once Meta drops them. Files over 16 MB (the bucket's
   limit) are never copied.
-- Nothing inside the container is scheduled. If you use automation
-  Wait steps or flows, point an external scheduler at
-  `GET /api/automations/cron` and `GET /api/flows/cron` on this
-  deployment, sending the shared secret in the `x-cron-secret` header
-  (`AUTOMATION_CRON_SECRET`, see `.env.local.example`). Both return
-  503 until that variable is set.
+- Time-based work (automation Wait steps, flow timeouts and scheduled
+  broadcasts) runs on the app's built-in scheduler, once a minute,
+  inside the Node.js server. Nothing extra is needed. If you prefer an
+  external scheduler, set `INTERNAL_SCHEDULER=off` and point it at
+  `GET /api/automations/cron` (every minute) and `GET /api/flows/cron`
+  (every five minutes), sending the shared secret in the
+  `x-cron-secret` header (`AUTOMATION_CRON_SECRET`, see
+  `.env.local.example`). Both return 503 until that variable is set.
