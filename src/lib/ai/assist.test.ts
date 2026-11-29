@@ -52,7 +52,7 @@ describe('buildAssistMessages', () => {
 
   it('asks for the JSON brief for the summary kind', () => {
     const [m] = buildAssistMessages('summary', [{ role: 'user', content: 'Hi' }])
-    expect(m.content).toMatch(/JSON guest summary/)
+    expect(m.content).toMatch(/JSON conversation summary/)
   })
 })
 
