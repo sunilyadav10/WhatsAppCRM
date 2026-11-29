@@ -529,6 +529,43 @@
       "noDeals": "Sem negócios",
       "addNotePlaceholder": "Adicionar uma nota..."
     },
+    "aiAssist": {
+      "summarize": "Resumir conversa",
+      "summarizing": "Resumindo…",
+      "summaryTitle": "Resumo do hóspede",
+      "refreshSummary": "Atualizar resumo",
+      "hideSummary": "Ocultar resumo",
+      "panelHint": "Um breve resumo com IA desta conversa. Não é guardado.",
+      "showMore": "Ver resumo",
+      "showLess": "Ocultar texto do resumo",
+      "suggestReplies": "Sugerir respostas",
+      "suggesting": "Pensando…",
+      "suggestionsLabel": "Respostas sugeridas",
+      "useSuggestion": "Usar esta resposta. Você pode editá-la antes de enviar.",
+      "moreSuggestions": "Novas sugestões",
+      "dismissSuggestions": "Ocultar sugestões",
+      "failed": "O assistente de IA não conseguiu ajudar desta vez. Tente novamente.",
+      "notConfigured": "A IA ainda não está configurada. Ative-a em Configurações, Assistente de IA.",
+      "noMessages": "Ainda não há mensagens do hóspede para usar.",
+      "unreachable": "Não foi possível acessar o assistente de IA.",
+      "requests": "Pedidos",
+      "openQuestions": "A responder",
+      "tone": {
+        "positive": "Satisfeito",
+        "neutral": "Neutro",
+        "concerned": "Preocupado",
+        "upset": "Irritado"
+      },
+      "intent": {
+        "question": "Pergunta",
+        "request": "Pedido",
+        "booking": "Reserva",
+        "complaint": "Reclamação",
+        "feedback": "Comentário",
+        "cancellation": "Cancelamento",
+        "other": "Outro"
+      }
+    },
     "aiBanner": {
       "pausedTitle": "O assistente de IA está pausado aqui",
       "activeText": "O assistente de IA está respondendo automaticamente",

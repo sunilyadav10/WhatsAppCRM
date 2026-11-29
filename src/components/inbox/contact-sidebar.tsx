@@ -35,12 +35,15 @@ import { useLocale, useTranslations } from "next-intl";
 import { getDateLocale } from "@/i18n/date-locale";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
 import { addContactTag, deleteContactTag } from "@/lib/contacts/tag-api";
+import { AiSummaryPanel } from "./ai-assist";
 
 interface ContactSidebarProps {
   contact: Contact | null;
+  /** Open conversation, for the AI summary below Notes. */
+  conversationId?: string | null;
 }
 
-export function ContactSidebar({ contact }: ContactSidebarProps) {
+export function ContactSidebar({ contact, conversationId = null }: ContactSidebarProps) {
   const tSidebar = useTranslations("Inbox.sidebar");
   const dateLocale = getDateLocale(useLocale());
   const tThread = useTranslations("Inbox.messageThread");
@@ -202,7 +205,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
             <button
               onClick={handleCopyPhone}
               style={{ cursor: "pointer" }}
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted"
+              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground transition-colors hover:bg-muted"
             >
               <Phone className="h-4 w-4 text-muted-foreground" />
               <span className="flex-1 text-left">
@@ -216,7 +219,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
             </button>
 
             {contact.email && (
-              <div className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground">
                 <Mail className="h-4 w-4 text-muted-foreground" />
                 <span className="truncate">{contact.email}</span>
               </div>
@@ -386,7 +389,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                     key={note.id}
                     className="rounded-lg bg-muted px-3 py-2"
                   >
-                    <p className="whitespace-pre-wrap text-xs text-muted-foreground">
+                    <p className="whitespace-pre-wrap text-sm text-foreground">
                       {note.note_text}
                     </p>
                     <p className="mt-1 text-[10px] text-muted-foreground">
@@ -397,6 +400,8 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
               </div>
             </div>
           </div>
+
+          <AiSummaryPanel conversationId={conversationId} />
         </div>
       </ScrollArea>
     </div>

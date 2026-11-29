@@ -399,8 +399,10 @@ export function MessageBubble({
         className={cn(
           "relative rounded-2xl px-3 py-2",
           isAgent
-            ? "rounded-br-md bg-primary text-primary-foreground"
-            : "rounded-bl-md bg-muted text-foreground",
+            ? "rounded-br-md bg-primary text-primary-foreground shadow-sm"
+            : // Guest bubbles use the card surface with a hairline ring so
+              // they stand clear of the patterned background in both modes.
+              "rounded-bl-md bg-card text-foreground shadow-sm ring-1 ring-border/70",
         )}
       >
         {reply && (
@@ -438,12 +440,12 @@ export function MessageBubble({
           )}
           <span
             className={cn(
-              "text-[10px]",
+              "text-[11px] tabular-nums",
               // Outbound bubbles sit on the primary fill, so the
               // timestamp must read against that (not the neutral
               // foreground) — otherwise it goes low-contrast in light
               // mode. Inbound bubbles use the muted surface.
-              isAgent ? "text-primary-foreground/70" : "text-muted-foreground",
+              isAgent ? "text-primary-foreground/85" : "text-muted-foreground",
             )}
           >
             {time}
