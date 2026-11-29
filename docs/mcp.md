@@ -19,14 +19,25 @@ other API call.
 1. Create an API key in the dashboard: **Settings → API keys**. Grant
    only the scopes your assistant needs (a read-only assistant only
    needs the `*:read` scopes).
-2. Add the server to your MCP client config:
+2. Build the server from **this repository** (not the public npm
+   package — the server receives your API key, so run the code you
+   control):
+
+   ```bash
+   cd mcp-server
+   npm ci
+   npm run build      # writes mcp-server/dist/index.js
+   ```
+
+3. Add it to your MCP client config, pointing at the built file (use
+   the absolute path on your machine):
 
    ```jsonc
    {
      "mcpServers": {
        "wacrm": {
-         "command": "npx",
-         "args": ["-y", "wacrm-mcp"],
+         "command": "node",
+         "args": ["/absolute/path/to/WhatsAppCRM/mcp-server/dist/index.js"],
          "env": {
            "WACRM_BASE_URL": "https://crm.example.com",
            "WACRM_API_KEY": "wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxx"

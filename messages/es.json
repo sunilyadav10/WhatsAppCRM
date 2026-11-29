@@ -2898,7 +2898,8 @@
         "loadFailed": "Error al cargar las invitaciones",
         "roleInvalid": "El rol debe ser admin, agent o viewer",
         "labelTooLong": "La etiqueta debe tener {max} caracteres o menos",
-        "createFailed": "Error al crear la invitación"
+        "createFailed": "Error al crear la invitación",
+        "siteUrlMissing": "Los enlaces de invitación necesitan la dirección web de esta aplicación. Configura NEXT_PUBLIC_SITE_URL e inténtalo de nuevo."
       },
       "members": {
         "loadFailed": "Error al cargar los miembros",

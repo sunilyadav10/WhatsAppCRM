@@ -2898,7 +2898,8 @@
         "loadFailed": "Failed to load invitations",
         "roleInvalid": "'role' must be one of admin, agent, viewer",
         "labelTooLong": "Label must be {max} characters or fewer",
-        "createFailed": "Failed to create invitation"
+        "createFailed": "Failed to create invitation",
+        "siteUrlMissing": "Invite links need this app's web address. Set NEXT_PUBLIC_SITE_URL and try again."
       },
       "members": {
         "loadFailed": "Failed to load members",

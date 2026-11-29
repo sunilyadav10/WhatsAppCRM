@@ -33,15 +33,18 @@ write guards:
 
 ### Claude Desktop / Claude Code / Cursor
 
-Add to your MCP client config (e.g. `claude_desktop_config.json`, or
-`.mcp.json` for Claude Code):
+Build it from this repository first (`npm ci && npm run build` in
+`mcp-server/`). The server holds your API key, so run the copy you
+control rather than the public npm package. Then add it to your MCP
+client config (e.g. `claude_desktop_config.json`, or `.mcp.json` for
+Claude Code):
 
 ```jsonc
 {
   "mcpServers": {
     "wacrm": {
-      "command": "npx",
-      "args": ["-y", "wacrm-mcp"],
+      "command": "node",
+      "args": ["/absolute/path/to/WhatsAppCRM/mcp-server/dist/index.js"],
       "env": {
         "WACRM_BASE_URL": "https://crm.example.com",
         "WACRM_API_KEY": "wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxx"

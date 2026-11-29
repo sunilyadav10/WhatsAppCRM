@@ -1245,6 +1245,35 @@ export interface DownloadMediaArgs {
   accessToken: string
 }
 
+// Hosts Meta serves WhatsApp media from. The download request carries
+// the account's access token, so it must only ever go to Meta.
+const META_MEDIA_HOST_SUFFIXES = [
+  '.fbsbx.com',
+  '.facebook.com',
+  '.fbcdn.net',
+  '.whatsapp.net',
+] as const
+
+/**
+ * True when `url` is an https address on one of Meta's media hosts.
+ * Guards downloadMedia so a tampered or unexpected Graph response can
+ * never make us send the access token to a third-party server.
+ */
+export function isMetaMediaUrl(url: string): boolean {
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  } catch {
+    return false
+  }
+  if (parsed.protocol !== 'https:') return false
+  if (parsed.username || parsed.password) return false
+  const host = parsed.hostname.toLowerCase()
+  return META_MEDIA_HOST_SUFFIXES.some(
+    (suffix) => host.endsWith(suffix) || host === suffix.slice(1)
+  )
+}
+
 /**
  * Fetch the binary bytes for a media URL obtained from getMediaUrl.
  * Step two of the media-proxy flow.
@@ -1253,6 +1282,9 @@ export async function downloadMedia(
   args: DownloadMediaArgs
 ): Promise<{ buffer: Buffer; contentType: string }> {
   const { downloadUrl, accessToken } = args
+  if (!isMetaMediaUrl(downloadUrl)) {
+    throw new Error('Media download refused: URL is not a Meta media host')
+  }
   const response = await fetch(downloadUrl, {
     headers: { Authorization: `Bearer ${accessToken}` },
   })

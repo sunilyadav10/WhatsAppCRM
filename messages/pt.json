@@ -2898,7 +2898,8 @@
         "loadFailed": "Falha ao carregar os convites",
         "roleInvalid": "A função deve ser admin, agent ou viewer",
         "labelTooLong": "O rótulo deve ter no máximo {max} caracteres",
-        "createFailed": "Falha ao criar o convite"
+        "createFailed": "Falha ao criar o convite",
+        "siteUrlMissing": "Os links de convite precisam do endereço web deste aplicativo. Defina NEXT_PUBLIC_SITE_URL e tente novamente."
       },
       "members": {
         "loadFailed": "Falha ao carregar os membros",
