@@ -19,6 +19,7 @@ import {
   UtensilsCrossed,
   BedDouble,
   IdCard,
+  Sparkles,
 } from "lucide-react";
 
 import { useTranslations } from "next-intl";
@@ -38,6 +39,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { matchesFilter, usesFor, type Industry, type LibraryFilter, type Use } from "@/lib/library/tags";
 import { LibraryFilterBar, LibraryTagLine } from "@/components/library/library-filter";
+import { BuildWithAiDialog } from "@/components/ai/build-with-ai-dialog";
 
 /**
  * Flows list page.
@@ -100,6 +102,7 @@ export default function FlowsPage() {
   const [flows, setFlows] = useState<FlowRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [createOpen, setCreateOpen] = useState(false);
+  const [buildOpen, setBuildOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [creating, setCreating] = useState(false);
   const [templates, setTemplates] = useState<TemplateSummary[]>([]);
@@ -230,14 +233,25 @@ export default function FlowsPage() {
             {t("description")}
           </p>
         </div>
-        <GatedButton
-          canAct={canCreate}
-          gateReason={tGate("reasons.createFlows")}
-          onClick={() => setCreateOpen(true)}
-        >
-          <Plus className="h-4 w-4" />
-          {t("newFlow")}
-        </GatedButton>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <GatedButton
+            canAct={canCreate}
+            gateReason={tGate("reasons.createFlows")}
+            variant="outline"
+            onClick={() => setBuildOpen(true)}
+          >
+            <Sparkles className="h-4 w-4" />
+            {t("buildWithAi")}
+          </GatedButton>
+          <GatedButton
+            canAct={canCreate}
+            gateReason={tGate("reasons.createFlows")}
+            onClick={() => setCreateOpen(true)}
+          >
+            <Plus className="h-4 w-4" />
+            {t("newFlow")}
+          </GatedButton>
+        </div>
       </header>
 
       {flows.length === 0 ? (
@@ -340,6 +354,8 @@ export default function FlowsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <BuildWithAiDialog kind="flow" open={buildOpen} onOpenChange={setBuildOpen} />
     </div>
   );
 }

@@ -12,9 +12,26 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > `062_chat_media_private.sql`, `063_broadcast_scheduling.sql`,
 > `064_welcome_email.sql`, `065_email_provider.sql`,
 > `066_contact_consent.sql`, `067_business_hours.sql`,
-> `068_auto_assign_and_agent_report.sql`.
+> `068_auto_assign_and_agent_report.sql`, `069_flow_ask_ai_node.sql`.
 
 ### Added
+
+- **Build with AI.** On the Automations and Flows pages, describe what
+  you want in plain words and AI drafts it. Automations open unsaved and
+  switched off in the editor; flows are saved as inactive drafts. Tags
+  are matched by name to your existing tags, anything unclear is left
+  blank for you to pick, and the usual checks run before it can be
+  switched on.
+- **Ask AI step in automations and flows.** AI can now act inside an
+  automation or flow, using the account's AI settings and knowledge base:
+  - *Write and send a reply*: AI writes the next WhatsApp message,
+    following the step's instructions.
+  - *Answer a question and save it*: nothing is sent. The answer (for
+    example "yes" or "no" to "Is this a booking?") is saved as a
+    variable for later messages, and a new **Saved answer** condition in
+    automations (or a variable If / else in flows) branches on it.
+  Needs AI switched on in Settings, AI Assistant. In flows, a failed AI
+  call is logged and the flow carries on to the next node.
 
 - **Ready-made library for General, Restaurant and Hotel businesses.**
   Templates, automations and flows are tagged by business type and by

@@ -668,3 +668,25 @@ describe("auto-advancing chain length", () => {
     ]);
   });
 });
+
+describe("validateFlowForActivation — ask_ai", () => {
+  const nodesWith = (config: Record<string, unknown>) => [
+    { node_key: "start", node_type: "start", config: { next_node_key: "ai" } },
+    { node_key: "ai", node_type: "ask_ai", config },
+    { node_key: "ho", node_type: "handoff", config: {} },
+  ];
+  it("accepts a configured node", () => {
+    expect(
+      validateFlowForActivation(
+        validFlow,
+        nodesWith({ instructions: "Booking? yes or no", output: "save", var_key: "is_booking", next_node_key: "ho" }),
+      ),
+    ).toEqual([]);
+  });
+  it("flags missing instructions and a missing next node", () => {
+    const fields = validateFlowForActivation(validFlow, nodesWith({ instructions: "", output: "reply", next_node_key: "" }))
+      .filter((i) => i.node_key === "ai")
+      .map((i) => i.field);
+    expect(fields).toEqual(expect.arrayContaining(["instructions", "next_node_key"]));
+  });
+});

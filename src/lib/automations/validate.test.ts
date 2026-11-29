@@ -327,3 +327,31 @@ describe("validateTriggerForActivation", () => {
     expect(validateTriggerForActivation("some_future_trigger", {})).toEqual([]);
   });
 });
+
+describe("ask_ai step", () => {
+  it("accepts a reply step and a save step", () => {
+    expect(
+      validateStepsForActivation([
+        { step_type: "ask_ai", step_config: { instructions: "Answer politely", output: "reply" } },
+        { step_type: "ask_ai", step_config: { instructions: "Booking? yes or no", output: "save", var_key: "is_booking" } },
+      ]),
+    ).toEqual([])
+  })
+  it("needs instructions, a known output and a safe variable", () => {
+    const issues = validateStepsForActivation([
+      { step_type: "ask_ai", step_config: { instructions: "", output: "shout" } },
+      { step_type: "ask_ai", step_config: { instructions: "x", output: "save", var_key: "bad key" } },
+    ])
+    expect(issues.map((i) => i.path)).toEqual([
+      "steps[0].instructions",
+      "steps[0].output",
+      "steps[1].var_key",
+    ])
+  })
+  it("a saved-answer condition needs a variable and a value", () => {
+    const issues = validateStepsForActivation([
+      { step_type: "condition", step_config: { subject: "variable", operand: "", value: "" }, branches: { yes: [], no: [] } },
+    ])
+    expect(issues.map((i) => i.path)).toEqual(["steps[0].operand", "steps[0].value"])
+  })
+})

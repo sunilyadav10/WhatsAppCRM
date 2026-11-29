@@ -516,7 +516,10 @@ export type AutomationStepType =
   | 'wait'
   | 'condition'
   | 'send_webhook'
-  | 'close_conversation';
+  | 'close_conversation'
+  /** AI writes and sends the next message, or saves an answer as a
+   *  variable for later steps (see `@/lib/ai/ask-ai`). */
+  | 'ask_ai';
 
 export type AutomationLogStatus = 'success' | 'partial' | 'failed';
 
@@ -626,7 +629,10 @@ export type ConditionSubject =
   | 'message_content'
   | 'time_of_day'
   /** True while the account is closed, per Settings > Inbox business hours. */
-  | 'outside_business_hours';
+  | 'outside_business_hours'
+  /** A saved value such as an Ask AI answer: `operand` is the variable
+   *  name, true when it contains `value` (case-insensitive). */
+  | 'variable';
 
 export interface ConditionStepConfig {
   subject: ConditionSubject;
@@ -635,6 +641,15 @@ export interface ConditionStepConfig {
   /** For contact_field equals / message_content contains — comparison value */
   value?: string;
   timezone?: string;
+}
+
+export interface AskAiStepConfig {
+  /** What the AI should do, in plain words. Supports {{ vars.x }}. */
+  instructions: string;
+  /** `reply` sends the AI's message; `save` keeps its answer as a variable. */
+  output: 'reply' | 'save';
+  /** Variable name for `save` (default `ai_answer`). */
+  var_key?: string;
 }
 
 export interface SendWebhookStepConfig {
@@ -655,6 +670,7 @@ export type AutomationStepConfig =
   | WaitStepConfig
   | ConditionStepConfig
   | SendWebhookStepConfig
+  | AskAiStepConfig
   | Record<string, never>
   | Record<string, unknown>;
 

@@ -2,6 +2,7 @@ import type { AutomationTriggerType } from '@/types'
 import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { getT } from '@/lib/i18n/translate'
 import { isValidTimeZone } from './time-of-day'
+import { ASK_AI_MAX_INSTRUCTIONS, ASK_AI_VAR_PATTERN } from '@/lib/ai/ask-ai-shared'
 
 const t = getT('Validation.automations')
 
@@ -134,7 +135,7 @@ function validateOne(step: StepLike, path: string, issues: ValidationIssue[]): v
         issues.push({ path: `${path}.operand`, message: t('conditionOperandRequired') })
       }
       if (
-        (c.subject === 'message_content' || c.subject === 'contact_field') &&
+        (c.subject === 'message_content' || c.subject === 'contact_field' || c.subject === 'variable') &&
         !nonEmpty(c.value)
       ) {
         issues.push({ path: `${path}.value`, message: t('conditionValueRequired') })
@@ -163,6 +164,20 @@ function validateOne(step: StepLike, path: string, issues: ValidationIssue[]): v
     case 'close_conversation':
       // No config required.
       break
+    case 'ask_ai': {
+      if (!nonEmpty(c.instructions)) {
+        issues.push({ path: `${path}.instructions`, message: t('askAiInstructionsRequired') })
+      } else if (String(c.instructions).length > ASK_AI_MAX_INSTRUCTIONS) {
+        issues.push({ path: `${path}.instructions`, message: t('askAiInstructionsTooLong', { max: String(ASK_AI_MAX_INSTRUCTIONS) }) })
+      }
+      if (c.output !== undefined && c.output !== 'reply' && c.output !== 'save') {
+        issues.push({ path: `${path}.output`, message: t('askAiOutputInvalid') })
+      }
+      if (c.output === 'save' && c.var_key !== undefined && c.var_key !== '' && !ASK_AI_VAR_PATTERN.test(String(c.var_key))) {
+        issues.push({ path: `${path}.var_key`, message: t('askAiVarKeyInvalid') })
+      }
+      break
+    }
     default:
       issues.push({ path, message: t('unknownStepType', { type: step.step_type }) })
   }

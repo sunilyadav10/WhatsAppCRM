@@ -34,6 +34,7 @@ import {
   MousePointerClick,
   List,
   FlaskConical,
+  Sparkles,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -63,6 +64,7 @@ import {
   blankListPayload,
 } from "@/components/interactive/interactive-builder"
 import { interactivePayloadPreviewText } from "@/lib/whatsapp/interactive"
+import { ASK_AI_MAX_INSTRUCTIONS } from "@/lib/ai/ask-ai-shared"
 import { createClient } from "@/lib/supabase/client"
 import {
   childPath,
@@ -136,6 +138,7 @@ const STEP_META: Record<AutomationStepType, StepMeta> = {
   condition: { label: "condition", icon: GitBranch, border: "border-l-amber-500" },
   send_webhook: { label: "send_webhook", icon: Webhook, border: "border-l-primary" },
   close_conversation: { label: "close_conversation", icon: CircleSlash, border: "border-l-primary" },
+  ask_ai: { label: "ask_ai", icon: Sparkles, border: "border-l-primary" },
 }
 
 const ADDABLE_STEPS: AutomationStepType[] = [
@@ -143,6 +146,7 @@ const ADDABLE_STEPS: AutomationStepType[] = [
   "send_buttons",
   "send_list",
   "send_template",
+  "ask_ai",
   "add_tag",
   "remove_tag",
   "assign_conversation",
@@ -219,6 +223,8 @@ function blankConfig(type: AutomationStepType): Record<string, unknown> {
       return { url: "", headers: {}, body_template: "" }
     case "close_conversation":
       return {}
+    case "ask_ai":
+      return { instructions: "", output: "reply", var_key: "ai_answer" }
     default:
       return {}
   }
@@ -1348,6 +1354,7 @@ function ConditionEditor({
           <option value="message_content">{t("config.subjects.message_content")}</option>
           <option value="time_of_day">{t("config.subjects.time_of_day")}</option>
           <option value="outside_business_hours">{t("config.subjects.outside_business_hours")}</option>
+          <option value="variable">{t("config.subjects.variable")}</option>
         </select>
       </FieldBlock>
       {subject === "outside_business_hours" && (
@@ -1363,6 +1370,8 @@ function ConditionEditor({
                 ? t("config.placeholderContact")
                 : subject === "tag_presence"
                 ? t("config.placeholderTag")
+                : subject === "variable"
+                ? t("config.placeholderVariable")
                 : ""
             }
             value={(cfg.operand as string) ?? ""}
@@ -1387,7 +1396,10 @@ function ConditionEditor({
           </Select>
         </FieldBlock>
       )}
-      {(subject === "contact_field" || subject === "message_content") && (
+      {subject === "variable" && (
+        <p className="text-xs text-muted-foreground">{t("config.variableHint")}</p>
+      )}
+      {(subject === "contact_field" || subject === "message_content" || subject === "variable") && (
         <FieldBlock label={t("config.valueLabel")}>
           <Input
             value={(cfg.value as string) ?? ""}
@@ -1400,6 +1412,71 @@ function ConditionEditor({
   )
 }
 
+
+function AskAiEditor({
+  step,
+  onChange,
+}: {
+  step: BuilderStep
+  onChange: (s: BuilderStep) => void
+}) {
+  const t = useTranslations("Automations.builder")
+  const cfg = step.step_config
+  const set = (patch: Record<string, unknown>) =>
+    onChange({ ...step, step_config: { ...cfg, ...patch } })
+  const output = cfg.output === "save" ? "save" : "reply"
+  return (
+    <>
+      <FieldBlock label={t("config.askAiOutputLabel")}>
+        <div role="radiogroup" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {(["reply", "save"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={output === value}
+              onClick={() => set({ output: value })}
+              className={`rounded-md border px-3 py-2 text-left text-xs transition-colors ${
+                output === value
+                  ? "border-primary bg-primary/10 text-foreground"
+                  : "border-border bg-muted text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <span className="block font-medium text-foreground">{t(`config.askAiOutputs.${value}`)}</span>
+              {t(`config.askAiOutputHints.${value}`)}
+            </button>
+          ))}
+        </div>
+      </FieldBlock>
+      <FieldBlock label={t("config.askAiInstructionsLabel")}>
+        <Textarea
+          value={(cfg.instructions as string) ?? ""}
+          onChange={(e) => set({ instructions: e.target.value })}
+          maxLength={ASK_AI_MAX_INSTRUCTIONS}
+          placeholder={
+            output === "save"
+              ? t("config.askAiPlaceholderSave")
+              : t("config.askAiPlaceholderReply")
+          }
+          className="min-h-24 bg-muted text-foreground"
+        />
+      </FieldBlock>
+      {output === "save" && (
+        <FieldBlock label={t("config.askAiVarKeyLabel")}>
+          <Input
+            value={(cfg.var_key as string) ?? "ai_answer"}
+            onChange={(e) => set({ var_key: e.target.value.replace(/[^a-zA-Z0-9_]/g, "").slice(0, 40) })}
+            className="bg-muted font-mono text-foreground"
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t("config.askAiVarKeyHint", { token: `{{ vars.${String(cfg.var_key || "ai_answer")} }}` })}
+          </p>
+        </FieldBlock>
+      )}
+      <p className="text-xs text-muted-foreground">{t("config.askAiHint")}</p>
+    </>
+  )
+}
 
 function StepEditor({
   step,
@@ -1609,6 +1686,8 @@ function StepEditor({
           </FieldBlock>
         </>
       )
+    case "ask_ai":
+      return <AskAiEditor step={step} onChange={onChange} />
     case "close_conversation":
       return (
         <p className="text-xs text-muted-foreground">
@@ -1665,13 +1744,19 @@ function previewFor(
     }
     case "condition": {
       const subject = String(step.step_config.subject ?? "?")
-      const label = ["tag_presence", "contact_field", "message_content", "time_of_day", "outside_business_hours"].includes(subject)
+      const label = ["tag_presence", "contact_field", "message_content", "time_of_day", "outside_business_hours", "variable"].includes(subject)
         ? t(`config.subjects.${subject}`)
         : subject
       return t("preview.when", { subject: label })
     }
     case "send_webhook":
       return (step.step_config.url as string) || t("preview.noUrl")
+    case "ask_ai": {
+      const instructions = (step.step_config.instructions as string) || t("preview.noInstructions")
+      return step.step_config.output === "save"
+        ? t("preview.askAiSave", { key: String(step.step_config.var_key || "ai_answer"), instructions })
+        : t("preview.askAiReply", { instructions })
+    }
     default:
       return ""
   }

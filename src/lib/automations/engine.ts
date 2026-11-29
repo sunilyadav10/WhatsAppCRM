@@ -22,6 +22,8 @@ import { supabaseAdmin } from './admin-client'
 import { addContactTagIfAbsent } from '@/lib/contacts/tag-write'
 import { MAX_TAG_CHAIN_DEPTH, getTagChainDepth } from '@/lib/contacts/tag-chain'
 import { engineSendText, engineSendTemplate, engineSendInteractive } from './meta-send'
+import { engineSendText as engineSendAiText } from '@/lib/flows/meta-send'
+import { readAskAiConfig, runAskAi } from '@/lib/ai/ask-ai'
 import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
 import { getT } from '@/lib/i18n/translate'
@@ -1133,6 +1135,43 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
       return 'conversation closed'
     }
 
+    case 'ask_ai': {
+      // AI as a step: either write and send the next message, or answer
+      // a question about the conversation and keep it as {{ vars.<key> }}
+      // for later steps (and for "Saved answer" conditions).
+      const cfg = readAskAiConfig(step.step_config as Record<string, unknown>)
+      if (!cfg.instructions.trim()) throw new Error(tErr('needsInstructions'))
+      const conversationId =
+        args.contactId || args.context.conversation_id
+          ? await resolveConversationId(args).catch(() => null)
+          : null
+      const { text } = await runAskAi({
+        db,
+        accountId: args.automation.account_id,
+        conversationId: conversationId ?? null,
+        instructions: interpolate(cfg.instructions, args),
+        output: cfg.output,
+        messageText: args.context.message_text,
+        vars: args.context.vars,
+      })
+      if (cfg.output === 'save') {
+        args.context.vars = { ...(args.context.vars ?? {}), [cfg.varKey]: text }
+        return `saved ${cfg.varKey}`
+      }
+      if (!args.contactId || !conversationId) {
+        throw new Error(tErr('needsContact', { step: 'ask_ai' }))
+      }
+      const { whatsapp_message_id } = await engineSendAiText({
+        accountId: args.automation.account_id,
+        userId: args.automation.user_id,
+        conversationId,
+        contactId: args.contactId,
+        text,
+        aiGenerated: true,
+      })
+      return `AI reply sent via Meta (${whatsapp_message_id})`
+    }
+
     default:
       return `unknown step: ${step.step_type}`
   }
@@ -1293,6 +1332,16 @@ async function evaluateCondition(cfg: ConditionStepConfig, args: ExecuteArgs): P
       if (!needle) return false
       const text = (args.context.message_text ?? '').toString()
       return text.toLowerCase().includes(needle)
+    }
+    case 'variable': {
+      // Compare a saved value (for example an Ask AI answer) with the
+      // expected text: case-insensitive, and "contains" so a model that
+      // answers "Yes." still matches "yes".
+      const key = (cfg.operand ?? '').trim()
+      const needle = (cfg.value ?? '').trim().toLowerCase()
+      if (!key || !needle) return false
+      const v = args.context.vars?.[key]
+      return v != null && String(v).toLowerCase().includes(needle)
     }
     case 'time_of_day':
       return isWithinTimeWindow(cfg.operand, new Date(), cfg.timezone)
