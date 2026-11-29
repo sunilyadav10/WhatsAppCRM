@@ -1,6 +1,6 @@
 # Auth emails: confirmation and password-reset links
 
-wacrm uses Supabase Auth for sign-up, sign-in and password reset. Two
+StayLine uses Supabase Auth for sign-up, sign-in and password reset. Two
 of those flows send an email with a link, and the link has to come back
 to **your** deployment. This page explains how the app asks for that,
 what Supabase needs to be told for it to comply, and what the symptoms
@@ -29,7 +29,7 @@ involved.
 default `?code=` (PKCE) and `?token_hash=&type=` from a customised
 template — validates `next` so it can only point at a same-origin path,
 and redirects with a *relative* `Location`, so it works unchanged
-behind Cloudflare Tunnel, nginx, Hostinger, Vercel or any other proxy.
+behind Cloudflare Tunnel, nginx, Vercel or any other proxy.
 
 ## What Supabase needs
 
@@ -72,7 +72,7 @@ ADDITIONAL_REDIRECT_URLS=https://crm.example.com/**,http://localhost:3000/**
 (Older setups name these `GOTRUE_SITE_URL` and `GOTRUE_URI_ALLOW_LIST`.)
 Restart the auth container afterwards. A self-hosted stack whose `.env`
 still has the example `SITE_URL=http://localhost:3000` produces exactly
-the symptom in [issue #595](https://github.com/ArnasDon/wacrm/issues/595).
+the "link points at localhost" symptom.
 
 ### Local Supabase CLI (`supabase start`)
 
