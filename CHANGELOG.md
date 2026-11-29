@@ -97,6 +97,12 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **AI auto-reply no longer goes quiet because of an unrelated keyword
+  automation.** Before, any active keyword automation stopped the AI
+  from answering every message. Now the AI only steps aside when the
+  keyword is in the message (or a "new message" automation is on).
+- **Automation editor:** the Active switch and Save button no longer
+  hide under the app's top bar.
 - Production build failing on a fresh install.
 - Invite links falling back to an outside address when no app address
   is set; they are now refused until `NEXT_PUBLIC_SITE_URL` is set.

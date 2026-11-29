@@ -1,4 +1,5 @@
-import { dispatchConversationAssigned } from '@/lib/automations/engine'
+import type { Automation } from '@/types'
+import { dispatchConversationAssigned, triggerMatches } from '@/lib/automations/engine'
 import { supabaseAdmin } from './admin-client'
 import { loadAiConfig } from './config'
 import { buildConversationContext } from './context'
@@ -27,6 +28,9 @@ interface DispatchArgs {
    *  a typing indicator (which also marks it read) is shown while the
    *  reply is generated. Optional so older callers keep working. */
   inboundMessageId?: string
+  /** Text of that customer message. Lets a keyword automation that does
+   *  not match it leave the AI free to answer. */
+  messageText?: string
 }
 
 /**
@@ -57,6 +61,7 @@ export async function dispatchInboundToAiReply(
     contactId,
     configOwnerUserId,
     inboundMessageId,
+    messageText,
   } = args
 
   try {
@@ -69,18 +74,24 @@ export async function dispatchInboundToAiReply(
     // caller already excludes messages a Flow consumed. Message-level
     // automations (`new_message_received` / `keyword_match`) are
     // dispatched independently for this same inbound and may send their
-    // own reply, so if the account has any active one we stand down to
-    // avoid double-texting the customer. (Relationship triggers like
-    // `first_inbound_message` don't count — they're not per-message
-    // auto-responders.)
+    // own reply, so we stand down when one of them will answer this
+    // message, to avoid double-texting the customer. A keyword automation
+    // only counts when its keyword is in this message: otherwise one
+    // "price" keyword would silence the AI for every other question.
+    // (Relationship triggers like `first_inbound_message` don't count;
+    // they're not per-message auto-responders.)
     const { data: autoResponders } = await db
       .from('automations')
-      .select('id')
+      .select('id, trigger_type, trigger_config')
       .eq('account_id', accountId)
       .eq('is_active', true)
       .in('trigger_type', ['new_message_received', 'keyword_match'])
-      .limit(1)
-    if (autoResponders && autoResponders.length > 0) return
+      .limit(200)
+    const willAnswer = (autoResponders ?? []).some((a) => {
+      if (a.trigger_type !== 'keyword_match' || !messageText) return true
+      return triggerMatches(a as unknown as Automation, { message_text: messageText })
+    })
+    if (willAnswer) return
 
     const { data: conv, error: convErr } = await db
       .from('conversations')

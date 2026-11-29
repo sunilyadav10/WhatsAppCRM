@@ -12,7 +12,7 @@ const h = vi.hoisted(() => ({
   sendTypingIndicator: vi.fn(),
   state: {
     conv: null as Record<string, unknown> | null,
-    autoResponders: [] as { id: string }[],
+    autoResponders: [] as Record<string, unknown>[],
     claim: true as boolean,
     updatePayload: null as Record<string, unknown> | null,
     updates: [] as { payload: Record<string, unknown>; isNull: string[] }[],
@@ -164,6 +164,28 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     expect(h.generateReply).not.toHaveBeenCalled()
     expect(h.engineSendText).not.toHaveBeenCalled()
     expect(h.sendTypingIndicator).not.toHaveBeenCalled()
+  })
+
+  it('still replies when a keyword automation does not match the message', async () => {
+    h.state.autoResponders = [
+      { id: 'kw', trigger_type: 'keyword_match', trigger_config: { keywords: ['price'] } },
+    ]
+    await dispatchInboundToAiReply({ ...ARGS, messageText: 'hello' })
+    expect(h.generateReply).toHaveBeenCalled()
+  })
+
+  it('stands down when a keyword automation matches the message', async () => {
+    h.state.autoResponders = [
+      { id: 'kw', trigger_type: 'keyword_match', trigger_config: { keywords: ['price'] } },
+    ]
+    await dispatchInboundToAiReply({ ...ARGS, messageText: 'What is the price?' })
+    expect(h.generateReply).not.toHaveBeenCalled()
+  })
+
+  it('stands down for any active new-message automation', async () => {
+    h.state.autoResponders = [{ id: 'nm', trigger_type: 'new_message_received', trigger_config: {} }]
+    await dispatchInboundToAiReply({ ...ARGS, messageText: 'hello' })
+    expect(h.generateReply).not.toHaveBeenCalled()
   })
 
   it('does not send when the atomic slot claim loses the race', async () => {
