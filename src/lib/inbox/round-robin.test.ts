@@ -72,4 +72,23 @@ describe("pickRoundRobinAssignee", () => {
     );
     expect(pick).toBe("agent");
   });
+
+  it("only picks from the pool when one is given", () => {
+    const pick = pickRoundRobinAssignee(
+      [c({ userId: "a", openConversations: 0 }), c({ userId: "b", openConversations: 3 })],
+      NOW,
+      { pool: ["b"] },
+    );
+    expect(pick).toBe("b");
+  });
+
+  it("treats an empty pool as everyone", () => {
+    expect(pickRoundRobinAssignee([c({ userId: "a" })], NOW, { pool: [] })).toBe("a");
+  });
+
+  it("returns null in online-only mode when nobody is online", () => {
+    const away = [c({ userId: "a", presence: "online", lastSeenAt: stale })];
+    expect(pickRoundRobinAssignee(away, NOW, { onlineOnly: true })).toBeNull();
+    expect(pickRoundRobinAssignee(away, NOW)).toBe("a");
+  });
 });

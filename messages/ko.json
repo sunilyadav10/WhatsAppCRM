@@ -44,7 +44,8 @@
     "menuSignOut": "로그아웃",
     "navGroupFrontDesk": "프런트 데스크",
     "navGroupGrowth": "영업 및 홍보",
-    "navGroupAutomation": "자동화"
+    "navGroupAutomation": "자동화",
+    "reports": "팀 보고서"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -2398,6 +2399,24 @@
           "sat": "토요일",
           "sun": "일요일"
         }
+      },
+      "autoAssign": {
+        "title": "자동 배정",
+        "description": "새 채팅마다 바로 담당자를 지정해 아무도 보지 않는 채팅에서 고객이 기다리지 않게 합니다.",
+        "enabled": "새 채팅 자동 배정",
+        "enabledHint": "담당자가 없는 열린 채팅에 고객이 메시지를 보내면 온라인인 팀원에게, 없으면 열린 채팅이 가장 적은 팀원에게 배정합니다.",
+        "pool": "채팅을 받을 사람",
+        "unnamed": "이름 없는 팀원",
+        "poolRequired": "팀원을 한 명 이상 선택하세요.",
+        "onlineOnly": "누군가 온라인일 때만",
+        "onlineOnlyHint": "목록에 온라인인 사람이 없으면 자리를 비운 사람에게 주지 않고 미배정으로 둡니다.",
+        "aiNote": "AI 자동 응답이 켜져 있으면 AI가 먼저 답하고 넘길 때 채팅을 배정합니다.",
+        "adminOnlyHint": "관리자만 자동 배정을 변경할 수 있습니다.",
+        "save": "저장",
+        "saving": "저장 중...",
+        "saveSuccess": "자동 배정을 저장했습니다",
+        "saveFailed": "자동 배정을 저장하지 못했습니다",
+        "loadFailed": "자동 배정을 불러오지 못했습니다"
       }
     },
     "aiConfig": {
@@ -3334,5 +3353,39 @@
     "assign": {
       "invalidAgent": "agent_id는 사용자 ID 또는 null이어야 합니다"
     }
+  },
+  "Reports": {
+    "title": "팀 보고서",
+    "subtitle": "팀원별 응답 속도와 처리한 채팅 수를 보여줍니다.",
+    "rangeLabel": "기간",
+    "range": {
+      "1": "오늘",
+      "7": "7일",
+      "30": "30일",
+      "90": "90일"
+    },
+    "export": "CSV 내보내기",
+    "exportFailed": "보고서를 내보내지 못했습니다",
+    "loadFailed": "팀 보고서를 불러오지 못했습니다",
+    "stats": {
+      "assigned": "배정된 채팅",
+      "handled": "응답한 채팅",
+      "replies": "응답한 고객 메시지",
+      "unassigned": "현재 담당자 없는 열린 채팅"
+    },
+    "cols": {
+      "teammate": "팀원",
+      "assigned": "배정",
+      "handled": "응답한 채팅",
+      "replies": "응답",
+      "median": "일반적인 응답 시간",
+      "p90": "10건 중 9건 응답 시간",
+      "withinTarget": "{minutes}분 이내",
+      "openNow": "현재 열림"
+    },
+    "empty": "아직 응답할 수 있는 팀원이 없습니다.",
+    "unnamed": "이름 없는 팀원",
+    "footnote": "응답 시간은 고객의 첫 미응답 메시지부터 사람의 다음 응답까지입니다. 목표({minutes}분)는 설정 > 받은편지함에서 정합니다. 배정 수는 이 보고서가 추가된 시점부터 집계됩니다.",
+    "settingsLink": "응답 목표 및 자동 배정"
   }
 }

@@ -25,6 +25,7 @@ import {
   Workflow,
   X,
   Zap,
+  BarChart3,
 } from "lucide-react";
 import type { AccountRole } from "@/lib/auth/roles";
 import { BrandLockup } from "@/components/layout/brand-mark";
@@ -106,6 +107,7 @@ const NAV_GROUPS: { id: NavGroup; labelKey: string }[] = [
 const navItems: NavItem[] = [
   { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard, group: "frontDesk" },
   { href: "/inbox", labelKey: "inbox", icon: MessageSquare, group: "frontDesk" },
+  { href: "/reports", labelKey: "reports", icon: BarChart3, group: "frontDesk" },
   { href: "/notifications", labelKey: "notifications", icon: Bell, group: "frontDesk" },
   { href: "/contacts", labelKey: "contacts", icon: Users, group: "frontDesk" },
   { href: "/pipelines", labelKey: "pipelines", icon: GitBranch, group: "growth" },

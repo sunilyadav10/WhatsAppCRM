@@ -11,10 +11,22 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > **Migration required:** apply, in order, after deploying the code:
 > `062_chat_media_private.sql`, `063_broadcast_scheduling.sql`,
 > `064_welcome_email.sql`, `065_email_provider.sql`,
-> `066_contact_consent.sql`, `067_business_hours.sql`.
+> `066_contact_consent.sql`, `067_business_hours.sql`,
+> `068_auto_assign_and_agent_report.sql`.
 
 ### Added
 
+- **Auto-assign new chats.** In **Settings > Inbox**, switch on
+  auto-assignment and a customer message in an open chat nobody owns
+  goes to a teammate: someone online first, then whoever has the fewest
+  open chats. Choose who takes part, and whether chats should wait when
+  nobody is online. It stays off while AI auto-reply is on, because the
+  AI hands chats over itself.
+- **Team report.** A new **Reports** page shows, per teammate, chats
+  assigned, open now, chats handled, messages sent, typical and slow
+  first reply times and the share answered within your reply target,
+  for today, 7, 30 or 90 days. Export it as CSV. Every assignment is
+  now recorded, from the inbox, automations, the AI or the API.
 - **Test run for automations.** From the automation editor, run the
   saved automation now for one contact (pick your own number) and see
   what each step did. Waits are skipped and the run shows in the

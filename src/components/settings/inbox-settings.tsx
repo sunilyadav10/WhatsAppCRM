@@ -21,6 +21,7 @@ import {
 import { SettingsPanelHead } from "./settings-panel-head";
 import { ConsentSettingsCard } from "./consent-settings-card";
 import { BusinessHoursCard } from "./business-hours-card";
+import { AutoAssignCard } from "./auto-assign-card";
 
 export function InboxSettings() {
   const { accountId, canEditSettings, profileLoading } = useAuth();
@@ -126,6 +127,7 @@ export function InboxSettings() {
           )}
         </CardContent>
       </Card>
+      <AutoAssignCard />
       <BusinessHoursCard />
       <ConsentSettingsCard />
     </section>

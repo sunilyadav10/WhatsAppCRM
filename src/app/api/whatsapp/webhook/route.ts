@@ -25,6 +25,7 @@ import { maybeSendAwayMessage } from '@/lib/inbox/away-message'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { handleInboundConsent } from '@/lib/consent/apply'
+import { maybeAutoAssign } from '@/lib/inbox/auto-assign'
 import { engineSendText } from '@/lib/flows/meta-send'
 import {
   applyBroadcastRecipientStatus,
@@ -928,6 +929,14 @@ async function processMessage(
         },
       })
   const contentConsumed = flowConsumed || automationConsumed
+
+  // Auto-assignment (Settings > Inbox). Runs before the automation
+  // triggers so a "conversation assigned" automation sees the new owner.
+  // Skipped when a flow or a waiting automation is handling the chat,
+  // and for STOP/START replies.
+  if (!consentAction && !contentConsumed) {
+    await maybeAutoAssign({ db: supabaseAdmin(), accountId, conversationId: conversation.id })
+  }
 
   const automationTriggers: (
     | 'new_contact_created'
