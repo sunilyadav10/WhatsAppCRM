@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -16,6 +16,9 @@ import {
   HelpCircle,
   UserPlus,
   FileText,
+  UtensilsCrossed,
+  BedDouble,
+  IdCard,
 } from "lucide-react";
 
 import { useTranslations } from "next-intl";
@@ -33,6 +36,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { matchesFilter, usesFor, type Industry, type LibraryFilter, type Use } from "@/lib/library/tags";
+import { LibraryFilterBar, LibraryTagLine } from "@/components/library/library-filter";
 
 /**
  * Flows list page.
@@ -71,7 +76,9 @@ interface TemplateSummary {
   slug: string;
   name: string;
   description: string;
-  icon: "MessageSquare" | "HelpCircle" | "UserPlus";
+  icon: keyof typeof TEMPLATE_ICONS;
+  industries: Industry[];
+  uses: Use[];
   trigger_type: string;
   node_count: number;
 }
@@ -80,6 +87,9 @@ const TEMPLATE_ICONS = {
   MessageSquare,
   HelpCircle,
   UserPlus,
+  UtensilsCrossed,
+  BedDouble,
+  IdCard,
 } as const;
 
 export default function FlowsPage() {
@@ -93,6 +103,12 @@ export default function FlowsPage() {
   const [newName, setNewName] = useState("");
   const [creating, setCreating] = useState(false);
   const [templates, setTemplates] = useState<TemplateSummary[]>([]);
+  const [filter, setFilter] = useState<LibraryFilter>({ industry: "all", use: "all" });
+  const templateUses = useMemo(() => usesFor(templates, filter.industry), [templates, filter.industry]);
+  const shownTemplates = useMemo(
+    () => templates.filter((tpl) => matchesFilter(tpl, filter)),
+    [templates, filter],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -262,8 +278,9 @@ export default function FlowsPage() {
               <p className="text-xs uppercase tracking-wide text-muted-foreground">
                 {t("startTemplate")}
               </p>
+              <LibraryFilterBar value={filter} uses={templateUses} onChange={setFilter} />
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {templates.map((template) => {
+                {shownTemplates.map((template) => {
                   const Icon = TEMPLATE_ICONS[template.icon] ?? FileText;
                   return (
                     <button
@@ -280,6 +297,9 @@ export default function FlowsPage() {
                       <span className="text-xs leading-relaxed text-muted-foreground">
                         {template.description}
                       </span>
+                      {template.industries && (
+                        <LibraryTagLine industries={template.industries} uses={template.uses ?? []} />
+                      )}
                       <span className="mt-auto border-t border-border pt-2 text-[11px] text-muted-foreground">
                         {t("nodeCount", { count: template.node_count })}
                       </span>

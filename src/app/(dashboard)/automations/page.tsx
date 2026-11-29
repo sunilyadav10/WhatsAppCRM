@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import {
@@ -16,6 +16,10 @@ import {
   Users,
   PhoneCall,
   Loader2,
+  Library,
+  UtensilsCrossed,
+  BedDouble,
+  ConciergeBell,
 } from "lucide-react"
 
 import { createClient } from "@/lib/supabase/client"
@@ -43,19 +47,31 @@ import {
 import { AUTOMATION_TEMPLATES, type TemplateSlug } from "@/lib/automations/templates"
 import { triggerMeta, formatRelative, isKnownTrigger } from "@/lib/automations/trigger-meta"
 import { cn } from "@/lib/utils"
+import { matchesFilter, usesFor, type LibraryFilter } from "@/lib/library/tags"
+import { LibraryFilterBar, LibraryTagLine } from "@/components/library/library-filter"
 import Link from "next/link"
 
 const TEMPLATE_ORDER: TemplateSlug[] = [
   "welcome_message",
   "lead_qualifier",
   "follow_up_reminder",
+  "restaurant_table_booking",
+  "restaurant_menu_hours",
+  "hotel_room_enquiry",
+  "hotel_special_request",
 ]
 
 const TEMPLATE_ICON: Record<TemplateSlug, typeof Zap> = {
   welcome_message: MessageCircle,
   lead_qualifier: Users,
   follow_up_reminder: PhoneCall,
+  restaurant_table_booking: UtensilsCrossed,
+  restaurant_menu_hours: FileText,
+  hotel_room_enquiry: BedDouble,
+  hotel_special_request: ConciergeBell,
 }
+
+const TEMPLATE_TAGS = TEMPLATE_ORDER.map((slug) => AUTOMATION_TEMPLATES[slug])
 
 export default function AutomationsPage() {
   const router = useRouter()
@@ -66,6 +82,13 @@ export default function AutomationsPage() {
   const [error, setError] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Automation | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [libraryOpen, setLibraryOpen] = useState<boolean | null>(null)
+  const [filter, setFilter] = useState<LibraryFilter>({ industry: "all", use: "all" })
+  const libraryUses = useMemo(() => usesFor(TEMPLATE_TAGS, filter.industry), [filter.industry])
+  const libraryItems = useMemo(
+    () => TEMPLATE_ORDER.filter((slug) => matchesFilter(AUTOMATION_TEMPLATES[slug], filter)),
+    [filter],
+  )
 
   async function load() {
     try {
@@ -156,7 +179,9 @@ export default function AutomationsPage() {
     )
   }
 
-  const showTemplates = automations.length < 3
+  // Ready-made automations open by default for new accounts and stay
+  // one click away (the Ready-made button) once there are a few.
+  const showTemplates = libraryOpen ?? automations.length < 3
 
   return (
     <div className="space-y-6">
@@ -167,22 +192,35 @@ export default function AutomationsPage() {
             {t("subtitle")}
           </p>
         </div>
-        <GatedButton
-          canAct={canCreate}
-          gateReason={tGate("reasons.createAutomations")}
-          onClick={() => router.push("/automations/new")}
-          className="bg-primary text-primary-foreground hover:bg-primary/90"
-        >
-          <Plus className="h-4 w-4" />
-          {t("create")}
-        </GatedButton>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Button
+            variant="outline"
+            aria-expanded={showTemplates}
+            onClick={() => setLibraryOpen(!showTemplates)}
+          >
+            <Library className="h-4 w-4" />
+            {t("readyMade")}
+          </Button>
+          <GatedButton
+            canAct={canCreate}
+            gateReason={tGate("reasons.createAutomations")}
+            onClick={() => router.push("/automations/new")}
+            className="bg-primary text-primary-foreground hover:bg-primary/90"
+          >
+            <Plus className="h-4 w-4" />
+            {t("create")}
+          </GatedButton>
+        </div>
       </div>
 
       {showTemplates && (
         <section>
           <h2 className="mb-3 text-sm font-semibold text-muted-foreground">{t("templatesTitle")}</h2>
+          <div className="mb-3">
+            <LibraryFilterBar value={filter} uses={libraryUses} onChange={setFilter} />
+          </div>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-            {TEMPLATE_ORDER.map((slug) => {
+            {libraryItems.map((slug) => {
               const t = AUTOMATION_TEMPLATES[slug]
               const Icon = TEMPLATE_ICON[slug]
               return (
@@ -196,22 +234,27 @@ export default function AutomationsPage() {
                   </div>
                   <div className="text-sm font-semibold text-foreground">{t.name}</div>
                   <p className="mt-1 text-xs text-muted-foreground">{t.description}</p>
+                  <div className="mt-2">
+                    <LibraryTagLine industries={t.industries} uses={t.uses} />
+                  </div>
                 </button>
               )
             })}
             {/* Away replies live in Settings > Inbox with the business
                 hours, so there is one place to set them and customers
                 never get two out-of-office messages. */}
-            <Link
-              href="/settings?tab=inbox"
-              className="group flex flex-col items-start rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/50 hover:bg-card/80"
-            >
-              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary/15">
-                <Clock className="h-5 w-5" />
-              </div>
-              <div className="text-sm font-semibold text-foreground">{t("awayCardName")}</div>
-              <p className="mt-1 text-xs text-muted-foreground">{t("awayCardDesc")}</p>
-            </Link>
+            {filter.use === "all" && (
+              <Link
+                href="/settings?tab=inbox"
+                className="group flex flex-col items-start rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/50 hover:bg-card/80"
+              >
+                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary/15">
+                  <Clock className="h-5 w-5" />
+                </div>
+                <div className="text-sm font-semibold text-foreground">{t("awayCardName")}</div>
+                <p className="mt-1 text-xs text-muted-foreground">{t("awayCardDesc")}</p>
+              </Link>
+            )}
           </div>
         </section>
       )}

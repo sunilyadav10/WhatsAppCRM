@@ -1237,7 +1237,8 @@
       },
       "loadFailed": "자동화를 불러오지 못했습니다",
       "awayCardName": "부재 중",
-      "awayCardDesc": "설정에서 영업시간과 부재 중 답장을 한 곳에서 설정하세요."
+      "awayCardDesc": "설정에서 영업시간과 부재 중 답장을 한 곳에서 설정하세요.",
+      "readyMade": "준비된 자동화"
     },
     "edit": {
       "loading": "불러오는 중...",
@@ -1994,7 +1995,8 @@
         "Marketing": "마케팅",
         "Utility": "유틸리티",
         "Authentication": "인증"
-      }
+      },
+      "fromLibrary": "라이브러리에서 시작"
     },
     "roles": {
       "admin": "관리자",
@@ -2920,6 +2922,30 @@
       "name": "후속 리마인더",
       "description": "WhatsApp의 24시간 응답 창이 닫히기 전에 답이 없는 고객에게 알림을 보냅니다.",
       "text": "다시 연락드립니다 — 다른 궁금한 점이 있으신가요? 기꺼이 도와드리겠습니다!"
+    },
+    "restaurant_table_booking": {
+      "name": "테이블 예약 요청",
+      "description": "고객이 테이블을 요청하면 날짜, 시간, 인원을 묻고 팀에 대화를 넘깁니다.",
+      "keywords": "테이블,예약,자리",
+      "text": "저희를 찾아주셔서 감사합니다! 테이블을 예약하시려면 날짜, 시간, 인원을 답장으로 보내주세요. 곧 확인해 드리겠습니다."
+    },
+    "restaurant_menu_hours": {
+      "name": "메뉴와 영업시간",
+      "description": "메뉴와 영업시간 문의에 바로 답합니다.",
+      "keywords": "메뉴,영업시간,오픈",
+      "text": "문의해 주셔서 감사합니다! 영업시간은 [영업시간 입력]입니다. 메뉴는 [메뉴 링크 입력]에서 보실 수 있습니다. 테이블 예약을 원하시면 여기로 답장해 주세요."
+    },
+    "hotel_room_enquiry": {
+      "name": "객실 문의",
+      "description": "객실이나 요금 문의가 오면 날짜와 인원을 묻고 예약팀에 대화를 넘깁니다.",
+      "keywords": "객실,방,요금,가능",
+      "text": "저희 호텔에 관심을 가져 주셔서 감사합니다. 체크인, 체크아웃 날짜와 투숙 인원을 알려주시면 가장 좋은 요금을 보내드리겠습니다."
+    },
+    "hotel_special_request": {
+      "name": "고객 특별 요청",
+      "description": "공항 픽업, 얼리 체크인 같은 요청을 접수하고 프런트에 넘깁니다.",
+      "keywords": "픽업,얼리 체크인,레이트 체크아웃,요청",
+      "text": "요청 사항을 접수했습니다. 프런트에서 곧 확인해 드리겠습니다."
     }
   },
   "StarterFlows": {
@@ -2959,6 +2985,43 @@
       "askEmail": "감사합니다, {name}님! 업무용 이메일 주소를 알려주세요.",
       "askCompany": "거의 끝났습니다 — 회사 이름이 무엇인가요?",
       "handoffNote": "신규 리드 — 이름={name}, 이메일={email}, 회사={company}."
+    },
+    "restaurant_table_booking": {
+      "name": "테이블 예약",
+      "description": "날짜, 시간, 인원, 이름을 받은 뒤 모든 답변과 함께 팀에 예약을 넘깁니다.",
+      "keywords": "테이블 예약,자리 예약",
+      "intro": "테이블 예약을 도와드리겠습니다. 몇 가지만 여쭤볼게요.",
+      "askDate": "어느 날짜에 방문하시나요?",
+      "askTime": "몇 시가 좋으세요?",
+      "askGuests": "몇 분이 오시나요?",
+      "askName": "예약자 성함을 알려주세요.",
+      "thanks": "감사합니다! 자리를 확인한 뒤 곧 여기서 확정해 드리겠습니다.",
+      "handoffNote": "테이블 요청: {date} {time}, {guests}명, 예약자 {name}."
+    },
+    "hotel_room_booking": {
+      "name": "객실 예약 문의",
+      "description": "체크인과 체크아웃 날짜, 인원, 특별 요청을 받은 뒤 예약팀에 넘깁니다.",
+      "keywords": "객실 예약,방 예약,예약 가능",
+      "intro": "저희 호텔을 선택해 주셔서 감사합니다. 가장 좋은 객실을 찾기 위해 몇 가지만 여쭤볼게요.",
+      "askCheckIn": "체크인 날짜는 언제인가요?",
+      "askCheckOut": "체크아웃 날짜는요?",
+      "askGuests": "어린이를 포함해 몇 분이 투숙하시나요?",
+      "askRequests": "공항 픽업이나 조용한 객실 같은 특별 요청이 있으신가요? 없으면 '없음'이라고 답해 주세요.",
+      "thanks": "감사합니다! 예약팀이 여기서 가능 여부와 가장 좋은 요금을 안내해 드리겠습니다.",
+      "handoffNote": "객실 문의: 체크인 {check_in}, 체크아웃 {check_out}, 인원 {guests}, 요청: {requests}."
+    },
+    "hotel_guest_profile": {
+      "name": "도착 전 고객 프로필",
+      "description": "투숙 전에 도착 시간, 침대 유형, 식이 요구, 기념일을 받습니다.",
+      "keywords": "고객 프로필,선호 사항,사전 체크인",
+      "intro": "완벽한 투숙을 준비하고 싶습니다. 1분이면 충분합니다.",
+      "askName": "예약자 성함을 알려주세요.",
+      "askArrival": "몇 시쯤 도착하실 예정인가요?",
+      "askBed": "킹 베드와 트윈 베드 중 어느 쪽이 좋으세요?",
+      "askDiet": "알아야 할 식이 요구나 알레르기가 있나요?",
+      "askOccasion": "투숙 중 기념할 일이 있으신가요? 없으면 '없음'이라고 답해 주세요.",
+      "thanks": "감사합니다! 선호 사항을 기록했으며 도착에 맞춰 준비하겠습니다.",
+      "handoffNote": "고객 프로필: {name}, 도착 {arrival_time}, 침대 {bed}, 식이 {diet}, 기념일 {occasion}."
     }
   },
   "LibErrors": {
@@ -3449,5 +3512,31 @@
     "unnamed": "이름 없는 팀원",
     "footnote": "응답 시간은 고객의 첫 미응답 메시지부터 사람의 다음 응답까지입니다. 목표({minutes}분)는 설정 > 받은편지함에서 정합니다. 배정 수는 이 보고서가 추가된 시점부터 집계됩니다.",
     "settingsLink": "응답 목표 및 자동 배정"
+  },
+  "Library": {
+    "industryLabel": "업종",
+    "useLabel": "용도",
+    "allIndustries": "전체 업종",
+    "allUses": "전체",
+    "industries": {
+      "general": "일반",
+      "restaurant": "레스토랑",
+      "hotel": "호텔"
+    },
+    "uses": {
+      "welcome": "환영",
+      "sales": "판매",
+      "booking": "신규 예약",
+      "reservation": "예약 관리",
+      "profile": "고객 프로필",
+      "support": "지원",
+      "feedback": "피드백",
+      "marketing": "혜택"
+    },
+    "templatesTitle": "템플릿 라이브러리",
+    "templatesDescription": "Meta 심사를 통과하도록 작성된 WhatsApp 템플릿입니다. 하나를 골라 양식에서 문구를 다듬은 뒤 제출하세요.",
+    "useTemplate": "사용하기",
+    "utility": "유틸리티",
+    "marketing": "마케팅"
   }
 }
