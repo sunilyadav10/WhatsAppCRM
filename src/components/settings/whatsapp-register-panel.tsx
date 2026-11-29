@@ -57,6 +57,9 @@ export function WhatsAppRegisterPanel({ onRegistered }: Props) {
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  // Registered in this session: keep the panel up to show the success
+  // state. Already live when loaded: nothing to do, so render nothing.
+  const [justRegistered, setJustRegistered] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -130,6 +133,7 @@ export function WhatsAppRegisterPanel({ onRegistered }: Props) {
     }
     setPin('');
     if (data.registration) setState(data.registration);
+    setJustRegistered(true);
     setStage('live');
     if (data.subscribe_error) {
       toast.warning(data.subscribe_error, { duration: 10000 });
@@ -159,6 +163,8 @@ export function WhatsAppRegisterPanel({ onRegistered }: Props) {
       </div>
     );
   }
+
+  if (stage === 'live' && !justRegistered) return null;
 
   const stepIndex = STEPS.indexOf(stage);
 
