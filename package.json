@@ -1,17 +1,17 @@
 {
-  "name": "wacrm",
+  "name": "stayline",
   "version": "0.8.0",
   "private": true,
-  "description": "Self-hostable CRM template for WhatsApp built on Next.js and Supabase — shared inbox, contacts, sales pipelines, broadcasts, and no-code automations.",
+  "description": "StayLine by StayWise Consulting: WhatsApp CRM with shared inbox, contacts, pipelines, broadcasts and automations, built on Next.js and Supabase.",
   "license": "MIT",
-  "author": "Arnas Donauskas",
-  "homepage": "https://github.com/ArnasDon/wacrm",
+  "author": "StayWise Consulting (https://staywiseconsulting.com)",
+  "homepage": "https://staywiseconsulting.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ArnasDon/wacrm.git"
+    "url": "git+https://github.com/sunilyadav10/WhatsAppCRM.git"
   },
   "bugs": {
-    "url": "https://github.com/ArnasDon/wacrm/issues"
+    "url": "https://github.com/sunilyadav10/WhatsAppCRM/issues"
   },
   "keywords": [
     "crm",
@@ -21,8 +21,7 @@
     "supabase",
     "automation",
     "broadcast",
-    "self-hosted",
-    "template"
+    "self-hosted"
   ],
   "engines": {
     "node": ">=22.12.0"
@@ -37,7 +36,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "email:templates": "vitest run src/lib/email/auth-templates.test.ts -u"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -4,7 +4,7 @@
 // Runs the time-based jobs (lib/scheduler/jobs.ts) once a minute
 // inside the app's own Node.js server, so Wait steps, flow timeouts
 // and scheduled broadcasts work with no extra setup on a PC, a VPS,
-// Docker or Hostinger.
+// Docker or a managed Node host.
 //
 // Serverless hosts (Vercel and similar) freeze the process between
 // requests, so there it is switched off automatically and the

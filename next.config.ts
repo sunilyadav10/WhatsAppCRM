@@ -116,7 +116,7 @@ const nextConfig: NextConfig = {
    * Cache-Control policy.
    *
    * Why this exists:
-   *   Hostinger's CDN was applying `s-maxage=31536000` (1 year) to
+   *   A hosting CDN was applying `s-maxage=31536000` (1 year) to
    *   prerendered HTML pages by default. When a new deploy shipped
    *   fresh Turbopack chunk hashes, the edge kept serving year-old
    *   HTML referencing chunk filenames that no longer existed on
