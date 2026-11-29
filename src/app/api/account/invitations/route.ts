@@ -33,6 +33,8 @@ import {
   RATE_LIMITS,
 } from "@/lib/rate-limit";
 import { getT } from "@/lib/i18n/translate";
+import { isValidEmail, sendEmail } from "@/lib/email/send";
+import { teamInviteEmail } from "@/lib/email/templates";
 
 const t = getT("Api");
 
@@ -43,8 +45,8 @@ const t = getT("Api");
 //   1. `NEXT_PUBLIC_SITE_URL` — admin's explicit config. Trumps
 //      everything; if you set this, that's where links point.
 //   2. `X-Forwarded-Host` (+ `X-Forwarded-Proto`) — set by every
-//      reverse proxy in front of the app: Hostinger Managed
-//      Node.js, Vercel, Cloudflare, nginx. This is what makes
+//      reverse proxy in front of the app: managed
+//      Node.js hosts, Vercel, Cloudflare, nginx. This is what makes
 //      invite links Just Work in production without forcing the
 //      operator to set an env var.
 //   3. `Host` header + the protocol the request arrived on —
@@ -58,7 +60,7 @@ const t = getT("Api");
 //
 //   The request-header path (#2 and #3 above) trusts whatever
 //   hostname the client (or proxy) puts in the header. On a
-//   typical proxied deploy (Vercel / Hostinger / Cloudflare) the
+//   typical proxied deploy (Vercel / Cloudflare / nginx) the
 //   proxy overwrites these so they're trustworthy. On a bare
 //   deployment exposed to the public internet, an attacker could
 //   POST directly with a crafted `Host: phishing.example` and
@@ -66,16 +68,14 @@ const t = getT("Api");
 //
 //   When `ALLOWED_INVITE_HOSTS` is set (comma-separated hostnames),
 //   we validate the derived host against the list. Anything not
-//   on the list falls through to the wacrm.tech fallback with a
+//   on the list is refused (no invite link is created) with a
 //   loud console.warn. Operators who care about this attack
 //   surface should set this to their canonical hostnames; everyone
 //   else gets today's permissive behavior.
 //
-// Previous implementation hard-defaulted to `https://wacrm.tech`
-// (the docs/marketing site, a different repo). Forks that didn't
-// set `NEXT_PUBLIC_SITE_URL` got invite links pointing at the
-// marketing site, which 404s on `/join/<token>`. This resolution
-// chain removes the foot-gun.
+// There is deliberately no hard-coded fallback domain: a link that
+// points anywhere this deployment doesn't serve would 404 on
+// `/join/<token>` and leak the token to someone else's site.
 function parseAllowedHosts(): readonly string[] | null {
   const raw = process.env.ALLOWED_INVITE_HOSTS?.trim();
   if (!raw) return null;
@@ -94,7 +94,7 @@ function isHostAllowed(
   return allowList.includes(hostname.toLowerCase());
 }
 
-function getBaseUrl(request: Request): string {
+function getBaseUrl(request: Request): string | null {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (explicit) return explicit.replace(/\/+$/, "");
 
@@ -131,10 +131,13 @@ function getBaseUrl(request: Request): string {
     );
   } else {
     console.warn(
-      "[POST /api/account/invitations] could not derive base URL from request; falling back to marketing domain",
+      "[POST /api/account/invitations] could not derive base URL from request; set NEXT_PUBLIC_SITE_URL",
     );
   }
-  return "https://wacrm.tech";
+  // Never fall back to an outside domain: the invite token is a
+  // secret, and sending it to a site this deployment does not own
+  // would leak it. Refuse instead so the operator fixes the config.
+  return null;
 }
 
 const MAX_LABEL_LEN = 80;
@@ -182,7 +185,12 @@ export async function POST(request: Request) {
     if (!limit.success) return rateLimitResponse(limit);
 
     const body = (await request.json().catch(() => null)) as
-      | { role?: unknown; expiresInDays?: unknown; label?: unknown }
+      | {
+          role?: unknown;
+          expiresInDays?: unknown;
+          label?: unknown;
+          email?: unknown;
+        }
       | null;
 
     const role = body?.role;
@@ -217,6 +225,32 @@ export async function POST(request: Request) {
       label = trimmed === "" ? null : trimmed;
     }
 
+    // Optional: email the link to the invitee as well as returning it.
+    let email: string | null = null;
+    if (typeof body?.email === "string" && body.email.trim() !== "") {
+      const trimmed = body.email.trim();
+      if (!isValidEmail(trimmed)) {
+        return NextResponse.json(
+          { error: t("account.invitations.emailInvalid") },
+          { status: 400 },
+        );
+      }
+      email = trimmed;
+      // The pending list shows the label; the address is the most
+      // useful reminder of who the invite went to.
+      if (!label) label = email.slice(0, MAX_LABEL_LEN);
+    }
+
+    // Resolve the link's base before creating the row, so a
+    // misconfigured deployment never leaves an orphan invitation.
+    const baseUrl = getBaseUrl(request);
+    if (!baseUrl) {
+      return NextResponse.json(
+        { error: t('account.invitations.siteUrlMissing') },
+        { status: 500 },
+      );
+    }
+
     const { token, hash } = generateInviteToken();
 
     const { data, error } = await ctx.supabase
@@ -240,13 +274,41 @@ export async function POST(request: Request) {
       );
     }
 
+    const url = inviteUrl(token, baseUrl);
+
+    // null = no email requested; true/false = whether it went out. A
+    // failed send never fails the request: the admin still has the
+    // link and can share it another way.
+    let emailSent: boolean | null = null;
+    if (email) {
+      const { data: inviter } = await ctx.supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("user_id", ctx.userId)
+        .maybeSingle();
+      const result = await sendEmail(
+        email,
+        teamInviteEmail({
+          inviteUrl: url,
+          accountName: ctx.account.name,
+          inviterName: (inviter?.full_name as string | null) ?? null,
+          role,
+          expiresInDays: expiryDays,
+          baseUrl,
+        }),
+        { db: ctx.supabase, accountId: ctx.accountId },
+      );
+      emailSent = result.status === "sent";
+    }
+
     return NextResponse.json(
       {
         invitation: data,
         // Plaintext payload — visible to the admin exactly once.
         token,
-        url: inviteUrl(token, getBaseUrl(request)),
+        url,
         expiresInDays: expiryDays,
+        emailSent,
       },
       { status: 201 },
     );

@@ -346,6 +346,7 @@ export async function sendMessageToConversation(
   const attempt = async (phone: string): Promise<string> => {
     if (messageType === 'template') {
       const result = await sendTemplateMessage({
+        mediaAccountId: accountId,
         phoneNumberId: config.phone_number_id,
         accessToken,
         to: phone,
@@ -360,6 +361,7 @@ export async function sendMessageToConversation(
     }
     if (isMediaKind) {
       const result = await sendMediaMessage({
+        mediaAccountId: accountId,
         phoneNumberId: config.phone_number_id,
         accessToken,
         to: phone,

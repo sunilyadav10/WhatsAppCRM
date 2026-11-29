@@ -65,6 +65,13 @@ export interface BroadcastPlan {
   broadcastId: string;
   templateName: string;
   templateLanguage: string;
+  /** Owning account; scopes which private media may be signed. */
+  accountId: string;
+  /**
+   * Header image/video/document chosen for this campaign in the wizard.
+   * Falls back to the template's own sample when absent.
+   */
+  headerMediaUrl?: string | null;
   phoneNumberId: string;
   accessToken: string;
   templateRow: MessageTemplate | null;
@@ -241,6 +248,7 @@ export async function createBroadcast(
     broadcastId,
     templateName,
     templateLanguage: resolvedTemplate.language,
+    accountId,
     phoneNumberId: config.phone_number_id,
     accessToken,
     templateRow,
@@ -275,6 +283,7 @@ export async function deliverBroadcast(
     for (const variant of variants) {
       try {
         const result = await sendTemplateMessage({
+          mediaAccountId: plan.accountId,
           phoneNumberId: plan.phoneNumberId,
           accessToken: plan.accessToken,
           to: variant,
@@ -282,6 +291,9 @@ export async function deliverBroadcast(
           language: plan.templateLanguage,
           template: plan.templateRow ?? undefined,
           params: recipient.params,
+          ...(plan.headerMediaUrl
+            ? { messageParams: { headerMediaUrl: plan.headerMediaUrl } }
+            : {}),
         });
         sentMessageId = result.messageId;
         lastError = null;

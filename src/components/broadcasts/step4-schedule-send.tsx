@@ -15,7 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { ArrowLeft, Send, Loader2, Users, Save } from 'lucide-react';
+import { ArrowLeft, Send, Loader2, Users, Save, CalendarClock, Zap } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface Step4Props {
@@ -23,7 +23,8 @@ interface Step4Props {
   onNameChange: (name: string) => void;
   template: MessageTemplate;
   audience: AudienceConfig;
-  onSend: () => void;
+  /** `scheduledAt` is an ISO time when the user chose to schedule. */
+  onSend: (scheduledAt?: string) => void;
   onSaveDraft?: () => void;
   onBack: () => void;
   isProcessing: boolean;
@@ -45,6 +46,21 @@ export function Step4ScheduleSend({
   const [showConfirm, setShowConfirm] = useState(false);
   const [estimatedReach, setEstimatedReach] = useState<number>(0);
   const [loadingReach, setLoadingReach] = useState(true);
+  const [when, setWhen] = useState<'now' | 'later'>('now');
+  const [scheduleLocal, setScheduleLocal] = useState(() => defaultScheduleLocal());
+  const scheduledDate = when === 'later' ? parseLocalDateTime(scheduleLocal) : null;
+  const scheduleError =
+    when === 'later'
+      ? !scheduledDate
+        ? t('scheduleSend.scheduleInvalid')
+        : scheduledDate.getTime() < Date.now() + MIN_LEAD_MS
+          ? t('scheduleSend.scheduleTooSoon')
+          : null
+      : null;
+  const canSubmit = !!name.trim() && !isProcessing && !scheduleError;
+  const scheduledLabel = scheduledDate
+    ? scheduledDate.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+    : '';
 
   useEffect(() => {
     async function calculateReach() {
@@ -89,6 +105,62 @@ export function Step4ScheduleSend({
           className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
         />
       </div>
+
+      {/* When to send */}
+      <fieldset className="space-y-3">
+        <legend className="mb-1.5 text-sm font-medium text-foreground">{t('scheduleSend.whenLabel')}</legend>
+        <div role="radiogroup" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {([
+            { value: 'now', icon: Zap, title: t('scheduleSend.whenNow'), hint: t('scheduleSend.whenNowHint') },
+            { value: 'later', icon: CalendarClock, title: t('scheduleSend.whenLater'), hint: t('scheduleSend.whenLaterHint') },
+          ] as const).map((opt) => {
+            const selected = when === opt.value;
+            const Icon = opt.icon;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                disabled={isProcessing}
+                onClick={() => setWhen(opt.value)}
+                className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  selected ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/60'
+                }`}
+              >
+                <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${selected ? 'text-primary' : 'text-muted-foreground'}`} />
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium text-foreground">{opt.title}</span>
+                  <span className="block text-xs text-muted-foreground">{opt.hint}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {when === 'later' && (
+          <div>
+            <label htmlFor="broadcast-schedule-at" className="mb-1.5 block text-sm font-medium text-foreground">
+              {t('scheduleSend.scheduleAtLabel')}
+            </label>
+            <Input
+              id="broadcast-schedule-at"
+              type="datetime-local"
+              value={scheduleLocal}
+              min={toLocalInputValue(new Date(Date.now() + MIN_LEAD_MS))}
+              onChange={(e) => setScheduleLocal(e.target.value)}
+              aria-invalid={!!scheduleError}
+              aria-describedby="broadcast-schedule-help"
+              className="border-border bg-muted text-foreground sm:max-w-xs"
+            />
+            <p
+              id="broadcast-schedule-help"
+              className={`mt-1.5 text-xs ${scheduleError ? 'text-destructive' : 'text-muted-foreground'}`}
+            >
+              {scheduleError ?? t('scheduleSend.scheduleHelp')}
+            </p>
+          </div>
+        )}
+      </fieldset>
 
       {/* Summary Card */}
       <div className="rounded-xl border border-border bg-card/50 p-4 space-y-3">
@@ -169,25 +241,36 @@ export function Step4ScheduleSend({
           <DialogTrigger
             render={
               <Button
-                disabled={!name.trim() || isProcessing}
+                disabled={!canSubmit}
                 className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               />
             }
           >
-            <Send className="h-4 w-4" />
-            {t('scheduleSend.sendNow')}
+            {when === 'later' ? <CalendarClock className="h-4 w-4" /> : <Send className="h-4 w-4" />}
+            {when === 'later' ? t('scheduleSend.scheduleButton') : t('scheduleSend.sendNow')}
           </DialogTrigger>
           <DialogContent className="border-border bg-popover sm:max-w-md">
             <DialogHeader>
-              <DialogTitle className="text-popover-foreground">{t('scheduleSend.confirmTitle')}</DialogTitle>
+              <DialogTitle className="text-popover-foreground">
+                {when === 'later' ? t('scheduleSend.confirmScheduleTitle') : t('scheduleSend.confirmTitle')}
+              </DialogTitle>
               <DialogDescription className="text-muted-foreground">
-                {t.rich('scheduleSend.confirmDesc', {
-                  count: estimatedReach,
-                  template: template.name,
-                  b: (chunks) => (
-                    <span className="font-medium text-popover-foreground">{chunks}</span>
-                  ),
-                })}
+                {when === 'later'
+                  ? t.rich('scheduleSend.confirmScheduleDesc', {
+                      count: estimatedReach,
+                      template: template.name,
+                      when: scheduledLabel,
+                      b: (chunks) => (
+                        <span className="font-medium text-popover-foreground">{chunks}</span>
+                      ),
+                    })
+                  : t.rich('scheduleSend.confirmDesc', {
+                      count: estimatedReach,
+                      template: template.name,
+                      b: (chunks) => (
+                        <span className="font-medium text-popover-foreground">{chunks}</span>
+                      ),
+                    })}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -201,12 +284,13 @@ export function Step4ScheduleSend({
               <Button
                 onClick={() => {
                   setShowConfirm(false);
-                  onSend();
+                  if (when === 'later' && scheduledDate) onSend(scheduledDate.toISOString());
+                  else onSend();
                 }}
                 className="bg-primary text-primary-foreground hover:bg-primary/90"
               >
-                <Send className="h-4 w-4" />
-                {t('scheduleSend.sendNow')}
+                {when === 'later' ? <CalendarClock className="h-4 w-4" /> : <Send className="h-4 w-4" />}
+                {when === 'later' ? t('scheduleSend.scheduleButton') : t('scheduleSend.sendNow')}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -215,4 +299,29 @@ export function Step4ScheduleSend({
       </div>
     </div>
   );
+}
+
+/** Scheduling needs a little lead time so the scheduler can pick it up. */
+const MIN_LEAD_MS = 5 * 60 * 1000;
+
+/** `YYYY-MM-DDTHH:mm` in the browser's own time zone, for datetime-local. */
+function toLocalInputValue(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** Default suggestion: the next full hour at least an hour away. */
+function defaultScheduleLocal(): string {
+  const d = new Date(Date.now() + 60 * 60 * 1000);
+  d.setMinutes(0, 0, 0);
+  d.setHours(d.getHours() + 1);
+  return toLocalInputValue(d);
+}
+
+/** Parse a datetime-local value as local time. */
+function parseLocalDateTime(value: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  return Number.isNaN(d.getTime()) ? null : d;
 }

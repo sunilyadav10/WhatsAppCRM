@@ -239,6 +239,7 @@ export async function engineSendMedia(
 
   const attempt = async (phone: string): Promise<string> => {
     const r = await sendMediaMessage({
+      mediaAccountId: args.accountId,
       phoneNumberId,
       accessToken,
       to: phone,

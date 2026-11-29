@@ -1,5 +1,6 @@
 "use client";
 
+import { toViewableMediaUrl } from "@/lib/storage/chat-media-url";
 import { useCallback, useEffect, useState } from "react";
 import { format } from "date-fns";
 import {
@@ -179,7 +180,7 @@ export function MediaLightbox({
           ) : (
             <video
               // Plain URL, never a blob — the player should stream.
-              src={item.url}
+              src={toViewableMediaUrl(item.url)}
               controls
               preload="metadata"
               className={cn(MEDIA_MAX_HEIGHT, "max-w-full rounded-lg")}

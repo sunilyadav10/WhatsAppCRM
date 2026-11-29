@@ -21,6 +21,8 @@
  * object URL keeps its blob's data alive by itself.
  */
 
+import { toViewableMediaUrl } from "@/lib/storage/chat-media-url";
+
 /** Prefix of the auth-gated proxy — these need a credentialed fetch. */
 const PROXY_PREFIX = "/api/whatsapp/media/";
 
@@ -85,9 +87,11 @@ function remember(url: string, blob: Blob): void {
  * genuinely retries.
  */
 export async function loadMediaBlob(
-  url: string,
+  rawUrl: string,
   fetchImpl: MediaFetch = defaultFetch,
 ): Promise<Blob> {
+  // Private chat-media files load through the signed-in route.
+  const url = toViewableMediaUrl(rawUrl);
   if (!isProxiedMediaUrl(url)) {
     const res = await fetchImpl(url);
     if (!res.ok) throw new MediaResponseError(res.status);
