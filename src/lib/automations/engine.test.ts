@@ -8,6 +8,8 @@ const h = vi.hoisted(() => ({
     ownedCustomField: null as { id: string } | null,
     /** Row the account-scoped `conversations` lookup resolves. */
     ownedConversation: null as { id: string } | null,
+    /** accounts.business_hours for the outside_business_hours condition. */
+    businessHours: null as unknown,
     automations: [] as Record<string, unknown>[],
     steps: [] as Record<string, unknown>[],
     fromCalls: [] as string[],
@@ -80,6 +82,9 @@ vi.mock("./admin-client", () => {
       }
       // ownership guard / condition read
       return { data: state.owned, error: null };
+    }
+    if (table === "accounts") {
+      return { data: { business_hours: state.businessHours }, error: null };
     }
     if (table === "conversations") {
       return { data: state.ownedConversation, error: null };
@@ -188,6 +193,7 @@ beforeEach(() => {
   h.state.owned = null;
   h.state.ownedCustomField = null;
   h.state.ownedConversation = null;
+  h.state.businessHours = null;
   h.state.automations = [];
   h.state.steps = [];
   h.state.fromCalls = [];
@@ -1218,6 +1224,35 @@ describe("wait_for_reply", () => {
         await trigger("hi");
 
         expect(sentTexts()).toEqual(["closed", "open"]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("uses the Settings business hours for outside_business_hours", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      // Friday 16:30 UTC = 19:30 in Vilnius.
+      vi.setSystemTime(new Date("2026-10-16T16:30:00Z"));
+      try {
+        const day = [{ from: "09:00", to: "18:00" }];
+        const hours = (timezone: string) => ({
+          timezone,
+          days: { mon: day, tue: day, wed: day, thu: day, fri: day, sat: [], sun: [] },
+        });
+        h.state.steps = [
+          step("cond", "condition", 0, { subject: "outside_business_hours" }),
+          step("yes1", "send_message", 0, say("closed"), { id: "cond", branch: "yes" }),
+          step("no1", "send_message", 0, say("open"), { id: "cond", branch: "no" }),
+        ];
+
+        h.state.businessHours = hours("Europe/Vilnius");
+        await trigger("hi");
+        h.state.businessHours = hours("UTC");
+        await trigger("hi");
+        h.state.businessHours = null;
+        await trigger("hi");
+
+        expect(sentTexts()).toEqual(["closed", "open", "open"]);
       } finally {
         vi.useRealTimers();
       }

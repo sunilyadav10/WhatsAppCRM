@@ -223,6 +223,10 @@ describe("validateStepsForActivation", () => {
     expect(condition({ subject: "contact_field", operand: "email", value: "a@b.co" })).toEqual([]);
   });
 
+  it("accepts outside_business_hours without an operand", () => {
+    expect(condition({ subject: "outside_business_hours" })).toEqual([]);
+  });
+
   it("rejects an unknown time zone on time_of_day but accepts legacy rows without one", () => {
     expect(condition({ subject: "time_of_day", operand: "18:00-09:00", timezone: "Mars/Base" }))
       .toEqual(["steps[0].timezone"]);

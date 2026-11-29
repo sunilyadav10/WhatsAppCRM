@@ -26,6 +26,7 @@ import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
 import { getT } from '@/lib/i18n/translate'
 import { isWithinTimeWindow } from './time-of-day'
+import { isOpenAt, parseBusinessHours } from '@/lib/business-hours'
 import { pickRoundRobinAssignee } from '@/lib/inbox/round-robin'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { StoredPresence } from '@/lib/presence'
@@ -1154,6 +1155,17 @@ async function evaluateCondition(cfg: ConditionStepConfig, args: ExecuteArgs): P
     }
     case 'time_of_day':
       return isWithinTimeWindow(cfg.operand, new Date(), cfg.timezone)
+    case 'outside_business_hours': {
+      // Same hours as Settings > Inbox, so automations and the away
+      // message never disagree about whether the business is open.
+      const { data } = await db
+        .from('accounts')
+        .select('business_hours')
+        .eq('id', args.automation.account_id)
+        .maybeSingle()
+      const hours = parseBusinessHours(data?.business_hours)
+      return hours ? !isOpenAt(hours, new Date()) : false
+    }
     default:
       return false
   }

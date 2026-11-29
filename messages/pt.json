@@ -638,7 +638,11 @@
       "toastBulkDeleted": "{count, plural, =1 {# contato excluído} other {# contatos excluídos}}",
       "filterByTag": "Filtrar por {name}",
       "removeTagFilter": "Remover o filtro {name}",
-      "selectContact": "Selecionar {name}"
+      "selectContact": "Selecionar {name}",
+      "exportBtn": "Exportar CSV",
+      "exportDone": "{count, plural, one {# contato exportado} other {# contatos exportados}}",
+      "exportTruncated": "Os primeiros {count} contatos foram exportados. Filtre ou divida sua lista para exportar o restante.",
+      "exportFailed": "Não foi possível exportar os contatos. Tente novamente."
     },
     "form": {
       "addTitle": "Adicionar contato",
@@ -1230,7 +1234,9 @@
         "duplicateError": "Falha ao duplicar",
         "deleteError": "Falha ao excluir"
       },
-      "loadFailed": "Falha ao carregar as automações"
+      "loadFailed": "Falha ao carregar as automações",
+      "awayCardName": "Fora do escritório",
+      "awayCardDesc": "Defina seu horário e uma resposta de ausência em Configurações."
     },
     "edit": {
       "loading": "Carregando...",
@@ -1406,7 +1412,8 @@
           "tag_presence": "Presença de tag",
           "contact_field": "Campo do contato",
           "message_content": "Conteúdo da mensagem",
-          "time_of_day": "Hora do dia"
+          "time_of_day": "Hora do dia",
+          "outside_business_hours": "Fora do horário de atendimento"
         },
         "operandLabel": "Operando",
         "placeholderTime": "HH:mm-HH:mm",
@@ -1425,7 +1432,8 @@
         "matchExact": "Exata",
         "waitForReply": "Aguardar resposta antes de continuar",
         "waitForReplyHint": "Pausa aqui até o cliente tocar em um botão ou responder (até 24h). As etapas seguintes, incluindo Se/Senão no conteúdo da mensagem, usam essa resposta.",
-        "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária."
+        "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária.",
+        "businessHoursHint": "Usa o horário de Configurações > Caixa de entrada. Não precisa de valor."
       },
       "preview": {
         "noText": "sem texto ainda",
@@ -2520,6 +2528,33 @@
       "removeUseDefault": "Remover e usar o padrão",
       "removed": "Remetente removido",
       "removeFailed": "Não foi possível remover o remetente"
+    },
+    "share": {
+      "title": "Compartilhe seu número",
+      "description": "Ofereça aos clientes uma forma fácil de iniciar uma conversa: um link, um QR code ou um botão para o seu site.",
+      "notConnected": "Conecte primeiro seu número do WhatsApp. O link, o QR code e o botão aparecem aqui quando estiver conectado.",
+      "prefill": "Mensagem pronta (opcional)",
+      "prefillPlaceholder": "Olá, gostaria de saber mais sobre...",
+      "prefillHint": "Os clientes veem este texto já digitado quando a conversa abre. Eles podem alterá-lo antes de enviar.",
+      "link": "Link da conversa",
+      "copy": "Copiar",
+      "copiedLink": "Link copiado",
+      "qrAlt": "QR code que abre uma conversa no WhatsApp com sua empresa",
+      "qrTitle": "QR code",
+      "qrHint": "Imprima em cardápios, recibos, cartazes ou na recepção. Ao escanear, abre uma conversa com você.",
+      "download": "Baixar PNG",
+      "buttonTitle": "Botão de conversa para o seu site",
+      "buttonHint": "Cole este código logo antes da tag de fechamento body do seu site. Ele adiciona um botão flutuante que abre uma conversa com você.",
+      "buttonLabel": "Texto do botão",
+      "buttonColor": "Cor",
+      "buttonPosition": "Posição",
+      "right": "Inferior direito",
+      "left": "Inferior esquerdo",
+      "preview": "Pré-visualização",
+      "copyCode": "Copiar código",
+      "copiedCode": "Código copiado",
+      "defaultLabel": "Fale conosco",
+      "copyFailed": "Falha ao copiar"
     }
   },
   "SignupPage": {
@@ -2757,11 +2792,6 @@
       "name": "Mensagem de boas-vindas",
       "description": "Responda automaticamente a novos contatos com uma saudação.",
       "text": "Olá! 👋 Obrigado por entrar em contato. Responderemos em breve."
-    },
-    "out_of_office": {
-      "name": "Fora do expediente",
-      "description": "Responda automaticamente fora do horário para que ninguém fique esperando.",
-      "text": "Obrigado pela sua mensagem! Nosso horário de atendimento é das 9h às 18h. Estamos fora do expediente e responderemos assim que o atendimento for retomado."
     },
     "lead_qualifier": {
       "name": "Qualificador de leads",

@@ -8,7 +8,6 @@ import { getT } from '@/lib/i18n/translate'
 
 export type TemplateSlug =
   | 'welcome_message'
-  | 'out_of_office'
   | 'lead_qualifier'
   | 'follow_up_reminder'
 
@@ -61,30 +60,6 @@ export const AUTOMATION_TEMPLATES: Record<TemplateSlug, AutomationTemplateDefini
       {
         step_type: 'add_tag',
         step_config: { tag_id: '' },
-      },
-    ],
-  },
-  out_of_office: {
-    slug: 'out_of_office',
-    name: t('out_of_office.name'),
-    description: t('out_of_office.description'),
-    trigger_type: 'new_message_received',
-    trigger_config: {},
-    steps: [
-      {
-        step_type: 'condition',
-        step_config: {
-          subject: 'time_of_day',
-          operand: '18:00-09:00',
-        },
-      },
-      {
-        step_type: 'send_message',
-        step_config: {
-          text: t('out_of_office.text'),
-        },
-        parent_index: 0,
-        branch: 'yes',
       },
     ],
   },

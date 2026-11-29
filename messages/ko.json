@@ -638,7 +638,11 @@
       "toastBulkDeleted": "연락처 {count}개가 삭제되었습니다",
       "filterByTag": "{name}(으)로 필터링",
       "removeTagFilter": "{name} 필터 제거",
-      "selectContact": "{name} 선택"
+      "selectContact": "{name} 선택",
+      "exportBtn": "CSV 내보내기",
+      "exportDone": "연락처 {count}개를 내보냈습니다",
+      "exportTruncated": "처음 {count}개의 연락처를 내보냈습니다. 나머지는 목록을 나눠서 내보내세요.",
+      "exportFailed": "연락처를 내보내지 못했습니다. 다시 시도하세요."
     },
     "form": {
       "addTitle": "연락처 추가",
@@ -1230,7 +1234,9 @@
         "duplicateError": "복제하지 못했습니다",
         "deleteError": "삭제하지 못했습니다"
       },
-      "loadFailed": "자동화를 불러오지 못했습니다"
+      "loadFailed": "자동화를 불러오지 못했습니다",
+      "awayCardName": "부재 중",
+      "awayCardDesc": "설정에서 영업시간과 부재 중 답장을 한 곳에서 설정하세요."
     },
     "edit": {
       "loading": "불러오는 중...",
@@ -1406,7 +1412,8 @@
           "tag_presence": "태그 존재 여부",
           "contact_field": "연락처 필드",
           "message_content": "메시지 내용",
-          "time_of_day": "시간대"
+          "time_of_day": "시간대",
+          "outside_business_hours": "영업시간 외"
         },
         "operandLabel": "피연산자",
         "placeholderTime": "HH:mm-HH:mm",
@@ -1425,7 +1432,8 @@
         "matchExact": "정확히 일치",
         "waitForReply": "계속하기 전에 답장 기다리기",
         "waitForReplyHint": "고객이 버튼을 누르거나 답장할 때까지 여기서 멈춥니다(최대 24시간). 이후 단계(메시지 내용 조건 포함)는 그 답장을 사용합니다.",
-        "closeConversationHint": "대화 상태를 \"닫힘\"으로 설정합니다. 추가 설정이 필요 없습니다."
+        "closeConversationHint": "대화 상태를 \"닫힘\"으로 설정합니다. 추가 설정이 필요 없습니다.",
+        "businessHoursHint": "설정 > 받은편지함의 영업시간을 사용합니다. 값이 필요하지 않습니다."
       },
       "preview": {
         "noText": "아직 텍스트 없음",
@@ -2520,6 +2528,33 @@
       "removeUseDefault": "제거하고 기본값 사용",
       "removed": "발신자를 제거했습니다",
       "removeFailed": "발신자를 제거하지 못했습니다"
+    },
+    "share": {
+      "title": "번호 공유",
+      "description": "고객이 쉽게 채팅을 시작할 수 있도록 링크, QR 코드 또는 웹사이트 버튼을 제공하세요.",
+      "notConnected": "먼저 WhatsApp 번호를 연결하세요. 연결되면 링크, QR 코드, 버튼이 여기에 표시됩니다.",
+      "prefill": "미리 작성된 메시지 (선택)",
+      "prefillPlaceholder": "안녕하세요, ...에 대해 더 알고 싶습니다",
+      "prefillHint": "채팅이 열리면 고객에게 이 텍스트가 미리 입력되어 보입니다. 보내기 전에 수정할 수 있습니다.",
+      "link": "채팅 링크",
+      "copy": "복사",
+      "copiedLink": "링크를 복사했습니다",
+      "qrAlt": "비즈니스와 WhatsApp 채팅을 여는 QR 코드",
+      "qrTitle": "QR 코드",
+      "qrHint": "메뉴, 영수증, 포스터, 프런트 데스크에 인쇄하세요. 스캔하면 채팅이 열립니다.",
+      "download": "PNG 다운로드",
+      "buttonTitle": "웹사이트용 채팅 버튼",
+      "buttonHint": "이 코드를 웹사이트의 body 닫는 태그 바로 앞에 붙여넣으세요. 채팅을 여는 플로팅 버튼이 추가됩니다.",
+      "buttonLabel": "버튼 텍스트",
+      "buttonColor": "색상",
+      "buttonPosition": "위치",
+      "right": "오른쪽 아래",
+      "left": "왼쪽 아래",
+      "preview": "미리보기",
+      "copyCode": "코드 복사",
+      "copiedCode": "코드를 복사했습니다",
+      "defaultLabel": "채팅하기",
+      "copyFailed": "복사하지 못했습니다"
     }
   },
   "SignupPage": {
@@ -2757,11 +2792,6 @@
       "name": "환영 메시지",
       "description": "처음 연락한 연락처에게 인사말로 자동 응답합니다.",
       "text": "안녕하세요! 👋 연락 주셔서 감사합니다. 곧 답변드리겠습니다."
-    },
-    "out_of_office": {
-      "name": "부재중",
-      "description": "업무 시간 외에 자동 응답하여 아무도 기다리지 않게 합니다.",
-      "text": "메시지 감사합니다! 지금은 업무 시간(오전 9시–오후 6시)이 아니며, 내일 아침 가장 먼저 답변드리겠습니다."
     },
     "lead_qualifier": {
       "name": "리드 검증",
