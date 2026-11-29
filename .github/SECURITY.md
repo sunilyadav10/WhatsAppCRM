@@ -5,7 +5,7 @@ StayLine is built and run by [StayWise Consulting](https://staywiseconsulting.co
 ## Reporting a vulnerability
 
 **Do not open a public GitHub issue for security bugs.** Report
-privately by email to `hello@staywiseconsulting.com` with `[StayLine security]` in the
+privately by email to `support@staywiseconsulting.com` with `[StayLine security]` in the
 subject.
 
 Include, if you can:

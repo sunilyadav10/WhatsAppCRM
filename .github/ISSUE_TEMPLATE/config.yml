@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security vulnerability (private)
-    url: mailto:hello@staywiseconsulting.com?subject=%5BStayLine%20security%5D
+    url: mailto:support@staywiseconsulting.com?subject=%5BStayLine%20security%5D
     about: Do not file security issues in public. Email StayWise Consulting instead.
   - name: Setup and "how do I..." questions
     url: https://github.com/sunilyadav10/WhatsAppCRM/tree/main/docs

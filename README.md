@@ -80,7 +80,7 @@ Prefer containers? See [docs/docker.md](./docs/docker.md).
 ## Support
 
 StayWise Consulting, [staywiseconsulting.com](https://staywiseconsulting.com),
-[hello@staywiseconsulting.com](mailto:hello@staywiseconsulting.com).
+[support@staywiseconsulting.com](mailto:support@staywiseconsulting.com).
 Security reports: see [SECURITY.md](./.github/SECURITY.md).
 
 ## License

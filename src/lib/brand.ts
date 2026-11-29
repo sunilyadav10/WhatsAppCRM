@@ -13,7 +13,7 @@ export const BRAND = {
   ownerFull: "StayWise Consulting",
   ownerUrl: "https://staywiseconsulting.com",
   /** Public contact address for support and security reports. */
-  supportEmail: "hello@staywiseconsulting.com",
+  supportEmail: "support@staywiseconsulting.com",
   /** One line under the name on the sign-in screens. */
   tagline: "Hotel reservations, handled in WhatsApp.",
   /** Laurel mark, served from /public. Transparent PNG, square. */
