@@ -1485,7 +1485,13 @@
         "success": "Concluído. Todas as etapas foram executadas.",
         "partial": "Pausado em uma etapa que espera resposta.",
         "failed": "Parou em uma etapa com erro."
-      }
+      },
+      "stepStatus": {
+        "success": "Concluído",
+        "skipped": "Ignorado",
+        "failed": "Falhou"
+      },
+      "details": "Detalhes técnicos"
     }
   },
   "Flows": {

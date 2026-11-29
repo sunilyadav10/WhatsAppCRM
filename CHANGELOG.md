@@ -97,6 +97,10 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Automation test run:** the window no longer spills past its edges.
+  Steps show plain names with Done, Skipped or Failed, and technical
+  ids sit behind "Technical details". Long unbroken text can no longer
+  stretch any dialog wider than its frame.
 - **AI auto-reply no longer goes quiet because of an unrelated keyword
   automation.** Before, any active keyword automation stopped the AI
   from answering every message. Now the AI only steps aside when the

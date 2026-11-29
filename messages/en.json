@@ -1485,7 +1485,13 @@
         "success": "Finished. Every step ran.",
         "partial": "Paused at a step that waits for a reply.",
         "failed": "Stopped at a failed step."
-      }
+      },
+      "stepStatus": {
+        "success": "Done",
+        "skipped": "Skipped",
+        "failed": "Failed"
+      },
+      "details": "Technical details"
     }
   },
   "Flows": {
