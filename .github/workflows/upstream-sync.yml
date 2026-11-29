@@ -1,0 +1,197 @@
+name: Upstream sync
+
+# Pulls new commits from the original template (ArnasDon/wacrm) into a
+# review branch and opens a pull request into main. It never pushes to
+# main and never force-pushes, so StayLine changes are only ever touched
+# by a PR you choose to merge. See docs/upstream-sync.md.
+#
+# Needs the repo secret UPSTREAM_SYNC_TOKEN: a fine-grained personal
+# access token for this repo with Contents, Pull requests, Issues and
+# Workflows set to read and write. Without it the job falls back to the
+# built-in token, which cannot push upstream edits to workflow files and
+# whose pull requests do not trigger CI.
+
+on:
+  schedule:
+    # Mondays 06:00 UTC.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPO: ArnasDon/wacrm
+  UPSTREAM_BRANCH: main
+  BASE_BRANCH: main
+  SYNC_BRANCH: upstream-sync
+  LABEL: upstream-sync
+  # The secrets context is not allowed in step `if:`, so expose a flag.
+  HAS_SYNC_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN != '' }}
+
+jobs:
+  sync:
+    name: Merge upstream into a review branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Warn when the sync token is missing
+        if: env.HAS_SYNC_TOKEN != 'true'
+        run: |
+          echo "::warning::UPSTREAM_SYNC_TOKEN is not set. Using the built-in token: upstream changes to .github/workflows will fail to push, and CI will not run on the sync PR."
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ env.BASE_BRANCH }}
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
+
+      - name: Fetch upstream
+        id: fetch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream "https://github.com/${UPSTREAM_REPO}.git"
+          git fetch --no-tags upstream "$UPSTREAM_BRANCH"
+          new=$(git rev-list --count "origin/${BASE_BRANCH}..upstream/${UPSTREAM_BRANCH}")
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+          echo "Upstream commits not yet in ${BASE_BRANCH}: $new"
+
+      - name: Merge upstream into the sync branch
+        id: merge
+        if: steps.fetch.outputs.new != '0'
+        run: |
+          # Reuse the sync branch if it exists, so fixes pushed to it by
+          # hand (for example a resolved conflict) are kept. Otherwise
+          # start it from main.
+          if git ls-remote --exit-code --heads origin "$SYNC_BRANCH" >/dev/null; then
+            git fetch origin "$SYNC_BRANCH"
+            git checkout -B "$SYNC_BRANCH" "origin/${SYNC_BRANCH}"
+            if ! git merge --no-edit "origin/${BASE_BRANCH}"; then
+              git merge --abort
+              echo "conflict=main" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          else
+            git checkout -B "$SYNC_BRANCH" "origin/${BASE_BRANCH}"
+          fi
+
+          if git merge --no-edit -m "Merge ${UPSTREAM_REPO} ${UPSTREAM_BRANCH} into ${SYNC_BRANCH}" "upstream/${UPSTREAM_BRANCH}"; then
+            echo "conflict=" >> "$GITHUB_OUTPUT"
+          else
+            git diff --name-only --diff-filter=U > "$RUNNER_TEMP/conflicts.txt"
+            git merge --abort
+            echo "conflict=upstream" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check for migration number clashes
+        if: steps.fetch.outputs.new != '0'
+        run: |
+          # Supabase uses the number before the first "_" as the migration
+          # version, so an upstream 061_x next to our 061_y breaks
+          # `supabase db push` even though git sees two different files.
+          ours=$(git ls-tree --name-only "origin/${BASE_BRANCH}" supabase/migrations/ | xargs -rn1 basename)
+          incoming=$(git diff --name-only --diff-filter=A "origin/${BASE_BRANCH}...upstream/${UPSTREAM_BRANCH}" -- supabase/migrations/ | xargs -rn1 basename)
+          : > "$RUNNER_TEMP/migrations.txt"
+          : > "$RUNNER_TEMP/clashes.txt"
+          for f in $incoming; do
+            echo "- \`$f\`" >> "$RUNNER_TEMP/migrations.txt"
+            v="${f%%_*}"
+            clash=$(printf '%s\n' $ours | grep -E "^${v}_" | grep -vx "$f" || true)
+            if [ -n "$clash" ]; then
+              echo "- upstream \`$f\` has the same number as our \`$clash\`" >> "$RUNNER_TEMP/clashes.txt"
+            fi
+          done
+
+      - name: Push the sync branch
+        if: steps.fetch.outputs.new != '0' && steps.merge.outputs.conflict == ''
+        run: git push origin "$SYNC_BRANCH"
+
+      - name: Open or update the sync pull request
+        if: steps.fetch.outputs.new != '0' && steps.merge.outputs.conflict == ''
+        env:
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
+        run: |
+          gh label create "$LABEL" --color 0E8A16 --description "Changes from the original wacrm template" --force >/dev/null
+
+          body="$RUNNER_TEMP/pr-body.md"
+          {
+            echo "Automated merge of new commits from [${UPSTREAM_REPO}](https://github.com/${UPSTREAM_REPO}) into \`${BASE_BRANCH}\`."
+            echo
+            echo "Review before merging: these changes come from the original template and may touch StayLine branding or features."
+            echo
+            echo "**Upstream changelog:** https://github.com/${UPSTREAM_REPO}/blob/${UPSTREAM_BRANCH}/CHANGELOG.md"
+            echo
+            if [ -s "$RUNNER_TEMP/clashes.txt" ]; then
+              echo "### ⚠️ Migration number clashes"
+              echo
+              echo "Rename the incoming upstream file to the next free number on this branch before merging (see docs/upstream-sync.md):"
+              echo
+              cat "$RUNNER_TEMP/clashes.txt"
+              echo
+            fi
+            if [ -s "$RUNNER_TEMP/migrations.txt" ]; then
+              echo "### New database migrations"
+              echo
+              echo "After merging, apply them to the live database with \`supabase db push\`."
+              echo
+              cat "$RUNNER_TEMP/migrations.txt"
+              echo
+            fi
+            echo "### Upstream commits"
+            echo
+            git log --no-merges --format='- %s (%h)' "origin/${BASE_BRANCH}..upstream/${UPSTREAM_BRANCH}" | head -100
+          } > "$body"
+
+          title="Sync with upstream wacrm ($(date -u +%Y-%m-%d))"
+          pr=$(gh pr list --head "$SYNC_BRANCH" --base "$BASE_BRANCH" --state open --json number --jq '.[0].number')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body-file "$body"
+          else
+            gh pr create --head "$SYNC_BRANCH" --base "$BASE_BRANCH" --title "$title" --body-file "$body" --label "$LABEL"
+          fi
+
+      - name: Report a merge conflict
+        if: steps.merge.outputs.conflict != ''
+        env:
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN || github.token }}
+          CONFLICT: ${{ steps.merge.outputs.conflict }}
+        run: |
+          gh label create "$LABEL" --color 0E8A16 --description "Changes from the original wacrm template" --force >/dev/null
+
+          body="$RUNNER_TEMP/issue-body.md"
+          {
+            if [ "$CONFLICT" = "main" ]; then
+              echo "The \`${SYNC_BRANCH}\` branch no longer merges cleanly with \`${BASE_BRANCH}\`."
+            else
+              echo "New commits from [${UPSTREAM_REPO}](https://github.com/${UPSTREAM_REPO}) conflict with StayLine changes, so no sync PR was opened."
+              echo
+              echo "### Conflicting files"
+              echo
+              sed 's/.*/- `&`/' "$RUNNER_TEMP/conflicts.txt"
+            fi
+            echo
+            echo "### How to resolve"
+            echo
+            echo '```sh'
+            echo "git fetch origin && git fetch https://github.com/${UPSTREAM_REPO}.git ${UPSTREAM_BRANCH}"
+            echo "git checkout -B ${SYNC_BRANCH} origin/${BASE_BRANCH}"
+            echo "git merge FETCH_HEAD   # fix the conflicts, keeping StayLine branding"
+            echo "git push -f origin ${SYNC_BRANCH}"
+            echo '```'
+            echo
+            echo "Then run the **Upstream sync** workflow again; it reuses that branch and opens the PR. Close this issue once it is merged."
+          } > "$body"
+
+          title="Upstream sync needs a manual merge"
+          issue=$(gh issue list --label "$LABEL" --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body-file "$body"
+          else
+            gh issue create --title "$title" --body-file "$body" --label "$LABEL"
+          fi
