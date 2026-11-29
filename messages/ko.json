@@ -1734,7 +1734,7 @@
       "dialogTitle": "팀원 초대",
       "networkError": "서버에 연결할 수 없습니다. 다시 시도할까요?",
       "fallbackAccountName": "우리 StayLine 계정",
-      "dialogDesc": "일회용 초대 링크를 생성합니다. WhatsApp, Slack 등 원하는 채널로 공유하세요 — 이메일 서비스가 필요하지 않습니다.",
+      "dialogDesc": "일회용 초대 링크를 만드세요. 여기에서 이메일로 보내거나 WhatsApp 등 원하는 채널로 공유하세요.",
       "roleLabel": "역할",
       "validForLabel": "링크 유효 기간",
       "days1": "1일",
@@ -1751,7 +1751,14 @@
       "copied": "초대 링크가 복사되었습니다",
       "clipboardBlocked": "클립보드 접근이 차단되었습니다 — 링크를 직접 복사하세요",
       "whatsappMessage": "이 링크(유효 기간 {expiresInDays}일)로 StayLine의 {accountName}에 참여하세요: {url}",
-      "createFailed": "초대를 만들지 못했습니다"
+      "createFailed": "초대를 만들지 못했습니다",
+      "emailLabel": "이메일",
+      "emailPlaceholder": "teammate@hotel.com",
+      "emailHint": "초대를 이메일로 보내 드립니다. 링크만 받으려면 비워 두세요.",
+      "emailInvalid": "올바른 이메일 주소를 입력하거나 비워 두세요",
+      "emailSentTo": "{email}(으)로 초대를 보냈습니다. 아래 링크를 공유할 수도 있습니다.",
+      "emailNotSent": "{email}(으)로 이메일을 보내지 못했습니다. 아래 링크를 공유하세요.",
+      "sendInvite": "초대 보내기"
     },
     "tagsAndFields": {
       "title": "필드 & 태그",
@@ -2915,7 +2922,8 @@
         "roleInvalid": "역할은 admin, agent, viewer 중 하나여야 합니다",
         "labelTooLong": "라벨은 {max}자 이하여야 합니다",
         "createFailed": "초대를 생성하지 못했습니다",
-        "siteUrlMissing": "초대 링크에는 이 앱의 웹 주소가 필요합니다. NEXT_PUBLIC_SITE_URL을 설정한 후 다시 시도하세요."
+        "siteUrlMissing": "초대 링크에는 이 앱의 웹 주소가 필요합니다. NEXT_PUBLIC_SITE_URL을 설정한 후 다시 시도하세요.",
+        "emailInvalid": "올바른 이메일 주소를 입력하세요"
       },
       "members": {
         "loadFailed": "팀원 목록을 불러오지 못했습니다",

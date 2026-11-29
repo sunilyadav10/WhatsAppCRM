@@ -33,6 +33,8 @@ import {
   RATE_LIMITS,
 } from "@/lib/rate-limit";
 import { getT } from "@/lib/i18n/translate";
+import { isValidEmail, sendEmail } from "@/lib/email/send";
+import { teamInviteEmail } from "@/lib/email/templates";
 
 const t = getT("Api");
 
@@ -185,7 +187,12 @@ export async function POST(request: Request) {
     if (!limit.success) return rateLimitResponse(limit);
 
     const body = (await request.json().catch(() => null)) as
-      | { role?: unknown; expiresInDays?: unknown; label?: unknown }
+      | {
+          role?: unknown;
+          expiresInDays?: unknown;
+          label?: unknown;
+          email?: unknown;
+        }
       | null;
 
     const role = body?.role;
@@ -218,6 +225,22 @@ export async function POST(request: Request) {
         );
       }
       label = trimmed === "" ? null : trimmed;
+    }
+
+    // Optional: email the link to the invitee as well as returning it.
+    let email: string | null = null;
+    if (typeof body?.email === "string" && body.email.trim() !== "") {
+      const trimmed = body.email.trim();
+      if (!isValidEmail(trimmed)) {
+        return NextResponse.json(
+          { error: t("account.invitations.emailInvalid") },
+          { status: 400 },
+        );
+      }
+      email = trimmed;
+      // The pending list shows the label; the address is the most
+      // useful reminder of who the invite went to.
+      if (!label) label = email.slice(0, MAX_LABEL_LEN);
     }
 
     // Resolve the link's base before creating the row, so a
@@ -253,13 +276,40 @@ export async function POST(request: Request) {
       );
     }
 
+    const url = inviteUrl(token, baseUrl);
+
+    // null = no email requested; true/false = whether it went out. A
+    // failed send never fails the request: the admin still has the
+    // link and can share it another way.
+    let emailSent: boolean | null = null;
+    if (email) {
+      const { data: inviter } = await ctx.supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("user_id", ctx.userId)
+        .maybeSingle();
+      const result = await sendEmail(
+        email,
+        teamInviteEmail({
+          inviteUrl: url,
+          accountName: ctx.account.name,
+          inviterName: (inviter?.full_name as string | null) ?? null,
+          role,
+          expiresInDays: expiryDays,
+          baseUrl,
+        }),
+      );
+      emailSent = result.status === "sent";
+    }
+
     return NextResponse.json(
       {
         invitation: data,
         // Plaintext payload — visible to the admin exactly once.
         token,
-        url: inviteUrl(token, baseUrl),
+        url,
         expiresInDays: expiryDays,
+        emailSent,
       },
       { status: 201 },
     );

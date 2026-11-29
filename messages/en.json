@@ -1734,7 +1734,7 @@
       "dialogTitle": "Invite a teammate",
       "networkError": "Could not reach the server. Try again?",
       "fallbackAccountName": "our StayLine account",
-      "dialogDesc": "Generate a one-time invite link. Share it via WhatsApp, Slack, or any channel you like — no email service required.",
+      "dialogDesc": "Create a one-time invite link. Email it from here, or share it on WhatsApp or any channel you like.",
       "roleLabel": "Role",
       "validForLabel": "Link valid for",
       "days1": "1 day",
@@ -1751,7 +1751,14 @@
       "copied": "Invite link copied",
       "clipboardBlocked": "Clipboard blocked — copy the link manually",
       "whatsappMessage": "Join {accountName} on StayLine using this link (valid for {expiresInDays} days): {url}",
-      "createFailed": "Failed to create invitation"
+      "createFailed": "Failed to create invitation",
+      "emailLabel": "Email",
+      "emailPlaceholder": "teammate@hotel.com",
+      "emailHint": "We will email the invite for you. Leave empty to just get a link.",
+      "emailInvalid": "Enter a valid email address, or leave it empty",
+      "emailSentTo": "Invite emailed to {email}. You can also share the link below.",
+      "emailNotSent": "We could not email {email}. Share the link below instead.",
+      "sendInvite": "Send invite"
     },
     "tagsAndFields": {
       "title": "Fields & tags",
@@ -2915,7 +2922,8 @@
         "roleInvalid": "'role' must be one of admin, agent, viewer",
         "labelTooLong": "Label must be {max} characters or fewer",
         "createFailed": "Failed to create invitation",
-        "siteUrlMissing": "Invite links need this app's web address. Set NEXT_PUBLIC_SITE_URL and try again."
+        "siteUrlMissing": "Invite links need this app's web address. Set NEXT_PUBLIC_SITE_URL and try again.",
+        "emailInvalid": "Enter a valid email address"
       },
       "members": {
         "loadFailed": "Failed to load members",

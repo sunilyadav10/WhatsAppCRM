@@ -1734,7 +1734,7 @@
       "dialogTitle": "Invitar a un compañero",
       "networkError": "No se pudo conectar con el servidor. ¿Intentar de nuevo?",
       "fallbackAccountName": "nuestra cuenta de StayLine",
-      "dialogDesc": "Genera un enlace de invitación de un solo uso. Compártelo por WhatsApp, Slack o el canal que prefieras; no se necesita servicio de correo.",
+      "dialogDesc": "Crea un enlace de invitación de un solo uso. Envíalo por correo desde aquí o compártelo por WhatsApp o cualquier canal.",
       "roleLabel": "Rol",
       "validForLabel": "Enlace válido por",
       "days1": "1 día",
@@ -1751,7 +1751,14 @@
       "copied": "Enlace de invitación copiado",
       "clipboardBlocked": "Portapapeles bloqueado: copia el enlace manualmente",
       "whatsappMessage": "Únete a {accountName} en StayLine con este enlace (válido por {expiresInDays} días): {url}",
-      "createFailed": "No se pudo crear la invitación"
+      "createFailed": "No se pudo crear la invitación",
+      "emailLabel": "Correo",
+      "emailPlaceholder": "companero@hotel.com",
+      "emailHint": "Enviaremos la invitación por correo. Déjalo vacío para obtener solo el enlace.",
+      "emailInvalid": "Introduce un correo válido o déjalo vacío",
+      "emailSentTo": "Invitación enviada a {email}. También puedes compartir el enlace de abajo.",
+      "emailNotSent": "No pudimos enviar el correo a {email}. Comparte el enlace de abajo.",
+      "sendInvite": "Enviar invitación"
     },
     "tagsAndFields": {
       "title": "Campos y etiquetas",
@@ -2915,7 +2922,8 @@
         "roleInvalid": "El rol debe ser admin, agent o viewer",
         "labelTooLong": "La etiqueta debe tener {max} caracteres o menos",
         "createFailed": "Error al crear la invitación",
-        "siteUrlMissing": "Los enlaces de invitación necesitan la dirección web de esta aplicación. Configura NEXT_PUBLIC_SITE_URL e inténtalo de nuevo."
+        "siteUrlMissing": "Los enlaces de invitación necesitan la dirección web de esta aplicación. Configura NEXT_PUBLIC_SITE_URL e inténtalo de nuevo.",
+        "emailInvalid": "Introduce un correo válido"
       },
       "members": {
         "loadFailed": "Error al cargar los miembros",

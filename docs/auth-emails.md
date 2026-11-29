@@ -6,6 +6,9 @@ to **your** deployment. This page explains how the app asks for that,
 what Supabase needs to be told for it to comply, and what the symptoms
 look like when it isn't.
 
+To send these emails from your own domain with branded templates, see
+[email-sender.md](email-sender.md).
+
 ## What the app does
 
 Every emailed link is asked to return to the app's own origin at
