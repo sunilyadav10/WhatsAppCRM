@@ -333,7 +333,8 @@
   },
   "Inbox": {
     "page": {
-      "whatsappNotConnected": "WhatsApp® is not connected. Go to Settings to connect your account."
+      "whatsappNotConnected": "WhatsApp® is not connected. Go to Settings to connect your account.",
+      "newChat": "New chat"
     },
     "conversationList": {
       "searchPlaceholder": "Search conversations...",
@@ -575,6 +576,20 @@
       "resumed": "AI resumed.",
       "updateError": "Couldn’t update the AI assistant.",
       "networkError": "Couldn’t reach the server."
+    },
+    "newChat": {
+      "title": "New chat",
+      "description": "Find a contact, or type a number with + and country code to start a new one.",
+      "searchPlaceholder": "Name or number, e.g. +44 7700 900123",
+      "searching": "Searching...",
+      "noMatches": "No contacts match. Type a full number to start a new chat.",
+      "newNumber": "Start a chat with +{phone}",
+      "newNumberInvalid": "Add the country code with a + to start a chat with a new number.",
+      "nameLabel": "Name (optional)",
+      "namePlaceholder": "Guest name",
+      "startChat": "Start chat",
+      "cancel": "Cancel",
+      "failed": "Couldn't start the chat"
     }
   },
   "Contacts": {
@@ -2272,7 +2287,7 @@
     },
     "inbox": {
       "title": "Inbox",
-      "description": "Reply time targets, and how customers opt out of marketing messages.",
+      "description": "Reply time targets, business hours and away message, and how customers opt out of marketing.",
       "replyTarget": "Reply time target",
       "replyTargetDesc": "The dashboard flags conversations that wait longer than this for a first reply, and compares your median reply time with it.",
       "minutesLabel": "Minutes",
@@ -2305,6 +2320,40 @@
         "saveFailed": "Couldn't save the opt-out settings",
         "saveSuccess": "Opt-out settings updated",
         "loadFailed": "Couldn't load the opt-out settings"
+      },
+      "hours": {
+        "title": "Business hours",
+        "description": "When your team is available. Outside these hours, customers can get an automatic away message.",
+        "enabled": "Set business hours",
+        "enabledHint": "Off means you're treated as always open.",
+        "openNow": "Open right now.",
+        "closedNow": "Closed right now.",
+        "timezone": "Time zone",
+        "to": "to",
+        "closed": "Closed",
+        "opensAt": "{day} opening time",
+        "closesAt": "{day} closing time",
+        "invalid": "Check the time zone, and that each opening time is before its closing time.",
+        "awayEnabled": "Send an away message",
+        "awayHint": "Sent once per conversation every 12 hours when a customer writes while you're closed.",
+        "awayMessage": "Away message",
+        "awayPlaceholder": "Thanks for your message. We're closed right now and will reply as soon as we're back.",
+        "awayRequired": "Write the away message, or switch it off.",
+        "adminOnlyHint": "Only account admins can change business hours.",
+        "save": "Save",
+        "saving": "Saving...",
+        "saveFailed": "Couldn't save business hours",
+        "saveSuccess": "Business hours updated",
+        "loadFailed": "Couldn't load business hours",
+        "days": {
+          "mon": "Monday",
+          "tue": "Tuesday",
+          "wed": "Wednesday",
+          "thu": "Thursday",
+          "fri": "Friday",
+          "sat": "Saturday",
+          "sun": "Sunday"
+        }
       }
     },
     "aiConfig": {
@@ -3207,6 +3256,10 @@
       "optInReply": "You're subscribed again. Reply STOP any time to stop promotional messages.",
       "invalidAction": "Action must be opt_out or opt_in.",
       "contactNotFound": "Contact not found."
+    },
+    "newChat": {
+      "invalidPhone": "Enter the number with a + and country code, for example +44 7700 900123.",
+      "missingTarget": "Choose a contact or enter a phone number."
     }
   }
 }

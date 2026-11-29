@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/card";
 import { SettingsPanelHead } from "./settings-panel-head";
 import { ConsentSettingsCard } from "./consent-settings-card";
+import { BusinessHoursCard } from "./business-hours-card";
 
 export function InboxSettings() {
   const { accountId, canEditSettings, profileLoading } = useAuth();
@@ -125,6 +126,7 @@ export function InboxSettings() {
           )}
         </CardContent>
       </Card>
+      <BusinessHoursCard />
       <ConsentSettingsCard />
     </section>
   );

@@ -333,7 +333,8 @@
   },
   "Inbox": {
     "page": {
-      "whatsappNotConnected": "WhatsApp® no está conectado. Ve a Configuración para conectar tu cuenta."
+      "whatsappNotConnected": "WhatsApp® no está conectado. Ve a Configuración para conectar tu cuenta.",
+      "newChat": "Nuevo chat"
     },
     "conversationList": {
       "searchPlaceholder": "Buscar conversaciones...",
@@ -575,6 +576,20 @@
       "resumed": "IA reanudada.",
       "updateError": "No se pudo actualizar el asistente de IA.",
       "networkError": "No se pudo conectar con el servidor."
+    },
+    "newChat": {
+      "title": "Nuevo chat",
+      "description": "Busca un contacto o escribe un número con + y código de país para empezar uno nuevo.",
+      "searchPlaceholder": "Nombre o número, p. ej. +34 612 345 678",
+      "searching": "Buscando...",
+      "noMatches": "Ningún contacto coincide. Escribe un número completo para empezar un chat.",
+      "newNumber": "Empezar un chat con +{phone}",
+      "newNumberInvalid": "Añade el código de país con + para escribir a un número nuevo.",
+      "nameLabel": "Nombre (opcional)",
+      "namePlaceholder": "Nombre del huésped",
+      "startChat": "Empezar chat",
+      "cancel": "Cancelar",
+      "failed": "No se pudo empezar el chat"
     }
   },
   "Contacts": {
@@ -2272,7 +2287,7 @@
     },
     "inbox": {
       "title": "Bandeja de entrada",
-      "description": "Objetivos de tiempo de respuesta y cómo los clientes se dan de baja de los mensajes de marketing.",
+      "description": "Objetivos de respuesta, horario de atención y mensaje de ausencia, y cómo los clientes se dan de baja del marketing.",
       "replyTarget": "Objetivo de tiempo de respuesta",
       "replyTargetDesc": "El panel marca las conversaciones que esperan más que esto una primera respuesta y compara con él tu mediana de respuesta.",
       "minutesLabel": "Minutos",
@@ -2305,6 +2320,40 @@
         "saveFailed": "No se pudieron guardar los ajustes de baja",
         "saveSuccess": "Ajustes de baja actualizados",
         "loadFailed": "No se pudieron cargar los ajustes de baja"
+      },
+      "hours": {
+        "title": "Horario de atención",
+        "description": "Cuándo está disponible tu equipo. Fuera de este horario, los clientes pueden recibir un mensaje de ausencia automático.",
+        "enabled": "Definir horario de atención",
+        "enabledHint": "Desactivado significa que siempre estás abierto.",
+        "openNow": "Abierto ahora.",
+        "closedNow": "Cerrado ahora.",
+        "timezone": "Zona horaria",
+        "to": "a",
+        "closed": "Cerrado",
+        "opensAt": "Apertura del {day}",
+        "closesAt": "Cierre del {day}",
+        "invalid": "Revisa la zona horaria y que cada apertura sea anterior a su cierre.",
+        "awayEnabled": "Enviar mensaje de ausencia",
+        "awayHint": "Se envía una vez por conversación cada 12 horas cuando un cliente escribe fuera de horario.",
+        "awayMessage": "Mensaje de ausencia",
+        "awayPlaceholder": "Gracias por tu mensaje. Ahora estamos cerrados y te responderemos en cuanto volvamos.",
+        "awayRequired": "Escribe el mensaje de ausencia o desactívalo.",
+        "adminOnlyHint": "Solo los administradores pueden cambiar el horario.",
+        "save": "Guardar",
+        "saving": "Guardando...",
+        "saveFailed": "No se pudo guardar el horario",
+        "saveSuccess": "Horario actualizado",
+        "loadFailed": "No se pudo cargar el horario",
+        "days": {
+          "mon": "Lunes",
+          "tue": "Martes",
+          "wed": "Miércoles",
+          "thu": "Jueves",
+          "fri": "Viernes",
+          "sat": "Sábado",
+          "sun": "Domingo"
+        }
       }
     },
     "aiConfig": {
@@ -3207,6 +3256,10 @@
       "optInReply": "Te has vuelto a suscribir. Responde BAJA en cualquier momento para dejar de recibir promociones.",
       "invalidAction": "La acción debe ser opt_out u opt_in.",
       "contactNotFound": "Contacto no encontrado."
+    },
+    "newChat": {
+      "invalidPhone": "Escribe el número con + y el código de país, por ejemplo +34 612 345 678.",
+      "missingTarget": "Elige un contacto o escribe un número."
     }
   }
 }

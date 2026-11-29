@@ -21,6 +21,7 @@ import {
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
+import { maybeSendAwayMessage } from '@/lib/inbox/away-message'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { handleInboundConsent } from '@/lib/consent/apply'
@@ -976,6 +977,25 @@ async function processMessage(
         interactive_reply_id: interactiveReplyId ?? undefined,
       },
     }).catch((err) => console.error('[automations] dispatch failed:', err))
+  }
+
+  // Away message: a customer writing outside business hours hears back
+  // straight away. Skipped for STOP/START, and when a flow or a waiting
+  // automation already answered.
+  if (!consentAction && !contentConsumed) {
+    await maybeSendAwayMessage({
+      db: supabaseAdmin(),
+      accountId,
+      conversationId: conversation.id,
+      reply: (text) =>
+        engineSendText({
+          accountId,
+          userId: configOwnerUserId,
+          conversationId: conversation.id,
+          contactId: contactRecord.id,
+          text,
+        }),
+    })
   }
 
   // AI auto-reply. Runs only for plain-text inbound the deterministic
