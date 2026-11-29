@@ -2001,7 +2001,41 @@
       "phoneNumberIdNotNumeric": "전화번호 ID는 숫자만 포함해야 합니다. 전화번호가 아닌, Meta → WhatsApp → API 설정에 표시된 숫자 ID를 복사하세요.",
       "wabaIdNotNumeric": "WhatsApp 비즈니스 계정 ID는 숫자만 포함해야 합니다. Meta → WhatsApp → API 설정에서 복사하세요.",
       "wabaSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있어 수신 웹훅을 받을 수 있습니다.",
-      "wabaNotSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있지 않아 Meta가 수신 웹훅을 전달하지 않습니다. 액세스 토큰을 다시 입력하고 저장해 구독하세요."
+      "wabaNotSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있지 않아 Meta가 수신 웹훅을 전달하지 않습니다. 액세스 토큰을 다시 입력하고 저장해 구독하세요.",
+      "registerPanel": {
+        "title": "이 번호를 Cloud API에 등록",
+        "checking": "Meta에서 번호를 확인하는 중…",
+        "loadFailed": "Meta에서 번호 상태를 읽지 못했습니다.",
+        "retry": "다시 시도",
+        "refresh": "상태 새로고침",
+        "unknown": "알 수 없음",
+        "factConnection": "연결",
+        "factPlatform": "플랫폼",
+        "factVerification": "인증",
+        "progress": "등록 진행 상황",
+        "step_verify": "번호 인증",
+        "step_register": "PIN 설정 및 등록",
+        "step_live": "활성",
+        "appWarning": "이 번호가 휴대폰의 WhatsApp 또는 WhatsApp Business 앱에 아직 로그인되어 있다면 먼저 앱에서 계정을 삭제하세요(설정, 계정, 계정 삭제). 앱에서 활성 상태인 번호는 Meta가 옮기지 않습니다.",
+        "verifyIntro": "번호 소유를 확인하려면 Meta의 일회용 코드가 필요합니다. 받는 방법을 고르고 바로 입력하세요.",
+        "sendSms": "SMS로 코드 받기",
+        "resendSms": "SMS 다시 보내기",
+        "sendVoice": "전화로 코드 받기",
+        "codeSentSms": "SMS로 코드를 보냈습니다.",
+        "codeSentVoice": "Meta가 코드를 알려주기 위해 전화하고 있습니다.",
+        "codeLabel": "6자리 코드",
+        "confirmCode": "코드 확인",
+        "numberVerified": "번호가 인증되었습니다.",
+        "skipVerify": "이미 인증되었나요? 등록으로 이동",
+        "registerIntro": "6자리 2단계 인증 PIN을 정하세요. Meta에 이미 PIN이 설정되어 있다면 그 PIN을 입력하세요.",
+        "pinLabel": "2단계 PIN",
+        "pinHint": "이 PIN을 안전한 곳에 보관하세요. 번호를 다시 등록할 때마다 Meta가 요구합니다.",
+        "registerButton": "번호 등록",
+        "backToVerify": "인증으로 돌아가기",
+        "registeredToast": "번호가 등록되었습니다. 이제 Meta가 메시지를 전달합니다.",
+        "liveText": "이 번호는 Cloud API에서 활성 상태이므로 Meta가 메시지를 StayLine으로 전달합니다.",
+        "genericError": "문제가 발생했습니다. 다시 시도하세요."
+      }
     },
     "sections": {
       "overview": "개요",
@@ -2982,7 +3016,9 @@
       "wabaNoApps": "WABA에 구독된 앱이 없습니다. 설정을 다시 저장해 구독하세요.",
       "notOnCloudApi": "Meta에 따르면 이 번호는 {platform}에서 {status} 상태이며 Cloud API에 연결되어 있지 않아 메시지를 받지 못합니다. 위에 2단계 인증 PIN을 입력하고 저장해 등록하세요.",
       "wabaCheckFailed": "WABA 구독 확인 실패: {message}",
-      "noWabaId": "등록된 WABA ID가 없습니다 — WABA ID 없이는 웹훅을 연결할 수 없습니다. 양식에 추가한 후 다시 저장하세요."
+      "noWabaId": "등록된 WABA ID가 없습니다 — WABA ID 없이는 웹훅을 연결할 수 없습니다. 양식에 추가한 후 다시 저장하세요.",
+      "codeDigits": "인증 코드는 정확히 6자리여야 합니다.",
+      "unknownAction": "알 수 없는 등록 작업입니다."
     },
     "media": {
       "idRequired": "미디어 ID는 필수입니다",

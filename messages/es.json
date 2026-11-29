@@ -2001,7 +2001,41 @@
       "phoneNumberIdNotNumeric": "El Phone Number ID debe contener solo dígitos. Copia el id numérico desde Meta → WhatsApp → Configuración de la API, no el número de teléfono en sí.",
       "wabaIdNotNumeric": "El ID de la cuenta de WhatsApp Business debe contener solo dígitos. Cópialo desde Meta → WhatsApp → Configuración de la API.",
       "wabaSubscribed": "La cuenta de WhatsApp Business está suscrita a esta app: los webhooks entrantes pueden entregarse.",
-      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla."
+      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla.",
+      "registerPanel": {
+        "title": "Registra este número en la Cloud API",
+        "checking": "Comprobando el número con Meta…",
+        "loadFailed": "No se pudo leer el estado del número en Meta.",
+        "retry": "Reintentar",
+        "refresh": "Actualizar estado",
+        "unknown": "desconocido",
+        "factConnection": "Conexión",
+        "factPlatform": "Plataforma",
+        "factVerification": "Verificación",
+        "progress": "Progreso del registro",
+        "step_verify": "Verificar número",
+        "step_register": "PIN y registro",
+        "step_live": "Activo",
+        "appWarning": "Si este número sigue con sesión en la app de WhatsApp o WhatsApp Business en un teléfono, primero elimina esa cuenta en la app (Ajustes, Cuenta, Eliminar cuenta). Meta no mueve un número que sigue activo en la app.",
+        "verifyIntro": "Meta necesita un código de un solo uso para confirmar que el número es tuyo. Elige cómo recibirlo e introdúcelo enseguida.",
+        "sendSms": "Enviar código por SMS",
+        "resendSms": "Reenviar SMS",
+        "sendVoice": "Llamarme con el código",
+        "codeSentSms": "Código enviado por SMS.",
+        "codeSentVoice": "Meta está llamando al número con el código.",
+        "codeLabel": "Código de 6 dígitos",
+        "confirmCode": "Confirmar código",
+        "numberVerified": "Número verificado.",
+        "skipVerify": "¿Ya está verificado? Ir al registro",
+        "registerIntro": "Elige un PIN de verificación en dos pasos de 6 dígitos. Si el número ya tenía un PIN en Meta, usa ese.",
+        "pinLabel": "PIN de dos pasos",
+        "pinHint": "Guarda este PIN en un lugar seguro. Meta lo pide cada vez que se vuelve a registrar el número.",
+        "registerButton": "Registrar número",
+        "backToVerify": "Volver a la verificación",
+        "registeredToast": "Número registrado. Meta ya entregará sus mensajes.",
+        "liveText": "Este número está activo en la Cloud API, así que Meta entrega sus mensajes a StayLine.",
+        "genericError": "Algo salió mal. Inténtalo de nuevo."
+      }
     },
     "sections": {
       "overview": "Resumen",
@@ -2982,7 +3016,9 @@
       "wabaNoApps": "La WABA no tiene apps suscritas. Vuelve a guardar la configuración para suscribirla.",
       "notOnCloudApi": "Meta indica que este número está {status} en {platform}, sin conexión a la Cloud API, así que no recibe mensajes. Escribe el PIN de verificación en dos pasos arriba y guarda para registrarlo.",
       "wabaCheckFailed": "Falló la verificación de la suscripción de la WABA: {message}",
-      "noWabaId": "No hay ningún WABA ID registrado; los webhooks no se pueden conectar sin él. Agrégalo en el formulario y vuelve a guardar."
+      "noWabaId": "No hay ningún WABA ID registrado; los webhooks no se pueden conectar sin él. Agrégalo en el formulario y vuelve a guardar.",
+      "codeDigits": "El código de verificación debe tener exactamente 6 dígitos.",
+      "unknownAction": "Acción de registro desconocida."
     },
     "media": {
       "idRequired": "El ID del archivo multimedia es obligatorio",

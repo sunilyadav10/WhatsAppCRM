@@ -23,6 +23,9 @@ export type MetaConnectStep =
   | 'register'
   | 'subscribe_waba'
   | 'subscribed_apps'
+  | 'registration_status'
+  | 'request_code'
+  | 'verify_code'
 
 /** The settings-form field (or external place) the user should look at. */
 export type MetaErrorField =
@@ -30,6 +33,7 @@ export type MetaErrorField =
   | 'phone_number_id'
   | 'waba_id'
   | 'pin'
+  | 'verification_code'
   | 'meta_account'
   | null
 
@@ -75,6 +79,9 @@ const STEP_LABEL: Record<MetaConnectStep, string> = {
   register: 'registering the phone number',
   subscribe_waba: 'subscribing the WhatsApp Business Account to the app',
   subscribed_apps: 'reading the WhatsApp Business Account subscriptions',
+  registration_status: 'reading the number’s registration status',
+  request_code: 'sending the verification code',
+  verify_code: 'checking the verification code',
 }
 
 const TOKEN_HINT =
@@ -99,7 +106,13 @@ function objectForStep(
   step: MetaConnectStep,
   ctx: MetaErrorContext,
 ): { field: MetaErrorField; noun: string; id: string | null } {
-  if (step === 'verify_number' || step === 'register') {
+  if (
+    step === 'verify_number' ||
+    step === 'register' ||
+    step === 'registration_status' ||
+    step === 'request_code' ||
+    step === 'verify_code'
+  ) {
     return { field: 'phone_number_id', noun: 'Phone Number ID', id: ctx.phoneNumberId ?? null }
   }
   return { field: 'waba_id', noun: 'WhatsApp Business Account ID', id: ctx.wabaId ?? null }
@@ -209,6 +222,23 @@ export function explainMetaError(
         `does not own it. Copy the ${target.noun} exactly from Meta → WhatsApp → API Setup and check the ` +
         'token was generated inside the same Business portfolio.',
       target.field,
+      'user',
+    )
+  }
+
+  // --- SMS / voice verification -------------------------------------------
+  if (step === 'verify_code' && (code === 136024 || /code/i.test(err.message))) {
+    return build(
+      `Meta did not accept the verification code: ${err.message}. Check the 6 digits from the ` +
+        'latest SMS or call, or send a new code.',
+      'verification_code',
+      'user',
+    )
+  }
+  if (step === 'request_code' && /already verified|already been verified/i.test(err.message)) {
+    return build(
+      'This number is already verified, so no code is needed. Go straight to registering it.',
+      null,
       'user',
     )
   }

@@ -8,6 +8,7 @@ import {
   toErrorResponse,
 } from '@/lib/auth/account'
 import {
+  getPhoneNumberRegistration,
   getSubscribedApps,
   listWabaPhoneNumbers,
   registerPhoneNumber,
@@ -263,7 +264,10 @@ export async function POST(request: Request) {
     if (!limit.success) return rateLimitResponse(limit)
 
     const body = await request.json()
-    const { phone_number_id, waba_id, access_token, verify_token, pin } = body
+    const { phone_number_id, access_token, verify_token, pin } = body
+    // Reassigned below when left blank: the owning Messaging Account is
+    // resolved from the number itself (Meta's newer account model).
+    let waba_id: string | null | undefined = body.waba_id
 
     if (!access_token || !phone_number_id) {
       return NextResponse.json(
@@ -348,6 +352,24 @@ export async function POST(request: Request) {
       })
     } catch (err) {
       return metaFailure(err, 'verify_number', metaCtx)
+    }
+
+    // No account ID typed: ask Meta which Messaging Account owns the
+    // number. Best-effort; if Meta omits it the save continues without
+    // a subscription, exactly as before.
+    if (!waba_id) {
+      try {
+        const registration = await getPhoneNumberRegistration({
+          phoneNumberId: phone_number_id,
+          accessToken: access_token,
+        })
+        if (registration.messaging_account_id) {
+          waba_id = registration.messaging_account_id
+          metaCtx.wabaId = waba_id
+        }
+      } catch (err) {
+        console.warn('[whatsapp/config] Could not resolve the Messaging Account:', err)
+      }
     }
 
     // The number resolves — now make sure it lives under the WABA the

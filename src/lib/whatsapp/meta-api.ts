@@ -258,6 +258,108 @@ export async function registerPhoneNumber(
   throw error
 }
 
+// ============================================================
+// Registration state, SMS / voice verification
+// ============================================================
+
+export interface MetaPhoneRegistration {
+  id: string
+  display_phone_number?: string
+  verified_name?: string
+  /** CONNECTED once registered and live on Cloud API. */
+  status?: string
+  /** CLOUD_API when the number runs on Cloud API. */
+  platform_type?: string
+  /** VERIFIED once the number has passed an SMS / voice code check. */
+  code_verification_status?: string
+  /** Display-name review state, e.g. APPROVED, PENDING_REVIEW. */
+  name_status?: string
+  /**
+   * The Messaging Account (WABA) that owns the number, read from the
+   * number's health_status entities. Works under Meta's newer account
+   * model, where the number's own WhatsApp account no longer exposes
+   * phone_numbers or subscribed_apps. Null when Meta omits it.
+   */
+  messaging_account_id: string | null
+}
+
+interface RawPhoneRegistration extends Omit<MetaPhoneRegistration, 'messaging_account_id'> {
+  health_status?: { entities?: Array<{ entity_type?: string; id?: string }> }
+}
+
+/**
+ * Read Meta's own view of whether a number can receive messages. Unlike
+ * the local `registered_at` timestamp this reflects registrations made
+ * (or undone) outside StayLine.
+ */
+export async function getPhoneNumberRegistration(
+  args: VerifyPhoneNumberArgs
+): Promise<MetaPhoneRegistration> {
+  const { phoneNumberId, accessToken } = args
+  const fields =
+    'id,display_phone_number,verified_name,status,platform_type,code_verification_status,name_status,health_status'
+  const response = await fetch(`${META_API_BASE}/${phoneNumberId}?fields=${fields}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  const raw = (await response.json()) as RawPhoneRegistration
+  const { health_status, ...rest } = raw
+  const waba = health_status?.entities?.find((e) => e.entity_type === 'WABA')
+  return { ...rest, messaging_account_id: waba?.id ?? null }
+}
+
+export type VerificationCodeMethod = 'SMS' | 'VOICE'
+
+export interface RequestVerificationCodeArgs {
+  phoneNumberId: string
+  accessToken: string
+  method: VerificationCodeMethod
+  /** Language of the SMS / call, e.g. en_US. */
+  language?: string
+}
+
+/** Ask Meta to send a 6-digit verification code to the number by SMS or voice call. */
+export async function requestVerificationCode(
+  args: RequestVerificationCodeArgs
+): Promise<void> {
+  const { phoneNumberId, accessToken, method, language = 'en_US' } = args
+  const response = await fetch(`${META_API_BASE}/${phoneNumberId}/request_code`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ code_method: method, language }),
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+}
+
+export interface VerifyCodeArgs {
+  phoneNumberId: string
+  accessToken: string
+  code: string
+}
+
+/** Confirm the verification code the number received. */
+export async function verifyCode(args: VerifyCodeArgs): Promise<void> {
+  const { phoneNumberId, accessToken, code } = args
+  const response = await fetch(`${META_API_BASE}/${phoneNumberId}/verify_code`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ code }),
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+}
+
 export interface SubscribeWabaToAppArgs {
   wabaId: string
   accessToken: string

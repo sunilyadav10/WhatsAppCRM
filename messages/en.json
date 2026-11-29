@@ -2001,7 +2001,41 @@
       "phoneNumberIdNotNumeric": "Phone Number ID must contain only digits. Copy the numeric id from Meta → WhatsApp → API Setup, not the phone number itself.",
       "wabaIdNotNumeric": "WhatsApp Business Account ID must contain only digits. Copy it from Meta → WhatsApp → API Setup.",
       "wabaSubscribed": "The WhatsApp Business Account is subscribed to this app — inbound webhooks can be delivered.",
-      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it."
+      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it.",
+      "registerPanel": {
+        "title": "Register this number on the Cloud API",
+        "checking": "Checking the number with Meta…",
+        "loadFailed": "Could not read the number's status from Meta.",
+        "retry": "Retry",
+        "refresh": "Refresh status",
+        "unknown": "unknown",
+        "factConnection": "Connection",
+        "factPlatform": "Platform",
+        "factVerification": "Verification",
+        "progress": "Registration progress",
+        "step_verify": "Verify number",
+        "step_register": "Set PIN and register",
+        "step_live": "Live",
+        "appWarning": "If this number is still signed in to the WhatsApp or WhatsApp Business app on a phone, delete that account in the app first (Settings, Account, Delete account). Meta won't move a number that is still active in the app.",
+        "verifyIntro": "Meta needs a one-time code to confirm you own the number. Choose how to receive it, then enter it promptly.",
+        "sendSms": "Send code by SMS",
+        "resendSms": "Resend SMS",
+        "sendVoice": "Call me with the code",
+        "codeSentSms": "Code sent by SMS.",
+        "codeSentVoice": "Meta is calling the number with the code.",
+        "codeLabel": "6-digit code",
+        "confirmCode": "Confirm code",
+        "numberVerified": "Number verified.",
+        "skipVerify": "Already verified? Go to registration",
+        "registerIntro": "Choose a 6-digit two-step verification PIN. If a PIN was already set for this number in Meta, enter that one.",
+        "pinLabel": "Two-step PIN",
+        "pinHint": "Keep this PIN somewhere safe. Meta asks for it whenever the number is registered again.",
+        "registerButton": "Register number",
+        "backToVerify": "Back to verification",
+        "registeredToast": "Number registered. Meta will now deliver its messages.",
+        "liveText": "This number is live on the Cloud API, so Meta delivers its messages to StayLine.",
+        "genericError": "Something went wrong. Please try again."
+      }
     },
     "sections": {
       "overview": "Overview",
@@ -2982,7 +3016,9 @@
       "wabaNoApps": "WABA has no subscribed apps. Re-save the configuration to subscribe.",
       "notOnCloudApi": "Meta reports this number as {status} on {platform}, not connected to the Cloud API, so it receives no messages. Enter the two-step verification PIN above and save to register it.",
       "wabaCheckFailed": "WABA subscription check failed: {message}",
-      "noWabaId": "No WABA ID on file — webhooks can't be wired without it. Add it in the form and re-save."
+      "noWabaId": "No WABA ID on file — webhooks can't be wired without it. Add it in the form and re-save.",
+      "codeDigits": "The verification code must be exactly 6 digits.",
+      "unknownAction": "Unknown registration action."
     },
     "media": {
       "idRequired": "Media ID is required",

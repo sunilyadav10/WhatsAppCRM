@@ -24,6 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Switch } from '@/components/ui/switch';
 import { SettingsPanelHead } from './settings-panel-head';
+import { WhatsAppRegisterPanel } from './whatsapp-register-panel';
 import {
   Accordion,
   AccordionItem,
@@ -735,6 +736,18 @@ export function WhatsAppConfig() {
                   </ul>
                 )}
               </div>
+            )}
+
+            {/* Guided Cloud API registration (verify by SMS / voice,
+                then PIN + register). Admins only, shown until the
+                number is live. */}
+            {canEditSettings && (!isRegistered || (registrationProbe && !registrationProbe.live)) && (
+              <WhatsAppRegisterPanel
+                onRegistered={() => {
+                  if (accountId) void fetchConfig(accountId);
+                  setRegistrationProbe(null);
+                }}
+              />
             )}
           </Alert>
         )}
