@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMediaPath, MEDIA_MAX_BYTES_BY_KIND } from "./upload-media";
+import { buildMediaPath, MEDIA_MAX_BYTES_BY_KIND, randomMediaToken } from "./upload-media";
 
 const ACCOUNT = "11111111-2222-3333-4444-555555555555";
 
@@ -53,5 +53,20 @@ describe("MEDIA_MAX_BYTES_BY_KIND", () => {
     expect(MEDIA_MAX_BYTES_BY_KIND.video).toBe(16 * 1024 * 1024);
     expect(MEDIA_MAX_BYTES_BY_KIND.audio).toBe(16 * 1024 * 1024);
     expect(MEDIA_MAX_BYTES_BY_KIND.document).toBe(16 * 1024 * 1024);
+  });
+});
+
+describe("randomMediaToken", () => {
+  it("returns 32 hex characters and differs between calls", () => {
+    const a = randomMediaToken();
+    const b = randomMediaToken();
+    expect(a).toMatch(/^[0-9a-f]{32}$/);
+    expect(a).not.toBe(b);
+  });
+
+  it("works as the folder below account-<id> without moving the RLS segment", () => {
+    const token = randomMediaToken();
+    const path = buildMediaPath(ACCOUNT, "photo.png", 1700000000000, token);
+    expect(path).toBe(`account-${ACCOUNT}/${token}/1700000000000-photo.png`);
   });
 });

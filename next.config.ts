@@ -6,10 +6,12 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 /**
  * Baseline security headers applied to every response.
  *
- * CSP ships as `Content-Security-Policy-Report-Only` so the browser
- * surfaces violations in the console without blocking anything — once
- * we have confidence nothing legit trips it (two deploys, a pass on
- * every route), flip the key to `Content-Security-Policy` to enforce.
+ * CSP is enforced (`Content-Security-Policy`) in production builds and
+ * stays `Content-Security-Policy-Report-Only` under `next dev`, where
+ * HMR and the dev overlay need more room. Set `CSP_REPORT_ONLY=1` to
+ * fall back to report-only in production while you debug a violation.
+ * The Supabase origin comes from NEXT_PUBLIC_SUPABASE_URL so
+ * self-hosted Supabase on a custom domain is not blocked.
  *
  * The rest of the headers are straight blocks, safe to enforce today:
  *   - HSTS: only meaningful on HTTPS (no-op on http://localhost).
@@ -19,6 +21,28 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
  *     deny them. A supply-chain compromise or a forgotten plugin
  *     can't silently opt back in.
  */
+function supabaseOrigins(): { https: string[]; wss: string[] } {
+  const https = ["https://*.supabase.co"];
+  const wss = ["wss://*.supabase.co"];
+  try {
+    const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    if (raw) {
+      const url = new URL(raw);
+      if (!url.hostname.endsWith(".supabase.co")) {
+        https.push(url.origin);
+        wss.push(`${url.protocol === "http:" ? "ws:" : "wss:"}//${url.host}`);
+      }
+    }
+  } catch {
+    // Malformed URL: keep the hosted-Supabase defaults.
+  }
+  return { https, wss };
+}
+
+const SUPABASE = supabaseOrigins();
+const CSP_ENFORCED =
+  process.env.NODE_ENV === "production" && process.env.CSP_REPORT_ONLY !== "1";
+
 const SECURITY_HEADERS = [
   {
     key: "Strict-Transport-Security",
@@ -36,7 +60,9 @@ const SECURITY_HEADERS = [
     value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=()",
   },
   {
-    key: "Content-Security-Policy-Report-Only",
+    key: CSP_ENFORCED
+      ? "Content-Security-Policy"
+      : "Content-Security-Policy-Report-Only",
     value: [
       "default-src 'self'",
       // Next.js needs 'unsafe-inline' for its inline hydration script
@@ -51,17 +77,17 @@ const SECURITY_HEADERS = [
       "img-src 'self' data: blob: https:",
       // Outbound media previews (blob: from MediaRecorder + file picker)
       // and Supabase public-bucket audio/video the inbox renders.
-      "media-src 'self' blob: https://*.supabase.co",
+      `media-src 'self' blob: ${SUPABASE.https.join(" ")}`,
       "font-src 'self' data:",
       // Supabase REST + realtime (WSS). All Meta API calls happen
       // server-side, so graph.facebook.com does not belong here.
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      `connect-src 'self' ${[...SUPABASE.https, ...SUPABASE.wss].join(" ")}`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
     ].join("; "),
   },
-] as const;
+];
 
 const APP_LOCALE = ["en", "pt", "es", "ko"].includes(process.env.NEXT_PUBLIC_APP_LOCALE ?? "")
   ? (process.env.NEXT_PUBLIC_APP_LOCALE as string)
