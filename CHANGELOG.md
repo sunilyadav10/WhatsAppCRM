@@ -153,6 +153,9 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Inbox chat column no longer gets cramped in narrow windows or when the
+  contact panel is open. The header, composer and AI summary bar now
+  adapt to the width of the chat column itself, not the whole window.
 - `npm run dev` no longer deletes `AGENTS.md` (Next.js 16.4 removed
   files that held only its managed block).
 

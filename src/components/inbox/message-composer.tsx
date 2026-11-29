@@ -678,9 +678,11 @@ export function MessageComposer({
       ) : (
         <div className="flex flex-wrap items-end gap-2">
           {/* Secondary tools: attach, interactive / quick replies and
-              templates. On mobile they wrap to their own row under the
-              input (basis-full + order-2); on sm+ they sit on the left. */}
-          <div className="order-2 flex basis-full items-end gap-1 sm:order-1 sm:basis-auto">
+              templates. When the chat column is narrow they wrap to their own
+              row under the input (basis-full + order-2); once the column
+              itself is wide enough (container query, not the window) they
+              sit on the left. */}
+          <div className="order-2 flex basis-full items-end gap-1 @xl/thread:order-1 @xl/thread:basis-auto">
           {/* Attach menu — photo / video / document / voice. */}
           <DropdownMenu>
             <DropdownMenuTrigger
@@ -781,7 +783,7 @@ export function MessageComposer({
             // The placeholder text also surfaces the read-only state.
             title={readOnly ? t("readOnlyTitle") : undefined}
             className={cn(
-              "order-1 min-w-0 flex-1 basis-0 resize-none rounded-xl border border-border bg-muted px-4 py-2.5 text-sm text-foreground placeholder-muted-foreground outline-none transition-colors focus:border-primary/50 sm:order-2",
+              "order-1 min-w-0 flex-1 basis-0 resize-none rounded-xl border border-border bg-muted px-4 py-2.5 text-sm text-foreground placeholder-muted-foreground outline-none transition-colors focus:border-primary/50 @xl/thread:order-2",
               (sessionExpired || readOnly) && "cursor-not-allowed opacity-50"
             )}
           />
@@ -791,7 +793,7 @@ export function MessageComposer({
               wrapper because GatedButton renders a span around the
               button, so an order class on the button itself is ignored
               by the flex row. */}
-          <div className="order-1 flex shrink-0 items-end gap-2 sm:order-3">
+          <div className="order-1 flex shrink-0 items-end gap-2 @xl/thread:order-3">
             <GatedButton
               variant="outline"
               size="sm"
@@ -808,7 +810,7 @@ export function MessageComposer({
               ) : (
                 <Sparkles className="h-4 w-4 text-primary" />
               )}
-              <span className="hidden sm:inline">{t("aiDraftLabel")}</span>
+              <span className="hidden @lg/thread:inline">{t("aiDraftLabel")}</span>
             </GatedButton>
 
             <GatedButton
@@ -831,7 +833,7 @@ export function MessageComposer({
           `items-end` buttons below the textarea. Indented to line up
           under the textarea left edge (three 36px tools + gaps). */}
       {!draft && !recording && (
-        <p className="mt-1 pl-1 text-[10px] text-muted-foreground sm:pl-[7.75rem]">
+        <p className="mt-1 pl-1 text-[10px] text-muted-foreground @xl/thread:pl-[7.75rem]">
           {t("draftHint")}
         </p>
       )}

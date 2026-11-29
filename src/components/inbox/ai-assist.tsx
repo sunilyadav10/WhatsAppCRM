@@ -192,7 +192,7 @@ export function AiSummaryBar({ conversationId, showText }: { conversationId: str
       <div className="flex items-center gap-2">
         <Sparkles className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
         <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
-          <h3 className="mr-1 hidden shrink-0 text-[11px] sm:block font-semibold uppercase tracking-wide text-foreground/80">
+          <h3 className="mr-1 hidden shrink-0 text-[11px] @lg/thread:block font-semibold uppercase tracking-wide text-foreground/80">
             {t("summaryTitle")}
           </h3>
           {brief.tone && (
