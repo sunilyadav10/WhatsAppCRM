@@ -17,7 +17,7 @@
     "linkInvalid": "Não foi possível entrar com esse link. Se estava confirmando seu e-mail, ele já pode estar verificado — basta entrar abaixo. Para redefinir a senha, peça um novo link e abra-o no mesmo navegador em que o solicitou."
   },
   "Sidebar": {
-    "title": "Modelo de CRM para WhatsApp",
+    "title": "StayLine",
     "primaryNav": "Principal",
     "dashboard": "Painel",
     "inbox": "Caixa de entrada",
@@ -938,7 +938,8 @@
       },
       "errorLoad": "Falha ao carregar os disparos",
       "broadcastInProgress": "Disparo em andamento",
-      "retry": "Tentar novamente"
+      "retry": "Tentar novamente",
+      "scheduledFor": "Agendada · {when}"
     },
     "status": {
       "draft": "Rascunho",
@@ -1000,7 +1001,9 @@
       "toastResumeStartedCapped": "Enviando para {count} destinatários em segundo plano. Outros {remaining} precisarão de mais uma execução.",
       "toastResumeFailed": "Não foi possível retomar: {error}",
       "unknownError": "Erro desconhecido",
-      "unknownContact": "Desconhecido"
+      "unknownContact": "Desconhecido",
+      "scheduledTitle": "Agendada para {when}",
+      "scheduledHint": "Será enviada automaticamente nesse horário. Exclua se mudar de ideia."
     },
     "new": {
       "title": "Novo disparo",
@@ -1018,7 +1021,8 @@
       "toastDraftSaved": "Rascunho salvo",
       "broadcastFailed": "Falha no disparo",
       "toastSendTakenOver": "Outro envio assumiu esta transmissão, então esta aba parou de enviar. Abra a transmissão para acompanhar o progresso.",
-      "toastSendInterrupted": "O envio parou porque a conexão com o servidor caiu. Abra a transmissão e use Retomar envio para enviar aos destinatários restantes. O botão aparece em até 5 minutos."
+      "toastSendInterrupted": "O envio parou porque a conexão com o servidor caiu. Abra a transmissão e use Retomar envio para enviar aos destinatários restantes. O botão aparece em até 5 minutos.",
+      "toastScheduled": "Agendada para {when}."
     },
     "wizard": {
       "next": "Avançar",
@@ -1130,7 +1134,19 @@
         "estimatedReach": "Alcance estimado",
         "language": "Idioma",
         "confirmTitle": "Confirmar disparo",
-        "confirmDesc": "Você está prestes a enviar este disparo para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} usando o modelo <b>{template}</b>. Esta ação não pode ser desfeita."
+        "confirmDesc": "Você está prestes a enviar este disparo para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} usando o modelo <b>{template}</b>. Esta ação não pode ser desfeita.",
+        "whenLabel": "Quando deve ser enviada?",
+        "whenNow": "Enviar agora",
+        "whenNowHint": "Começa assim que você confirmar.",
+        "whenLater": "Agendar para depois",
+        "whenLaterHint": "Escolha data e hora. O envio é automático.",
+        "scheduleAtLabel": "Data e hora",
+        "scheduleHelp": "Usa o fuso horário do seu computador. Você pode excluir uma transmissão agendada antes de ela começar.",
+        "scheduleInvalid": "Escolha uma data e hora.",
+        "scheduleTooSoon": "Escolha um horário pelo menos 5 minutos a partir de agora.",
+        "scheduleButton": "Agendar transmissão",
+        "confirmScheduleTitle": "Confirmar agendamento",
+        "confirmScheduleDesc": "Esta transmissão será enviada para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} com o modelo <b>{template}</b> em <b>{when}</b>."
       }
     },
     "sending": {
@@ -1718,7 +1734,7 @@
       "dialogTitle": "Convidar um colega",
       "networkError": "Não foi possível conectar ao servidor. Tentar novamente?",
       "fallbackAccountName": "nossa conta do StayLine",
-      "dialogDesc": "Gere um link de convite de uso único. Compartilhe pelo WhatsApp, Slack ou qualquer outro canal — não é preciso serviço de e-mail.",
+      "dialogDesc": "Crie um link de convite de uso único. Envie por e-mail daqui ou compartilhe pelo WhatsApp ou qualquer canal.",
       "roleLabel": "Função",
       "validForLabel": "Link válido por",
       "days1": "1 dia",
@@ -1735,7 +1751,14 @@
       "copied": "Link do convite copiado",
       "clipboardBlocked": "Área de transferência bloqueada — copie o link manualmente",
       "whatsappMessage": "Entre em {accountName} no StayLine usando este link (válido por {expiresInDays, plural, =1 {# dia} other {# dias}}): {url}",
-      "createFailed": "Falha ao criar o convite"
+      "createFailed": "Falha ao criar o convite",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "colega@hotel.com",
+      "emailHint": "Enviaremos o convite por e-mail. Deixe vazio para obter apenas o link.",
+      "emailInvalid": "Digite um e-mail válido ou deixe vazio",
+      "emailSentTo": "Convite enviado para {email}. Você também pode compartilhar o link abaixo.",
+      "emailNotSent": "Não foi possível enviar o e-mail para {email}. Compartilhe o link abaixo.",
+      "sendInvite": "Enviar convite"
     },
     "tagsAndFields": {
       "title": "Campos e tags",
@@ -2042,6 +2065,7 @@
       "security": "Login e segurança",
       "appearance": "Aparência",
       "whatsapp": "WhatsApp",
+      "email": "E-mail",
       "templates": "Modelos",
       "quick-replies": "Respostas rápidas",
       "fields": "Campos e tags",
@@ -2336,6 +2360,76 @@
       "textPlaceholder": "O texto da mensagem a inserir",
       "cancel": "Cancelar",
       "save": "Salvar"
+    },
+    "email": {
+      "title": "E-mail",
+      "desc": "Escolha como o StayLine envia convites e e-mails da conta, e confirme que chegam.",
+      "loading": "Carregando configurações de e-mail...",
+      "loadFailed": "Não foi possível carregar as configurações de e-mail",
+      "adminOnly": "Apenas administradores podem ver e alterar as configurações de e-mail.",
+      "statusLabel": "Remetente de e-mail",
+      "state_working": "O e-mail está funcionando",
+      "state_broken": "O e-mail não está funcionando",
+      "state_unchecked": "Ainda não testado",
+      "state_fallback": "Usando o remetente padrão",
+      "state_not_configured": "O e-mail não está configurado",
+      "desc_working": "O último teste chegou. Os e-mails saem pelo {provider} a partir de {email}.",
+      "desc_broken": "O último teste pelo {provider} falhou. Veja os detalhes, corrija as configurações e teste de novo.",
+      "desc_unchecked": "Os e-mails sairão pelo {provider} a partir de {email}. Envie um teste para confirmar.",
+      "desc_fallback": "Nenhum remetente próprio está conectado, então os e-mails saem pelo {provider} a partir de {email}.",
+      "desc_not_configured": "Os convites ainda podem ser compartilhados por link. Conecte um provedor abaixo para enviá-los por e-mail.",
+      "sendTest": "Enviar e-mail de teste",
+      "sending": "Enviando...",
+      "sender": "Remetente",
+      "lastTested": "Último teste",
+      "never": "Nunca",
+      "justNow": "agora mesmo",
+      "testSent": "E-mail de teste enviado para {email}. Confira sua caixa de entrada.",
+      "testBroken": "Não foi possível enviar o e-mail de teste",
+      "testFailed": "Não foi possível fazer o teste",
+      "networkError": "Não foi possível acessar o servidor. Tentar de novo?",
+      "ownTitle": "Conecte seu próprio remetente",
+      "ownTitleSaved": "Seu remetente",
+      "ownDesc": "E-mails da sua equipe, como convites, sairão do seu próprio endereço.",
+      "ownDescFallback": "Opcional. Agora o remetente padrão ({provider}) é usado. Conecte o seu para enviar do seu endereço.",
+      "providerLabel": "Provedor de e-mail",
+      "provider_ms365": "Microsoft 365",
+      "provider_ms365_hint": "Envie de uma caixa do Outlook ou Exchange com um app do Azure.",
+      "provider_resend": "Resend",
+      "provider_resend_hint": "Envie do seu domínio com uma chave de API do Resend.",
+      "fromEmail": "Endereço do remetente",
+      "fromEmailPlaceholder": "ola@seuhotel.com",
+      "fromEmailHint_ms365": "Uma caixa da sua organização Microsoft 365. O app do Azure precisa poder enviar como ela.",
+      "fromEmailHint_resend": "Qualquer endereço de um domínio verificado no Resend.",
+      "fromName": "Nome do remetente",
+      "fromNamePlaceholder": "Suporte StayLine",
+      "replyTo": "Responder para",
+      "replyToPlaceholder": "suporte@seuhotel.com",
+      "optional": "(opcional)",
+      "credentials": "Credenciais",
+      "savedKeep": "Salvo {value}. Deixe vazio para manter.",
+      "field_tenantId": "ID do diretório (tenant)",
+      "field_tenantId_placeholder": "00000000-0000-0000-0000-000000000000",
+      "field_clientId": "ID do aplicativo (cliente)",
+      "field_clientId_placeholder": "00000000-0000-0000-0000-000000000000",
+      "field_clientSecret": "Segredo do cliente",
+      "field_clientSecret_placeholder": "Cole o valor do segredo",
+      "field_apiKey": "Chave de API",
+      "field_apiKey_placeholder": "re_...",
+      "credentialsHint_ms365": "No Azure, registre um app, adicione a permissão de aplicativo Mail.Send do Microsoft Graph, conceda consentimento de administrador e crie um segredo. Ficam criptografados e não são mostrados de novo.",
+      "credentialsHint_resend": "No Resend, crie uma chave só com acesso de envio. Fica criptografada e não é mostrada de novo.",
+      "useOwn": "Usar este remetente",
+      "useOwnHint": "Desative para voltar ao remetente padrão sem apagar suas configurações.",
+      "connect": "Salvar e conectar",
+      "saveChanges": "Salvar alterações",
+      "saving": "Salvando...",
+      "saved": "Configurações de e-mail salvas",
+      "savedTestNow": "Salvo. Envie um e-mail de teste para confirmar.",
+      "saveFailed": "Não foi possível salvar as configurações",
+      "remove": "Remover remetente",
+      "removeUseDefault": "Remover e usar o padrão",
+      "removed": "Remetente removido",
+      "removeFailed": "Não foi possível remover o remetente"
     }
   },
   "SignupPage": {
@@ -2347,7 +2441,7 @@
     "titleJoin": "Criar conta e entrar na equipe",
     "title": "Criar conta",
     "descJoin": "Confirme seu e-mail e depois aceite o convite para entrar na sua equipe.",
-    "desc": "Comece a usar o Modelo de CRM para WhatsApp",
+    "desc": "Comece com o StayLine",
     "fullNameLabel": "Nome completo",
     "fullNamePlaceholder": "João Silva",
     "emailLabel": "E-mail",
@@ -2539,7 +2633,7 @@
     "lastMessage": " Última mensagem do cliente: “{message}”"
   },
   "Metadata": {
-    "description": "Modelo de CRM para WhatsApp que você pode hospedar por conta própria."
+    "description": "StayLine da StayWise Consulting: CRM de WhatsApp para equipes."
   },
   "Currency": {
     "USD": "Dólar americano",
@@ -2899,7 +2993,8 @@
         "roleInvalid": "A função deve ser admin, agent ou viewer",
         "labelTooLong": "O rótulo deve ter no máximo {max} caracteres",
         "createFailed": "Falha ao criar o convite",
-        "siteUrlMissing": "Os links de convite precisam do endereço web deste aplicativo. Defina NEXT_PUBLIC_SITE_URL e tente novamente."
+        "siteUrlMissing": "Os links de convite precisam do endereço web deste aplicativo. Defina NEXT_PUBLIC_SITE_URL e tente novamente.",
+        "emailInvalid": "Digite um e-mail válido"
       },
       "members": {
         "loadFailed": "Falha ao carregar os membros",
@@ -2999,7 +3094,7 @@
     "whatsappConfig": {
       "fetchFailed": "Falha ao buscar a configuração",
       "noConfig": "Nenhuma configuração do WhatsApp salva ainda. Preencha o formulário e clique em Salvar configuração.",
-      "tokenCorrupted": "O token de acesso salvo não pode ser descriptografado com a ENCRYPTION_KEY atual. Isso geralmente significa que a chave mudou ou é diferente entre ambientes (local vs Hostinger vs Vercel). Clique em \"Redefinir configuração\" abaixo e salve novamente.",
+      "tokenCorrupted": "O token de acesso salvo não pode ser descriptografado com a ENCRYPTION_KEY atual. Isso geralmente significa que a chave mudou ou é diferente entre ambientes (local vs production). Clique em \"Redefinir configuração\" abaixo e salve novamente.",
       "credentialsRequired": "access_token e phone_number_id são obrigatórios",
       "phoneIdDigits": "O Phone Number ID deve conter apenas dígitos — é o ID numérico exibido em Meta → WhatsApp → API Setup, não o número de telefone em si.",
       "wabaIdDigits": "O WhatsApp Business Account ID deve conter apenas dígitos — copie-o de Meta → WhatsApp → API Setup.",

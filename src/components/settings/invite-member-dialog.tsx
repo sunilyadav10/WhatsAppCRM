@@ -16,7 +16,7 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Copy, Loader2, MessageCircle, Sparkles } from 'lucide-react';
+import { CircleAlert, Copy, Loader2, MailCheck, MessageCircle, Sparkles } from 'lucide-react';
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -67,6 +67,10 @@ interface CreatedInvite {
   /** Snapshotted at creation time so a later account rename can't
    *  retroactively change the wa.me message text on the result step. */
   accountName: string;
+  /** Address the invite was emailed to, if any. */
+  email: string | null;
+  /** null = not requested; otherwise whether the email went out. */
+  emailSent: boolean | null;
 }
 
 export function InviteMemberDialog({
@@ -80,6 +84,7 @@ export function InviteMemberDialog({
   const [role, setRole] = useState<InviteRole>('agent');
   const [expiry, setExpiry] = useState<string>('7');
   const [label, setLabel] = useState('');
+  const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<CreatedInvite | null>(null);
 
@@ -87,6 +92,7 @@ export function InviteMemberDialog({
     setRole('agent');
     setExpiry('7');
     setLabel('');
+    setEmail('');
     setResult(null);
     setSubmitting(false);
   }
@@ -103,6 +109,11 @@ export function InviteMemberDialog({
       toast.error(t('labelTooLong', { max: MAX_LABEL_LEN }));
       return;
     }
+    const trimmedEmail = email.trim();
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      toast.error(t('emailInvalid'));
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch('/api/account/invitations', {
@@ -112,6 +123,7 @@ export function InviteMemberDialog({
           role,
           expiresInDays: Number(expiry),
           label: trimmedLabel || undefined,
+          email: trimmedEmail || undefined,
         }),
       });
 
@@ -124,6 +136,7 @@ export function InviteMemberDialog({
       const data = (await res.json()) as {
         url: string;
         expiresInDays: number;
+        emailSent?: boolean | null;
       };
 
       setResult({
@@ -136,6 +149,8 @@ export function InviteMemberDialog({
         // — the dialog requires admin+ which requires a loaded
         // profile — but stay safe).
         accountName: account?.name ?? t('fallbackAccountName'),
+        email: trimmedEmail || null,
+        emailSent: data.emailSent ?? null,
       });
       onCreated();
     } catch (err) {
@@ -162,7 +177,7 @@ export function InviteMemberDialog({
   function whatsappShareUrl(url: string): string {
     // Include the account name so the recipient knows which team
     // they're being invited to before clicking through. This matters
-    // for users in multi-team contexts where "our wacrm account"
+    // for users in multi-team contexts where "our CRM account"
     // wouldn't be enough to disambiguate.
     const accountName = result?.accountName ?? t('fallbackAccountName');
     const message = t('whatsappMessage', { accountName, expiresInDays: result?.expiresInDays ?? 0, url });
@@ -198,6 +213,18 @@ export function InviteMemberDialog({
             </DialogHeader>
 
             <div className="space-y-3 py-2">
+              {result.email && result.emailSent === true && (
+                <div className="flex items-start gap-2 rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-foreground">
+                  <MailCheck className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <span>{t('emailSentTo', { email: result.email })}</span>
+                </div>
+              )}
+              {result.email && result.emailSent === false && (
+                <div className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-foreground">
+                  <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
+                  <span>{t('emailNotSent', { email: result.email })}</span>
+                </div>
+              )}
               <Label className="text-muted-foreground">{t('inviteLink')}</Label>
               <div className="flex gap-2">
                 <Input
@@ -229,7 +256,7 @@ export function InviteMemberDialog({
               </div>
 
               {/* Anchor styled with `buttonVariants` rather than wrapping
-                  in <Button asChild>. The wacrm Button is the Base UI
+                  in <Button asChild>. The app's Button is the Base UI
                   ButtonPrimitive — it has no Radix-style asChild slot.
                   Direct anchor preserves right-click "Open in new tab"
                   behaviour too. */}
@@ -307,6 +334,25 @@ export function InviteMemberDialog({
               </div>
 
               <div className="space-y-2">
+                <Label htmlFor="invite-email" className="text-muted-foreground">
+                  {t('emailLabel')}{' '}
+                  <span className="text-xs text-muted-foreground">{t('optional')}</span>
+                </Label>
+                <Input
+                  id="invite-email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="off"
+                  placeholder={t('emailPlaceholder')}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  maxLength={254}
+                  className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
+                />
+                <p className="text-xs text-muted-foreground">{t('emailHint')}</p>
+              </div>
+
+              <div className="space-y-2">
                 <Label className="text-muted-foreground">
                   {t('labelTitle')}{' '}
                   <span className="text-xs text-muted-foreground">{t('optional')}</span>
@@ -343,7 +389,7 @@ export function InviteMemberDialog({
                     {t('creating')}
                   </>
                 ) : (
-                  t('generateLink')
+                  email.trim() ? t('sendInvite') : t('generateLink')
                 )}
               </Button>
             </DialogFooter>
