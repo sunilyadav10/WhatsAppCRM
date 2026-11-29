@@ -1,20 +1,21 @@
 {
-  "name": "wacrm-mcp",
+  "name": "stayline-mcp",
+  "private": true,
   "version": "0.1.1",
-  "mcpName": "io.github.ArnasDon/wacrm-mcp",
-  "description": "Model Context Protocol (MCP) server for wacrm — drive your self-hosted WhatsApp CRM from Claude, Cursor, and other MCP clients.",
+  "description": "Model Context Protocol (MCP) server for StayLine by StayWise Consulting: drive your WhatsApp CRM from Claude, Cursor and other MCP clients.",
   "license": "MIT",
-  "author": "Arnas Donauskas",
-  "homepage": "https://github.com/ArnasDon/wacrm",
+  "author": "StayWise Consulting (https://staywiseconsulting.com)",
+  "homepage": "https://staywiseconsulting.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ArnasDon/wacrm.git",
+    "url": "git+https://github.com/sunilyadav10/WhatsAppCRM.git",
     "directory": "mcp-server"
   },
   "keywords": [
     "mcp",
     "model-context-protocol",
-    "wacrm",
+    "stayline",
+    "staywise",
     "whatsapp",
     "crm",
     "claude",
@@ -25,7 +26,7 @@
     "node": ">=22.0.0"
   },
   "bin": {
-    "wacrm-mcp": "./dist/index.js"
+    "stayline-mcp": "./dist/index.js"
   },
   "files": [
     "dist",
@@ -35,8 +36,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "dev": "tsc --watch",
-    "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run build"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.31.0",
