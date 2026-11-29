@@ -17,7 +17,7 @@
     "linkInvalid": "That link couldn’t be used to sign you in. If you were confirming your email, it may already be verified — just sign in below. For a password reset, request a new link and open it in the same browser you requested it from."
   },
   "Sidebar": {
-    "title": "CRM Template for WhatsApp",
+    "title": "StayLine",
     "primaryNav": "Primary",
     "dashboard": "Dashboard",
     "inbox": "Inbox",
@@ -938,7 +938,8 @@
       },
       "errorLoad": "Failed to load broadcasts",
       "broadcastInProgress": "Broadcast in progress",
-      "retry": "Retry"
+      "retry": "Retry",
+      "scheduledFor": "Scheduled · {when}"
     },
     "status": {
       "draft": "Draft",
@@ -1000,7 +1001,9 @@
       "toastResumeStartedCapped": "Sending {count} recipients in the background. {remaining} more will need another run.",
       "toastResumeFailed": "Could not resume: {error}",
       "unknownError": "Unknown error",
-      "unknownContact": "Unknown"
+      "unknownContact": "Unknown",
+      "scheduledTitle": "Scheduled for {when}",
+      "scheduledHint": "It will send automatically at this time. Delete it if you change your mind."
     },
     "new": {
       "title": "New Broadcast",
@@ -1018,7 +1021,8 @@
       "toastDraftSaved": "Draft saved",
       "broadcastFailed": "Broadcast failed",
       "toastSendTakenOver": "Another delivery took over this broadcast, so this tab stopped sending. Open the broadcast to follow its progress.",
-      "toastSendInterrupted": "Sending stopped because the connection to the server dropped. Open the broadcast and select Resume sending to reach the remaining recipients. The button appears within 5 minutes."
+      "toastSendInterrupted": "Sending stopped because the connection to the server dropped. Open the broadcast and select Resume sending to reach the remaining recipients. The button appears within 5 minutes.",
+      "toastScheduled": "Scheduled for {when}."
     },
     "wizard": {
       "next": "Next",
@@ -1130,7 +1134,19 @@
         "estimatedReach": "Estimated Reach",
         "language": "Language",
         "confirmTitle": "Confirm Broadcast",
-        "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone."
+        "confirmDesc": "You are about to send this broadcast to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template. This action cannot be undone.",
+        "whenLabel": "When should it go out?",
+        "whenNow": "Send now",
+        "whenNowHint": "Starts as soon as you confirm.",
+        "whenLater": "Schedule for later",
+        "whenLaterHint": "Pick a date and time. It sends automatically.",
+        "scheduleAtLabel": "Date and time",
+        "scheduleHelp": "Uses your computer's time zone. You can delete a scheduled broadcast any time before it starts.",
+        "scheduleInvalid": "Choose a date and time.",
+        "scheduleTooSoon": "Choose a time at least 5 minutes from now.",
+        "scheduleButton": "Schedule Broadcast",
+        "confirmScheduleTitle": "Confirm Schedule",
+        "confirmScheduleDesc": "This broadcast will go to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template on <b>{when}</b>."
       }
     },
     "sending": {
@@ -1718,7 +1734,7 @@
       "dialogTitle": "Invite a teammate",
       "networkError": "Could not reach the server. Try again?",
       "fallbackAccountName": "our StayLine account",
-      "dialogDesc": "Generate a one-time invite link. Share it via WhatsApp, Slack, or any channel you like — no email service required.",
+      "dialogDesc": "Create a one-time invite link. Email it from here, or share it on WhatsApp or any channel you like.",
       "roleLabel": "Role",
       "validForLabel": "Link valid for",
       "days1": "1 day",
@@ -1735,7 +1751,14 @@
       "copied": "Invite link copied",
       "clipboardBlocked": "Clipboard blocked — copy the link manually",
       "whatsappMessage": "Join {accountName} on StayLine using this link (valid for {expiresInDays} days): {url}",
-      "createFailed": "Failed to create invitation"
+      "createFailed": "Failed to create invitation",
+      "emailLabel": "Email",
+      "emailPlaceholder": "teammate@hotel.com",
+      "emailHint": "We will email the invite for you. Leave empty to just get a link.",
+      "emailInvalid": "Enter a valid email address, or leave it empty",
+      "emailSentTo": "Invite emailed to {email}. You can also share the link below.",
+      "emailNotSent": "We could not email {email}. Share the link below instead.",
+      "sendInvite": "Send invite"
     },
     "tagsAndFields": {
       "title": "Fields & tags",
@@ -2042,6 +2065,7 @@
       "security": "Login & security",
       "appearance": "Appearance",
       "whatsapp": "WhatsApp",
+      "email": "Email",
       "templates": "Templates",
       "quick-replies": "Quick replies",
       "fields": "Fields & tags",
@@ -2336,6 +2360,76 @@
       "textPlaceholder": "The message text to insert",
       "cancel": "Cancel",
       "save": "Save"
+    },
+    "email": {
+      "title": "Email",
+      "desc": "Choose how StayLine sends team invites and account emails, and check that they arrive.",
+      "loading": "Loading email settings...",
+      "loadFailed": "Could not load email settings",
+      "adminOnly": "Only admins can see and change email settings.",
+      "statusLabel": "Email sender",
+      "state_working": "Email is working",
+      "state_broken": "Email is not working",
+      "state_unchecked": "Not tested yet",
+      "state_fallback": "Using the default sender",
+      "state_not_configured": "Email is not set up",
+      "desc_working": "The last test arrived. Emails go out through {provider} from {email}.",
+      "desc_broken": "The last test through {provider} failed. Check the details below, fix the settings and test again.",
+      "desc_unchecked": "Emails will go out through {provider} from {email}. Send a test to confirm it works.",
+      "desc_fallback": "No sender of your own is connected, so emails go out through {provider} from {email}.",
+      "desc_not_configured": "Invites can still be shared by link. Connect a provider below to send them by email.",
+      "sendTest": "Send test email",
+      "sending": "Sending...",
+      "sender": "Sender",
+      "lastTested": "Last tested",
+      "never": "Never",
+      "justNow": "just now",
+      "testSent": "Test email sent to {email}. Check your inbox.",
+      "testBroken": "The test email could not be sent",
+      "testFailed": "Could not run the test",
+      "networkError": "Could not reach the server. Try again?",
+      "ownTitle": "Connect your own sender",
+      "ownTitleSaved": "Your sender",
+      "ownDesc": "Emails from your team, like invites, will come from your own address.",
+      "ownDescFallback": "Optional. Right now the default sender ({provider}) is used. Connect your own to send from your own address.",
+      "providerLabel": "Email provider",
+      "provider_ms365": "Microsoft 365",
+      "provider_ms365_hint": "Send from an Outlook or Exchange mailbox through an Azure app.",
+      "provider_resend": "Resend",
+      "provider_resend_hint": "Send from your own domain with a Resend API key.",
+      "fromEmail": "Sender address",
+      "fromEmailPlaceholder": "hello@yourhotel.com",
+      "fromEmailHint_ms365": "A mailbox in your Microsoft 365 organisation. The Azure app must be allowed to send as it.",
+      "fromEmailHint_resend": "Any address on a domain you have verified in Resend.",
+      "fromName": "Sender name",
+      "fromNamePlaceholder": "StayLine Support",
+      "replyTo": "Reply-to",
+      "replyToPlaceholder": "support@yourhotel.com",
+      "optional": "(optional)",
+      "credentials": "Credentials",
+      "savedKeep": "Saved {value}. Leave empty to keep.",
+      "field_tenantId": "Directory (tenant) ID",
+      "field_tenantId_placeholder": "00000000-0000-0000-0000-000000000000",
+      "field_clientId": "Application (client) ID",
+      "field_clientId_placeholder": "00000000-0000-0000-0000-000000000000",
+      "field_clientSecret": "Client secret",
+      "field_clientSecret_placeholder": "Paste the secret value",
+      "field_apiKey": "API key",
+      "field_apiKey_placeholder": "re_...",
+      "credentialsHint_ms365": "In Azure, register an app, add the Microsoft Graph application permission Mail.Send, grant admin consent, and create a client secret. Secrets are stored encrypted and never shown again.",
+      "credentialsHint_resend": "In Resend, create a key with sending access only. Keys are stored encrypted and never shown again.",
+      "useOwn": "Use this sender",
+      "useOwnHint": "Turn off to fall back to the default sender without deleting your settings.",
+      "connect": "Save and connect",
+      "saveChanges": "Save changes",
+      "saving": "Saving...",
+      "saved": "Email settings saved",
+      "savedTestNow": "Saved. Send a test email to confirm it works.",
+      "saveFailed": "Could not save email settings",
+      "remove": "Remove sender",
+      "removeUseDefault": "Remove and use the default",
+      "removed": "Sender removed",
+      "removeFailed": "Could not remove the sender"
     }
   },
   "SignupPage": {
@@ -2347,7 +2441,7 @@
     "titleJoin": "Create account & join",
     "title": "Create account",
     "descJoin": "Verify your email, then accept the invitation to join your team.",
-    "desc": "Get started with CRM Template for WhatsApp",
+    "desc": "Get started with StayLine",
     "fullNameLabel": "Full name",
     "fullNamePlaceholder": "John Doe",
     "emailLabel": "Email",
@@ -2539,7 +2633,7 @@
     "lastMessage": " Last customer message: “{message}”"
   },
   "Metadata": {
-    "description": "Self-hostable CRM template for WhatsApp."
+    "description": "StayLine by StayWise Consulting: WhatsApp CRM for teams."
   },
   "Currency": {
     "USD": "US Dollar",
@@ -2899,7 +2993,8 @@
         "roleInvalid": "'role' must be one of admin, agent, viewer",
         "labelTooLong": "Label must be {max} characters or fewer",
         "createFailed": "Failed to create invitation",
-        "siteUrlMissing": "Invite links need this app's web address. Set NEXT_PUBLIC_SITE_URL and try again."
+        "siteUrlMissing": "Invite links need this app's web address. Set NEXT_PUBLIC_SITE_URL and try again.",
+        "emailInvalid": "Enter a valid email address"
       },
       "members": {
         "loadFailed": "Failed to load members",
@@ -2999,7 +3094,7 @@
     "whatsappConfig": {
       "fetchFailed": "Failed to fetch configuration",
       "noConfig": "No WhatsApp configuration saved yet. Fill in the form and click Save Configuration.",
-      "tokenCorrupted": "The stored access token cannot be decrypted with the current ENCRYPTION_KEY. This usually means the key changed, or it differs between environments (local vs Hostinger vs Vercel). Click \"Reset Configuration\" below, then re-save.",
+      "tokenCorrupted": "The stored access token cannot be decrypted with the current ENCRYPTION_KEY. This usually means the key changed, or it differs between environments (local vs production). Click \"Reset Configuration\" below, then re-save.",
       "credentialsRequired": "access_token and phone_number_id are required",
       "phoneIdDigits": "Phone Number ID must contain only digits — it is the numeric id shown under Meta → WhatsApp → API Setup, not the phone number itself.",
       "wabaIdDigits": "WhatsApp Business Account ID must contain only digits — copy it from Meta → WhatsApp → API Setup.",
@@ -3020,7 +3115,9 @@
     },
     "media": {
       "idRequired": "Media ID is required",
-      "fetchFailed": "Failed to fetch media"
+      "fetchFailed": "Failed to fetch media",
+      "notFound": "This file could not be found, or you don't have access to it.",
+      "pathInvalid": "This file address isn't valid."
     },
     "react": {
       "idEmojiRequired": "message_id and emoji are required",

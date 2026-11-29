@@ -26,6 +26,9 @@ import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
 import { getT } from '@/lib/i18n/translate'
 import { isWithinTimeWindow } from './time-of-day'
+import { pickRoundRobinAssignee } from '@/lib/inbox/round-robin'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { StoredPresence } from '@/lib/presence'
 
 /** Step errors land in automation_logs and are shown on the logs page. */
 const tErr = getT('LibErrors.engine')
@@ -862,15 +865,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
       if (!args.contactId) throw new Error(tErr('needsContact', { step: 'assign_conversation' }))
       let agentId = cfg.agent_id
       if (cfg.mode === 'round_robin') {
-        // Pick any member of the account. The existing implementation
-        // only ever returned the automation's author; preserving that
-        // shape until a real round-robin algorithm replaces it.
-        const { data: profiles } = await db
-          .from('profiles')
-          .select('user_id')
-          .eq('account_id', args.automation.account_id)
-          .limit(1)
-        agentId = profiles?.[0]?.user_id
+        agentId = (await resolveRoundRobinAssignee(db, args.automation.account_id)) ?? undefined
       }
       if (!agentId) return 'no agent resolved'
       await db
@@ -1239,4 +1234,56 @@ async function markPending(id: string, status: 'done' | 'failed' | 'expired') {
     .from('automation_pending_executions')
     .update({ status })
     .eq('id', id)
+}
+
+
+/**
+ * Load the account's team and pick the next assignee: online first,
+ * then fewest open conversations (see lib/inbox/round-robin.ts).
+ */
+export async function resolveRoundRobinAssignee(
+  db: SupabaseClient,
+  accountId: string,
+): Promise<string | null> {
+  const { data: members } = await db
+    .from('profiles')
+    .select('user_id, account_role')
+    .eq('account_id', accountId)
+  const team = (members ?? []).filter(
+    (m): m is { user_id: string; account_role: string } =>
+      typeof m?.user_id === 'string' && typeof m?.account_role === 'string',
+  )
+  if (team.length === 0) return null
+
+  const ids = team.map((m) => m.user_id)
+  const { data: presence } = await db
+    .from('member_presence')
+    .select('user_id, status, last_seen_at')
+    .eq('account_id', accountId)
+    .in('user_id', ids)
+  const presenceById = new Map(
+    (presence ?? []).map((p) => [p.user_id as string, p as { status: StoredPresence; last_seen_at: string }]),
+  )
+
+  const counts = await Promise.all(
+    ids.map(async (id) => {
+      const { count } = await db
+        .from('conversations')
+        .select('id', { count: 'exact', head: true })
+        .eq('account_id', accountId)
+        .eq('assigned_agent_id', id)
+        .in('status', ['open', 'pending'])
+      return count ?? 0
+    }),
+  )
+
+  return pickRoundRobinAssignee(
+    team.map((m, i) => ({
+      userId: m.user_id,
+      role: m.account_role,
+      presence: presenceById.get(m.user_id)?.status,
+      lastSeenAt: presenceById.get(m.user_id)?.last_seen_at ?? null,
+      openConversations: counts[i],
+    })),
+  )
 }

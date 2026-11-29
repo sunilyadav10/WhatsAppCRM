@@ -17,7 +17,7 @@
     "linkInvalid": "No se pudo iniciar sesión con ese enlace. Si estabas confirmando tu correo, es posible que ya esté verificado; inicia sesión abajo. Para restablecer la contraseña, pide un enlace nuevo y ábrelo en el mismo navegador desde el que lo solicitaste."
   },
   "Sidebar": {
-    "title": "Plantilla de CRM para WhatsApp",
+    "title": "StayLine",
     "primaryNav": "Principal",
     "dashboard": "Panel",
     "inbox": "Bandeja de entrada",
@@ -938,7 +938,8 @@
       },
       "errorLoad": "Error al cargar las difusiones",
       "broadcastInProgress": "Difusión en curso",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "scheduledFor": "Programada · {when}"
     },
     "status": {
       "draft": "Borrador",
@@ -1000,7 +1001,9 @@
       "toastResumeStartedCapped": "Enviando a {count} destinatarios en segundo plano. Otros {remaining} necesitarán otra ejecución.",
       "toastResumeFailed": "No se pudo reanudar: {error}",
       "unknownError": "Error desconocido",
-      "unknownContact": "Desconocido"
+      "unknownContact": "Desconocido",
+      "scheduledTitle": "Programada para el {when}",
+      "scheduledHint": "Se enviará automáticamente a esa hora. Elimínala si cambias de opinión."
     },
     "new": {
       "title": "Nueva difusión",
@@ -1018,7 +1021,8 @@
       "toastDraftSaved": "Borrador guardado",
       "broadcastFailed": "Falló la difusión",
       "toastSendTakenOver": "Otro envío tomó el control de esta difusión, así que esta pestaña dejó de enviar. Abre la difusión para seguir su progreso.",
-      "toastSendInterrupted": "El envío se detuvo porque se perdió la conexión con el servidor. Abre la difusión y usa Reanudar envío para enviar a los destinatarios restantes. El botón aparece en un máximo de 5 minutos."
+      "toastSendInterrupted": "El envío se detuvo porque se perdió la conexión con el servidor. Abre la difusión y usa Reanudar envío para enviar a los destinatarios restantes. El botón aparece en un máximo de 5 minutos.",
+      "toastScheduled": "Programada para {when}."
     },
     "wizard": {
       "next": "Siguiente",
@@ -1130,7 +1134,19 @@
         "estimatedReach": "Alcance estimado",
         "language": "Idioma",
         "confirmTitle": "Confirmar difusión",
-        "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer."
+        "confirmDesc": "Estás a punto de enviar esta difusión a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b>. Esta acción no se puede deshacer.",
+        "whenLabel": "¿Cuándo debe enviarse?",
+        "whenNow": "Enviar ahora",
+        "whenNowHint": "Empieza en cuanto confirmes.",
+        "whenLater": "Programar para más tarde",
+        "whenLaterHint": "Elige fecha y hora. Se envía automáticamente.",
+        "scheduleAtLabel": "Fecha y hora",
+        "scheduleHelp": "Usa la zona horaria de tu equipo. Puedes eliminar una difusión programada antes de que empiece.",
+        "scheduleInvalid": "Elige una fecha y hora.",
+        "scheduleTooSoon": "Elige una hora al menos 5 minutos después de ahora.",
+        "scheduleButton": "Programar difusión",
+        "confirmScheduleTitle": "Confirmar programación",
+        "confirmScheduleDesc": "Esta difusión se enviará a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b> el <b>{when}</b>."
       }
     },
     "sending": {
@@ -1718,7 +1734,7 @@
       "dialogTitle": "Invitar a un compañero",
       "networkError": "No se pudo conectar con el servidor. ¿Intentar de nuevo?",
       "fallbackAccountName": "nuestra cuenta de StayLine",
-      "dialogDesc": "Genera un enlace de invitación de un solo uso. Compártelo por WhatsApp, Slack o el canal que prefieras; no se necesita servicio de correo.",
+      "dialogDesc": "Crea un enlace de invitación de un solo uso. Envíalo por correo desde aquí o compártelo por WhatsApp o cualquier canal.",
       "roleLabel": "Rol",
       "validForLabel": "Enlace válido por",
       "days1": "1 día",
@@ -1735,7 +1751,14 @@
       "copied": "Enlace de invitación copiado",
       "clipboardBlocked": "Portapapeles bloqueado: copia el enlace manualmente",
       "whatsappMessage": "Únete a {accountName} en StayLine con este enlace (válido por {expiresInDays} días): {url}",
-      "createFailed": "No se pudo crear la invitación"
+      "createFailed": "No se pudo crear la invitación",
+      "emailLabel": "Correo",
+      "emailPlaceholder": "companero@hotel.com",
+      "emailHint": "Enviaremos la invitación por correo. Déjalo vacío para obtener solo el enlace.",
+      "emailInvalid": "Introduce un correo válido o déjalo vacío",
+      "emailSentTo": "Invitación enviada a {email}. También puedes compartir el enlace de abajo.",
+      "emailNotSent": "No pudimos enviar el correo a {email}. Comparte el enlace de abajo.",
+      "sendInvite": "Enviar invitación"
     },
     "tagsAndFields": {
       "title": "Campos y etiquetas",
@@ -2042,6 +2065,7 @@
       "security": "Acceso y seguridad",
       "appearance": "Apariencia",
       "whatsapp": "WhatsApp",
+      "email": "Correo",
       "templates": "Plantillas",
       "quick-replies": "Respuestas rápidas",
       "fields": "Campos y etiquetas",
@@ -2336,6 +2360,76 @@
       "textPlaceholder": "El texto del mensaje que se insertará",
       "cancel": "Cancelar",
       "save": "Guardar"
+    },
+    "email": {
+      "title": "Correo",
+      "desc": "Elige cómo StayLine envía las invitaciones y los correos de la cuenta, y comprueba que llegan.",
+      "loading": "Cargando ajustes de correo...",
+      "loadFailed": "No se pudieron cargar los ajustes de correo",
+      "adminOnly": "Solo los administradores pueden ver y cambiar los ajustes de correo.",
+      "statusLabel": "Remitente de correo",
+      "state_working": "El correo funciona",
+      "state_broken": "El correo no funciona",
+      "state_unchecked": "Aún sin probar",
+      "state_fallback": "Usando el remitente predeterminado",
+      "state_not_configured": "El correo no está configurado",
+      "desc_working": "La última prueba llegó. Los correos salen por {provider} desde {email}.",
+      "desc_broken": "La última prueba por {provider} falló. Revisa los detalles, corrige los ajustes y vuelve a probar.",
+      "desc_unchecked": "Los correos saldrán por {provider} desde {email}. Envía una prueba para confirmarlo.",
+      "desc_fallback": "No has conectado un remitente propio, así que los correos salen por {provider} desde {email}.",
+      "desc_not_configured": "Las invitaciones se pueden compartir por enlace. Conecta un proveedor abajo para enviarlas por correo.",
+      "sendTest": "Enviar correo de prueba",
+      "sending": "Enviando...",
+      "sender": "Remitente",
+      "lastTested": "Última prueba",
+      "never": "Nunca",
+      "justNow": "ahora mismo",
+      "testSent": "Correo de prueba enviado a {email}. Revisa tu bandeja.",
+      "testBroken": "No se pudo enviar el correo de prueba",
+      "testFailed": "No se pudo hacer la prueba",
+      "networkError": "No se pudo conectar con el servidor. ¿Reintentar?",
+      "ownTitle": "Conecta tu propio remitente",
+      "ownTitleSaved": "Tu remitente",
+      "ownDesc": "Los correos de tu equipo, como las invitaciones, saldrán desde tu propia dirección.",
+      "ownDescFallback": "Opcional. Ahora se usa el remitente predeterminado ({provider}). Conecta el tuyo para enviar desde tu dirección.",
+      "providerLabel": "Proveedor de correo",
+      "provider_ms365": "Microsoft 365",
+      "provider_ms365_hint": "Envía desde un buzón de Outlook o Exchange con una app de Azure.",
+      "provider_resend": "Resend",
+      "provider_resend_hint": "Envía desde tu dominio con una clave API de Resend.",
+      "fromEmail": "Dirección del remitente",
+      "fromEmailPlaceholder": "hola@tuhotel.com",
+      "fromEmailHint_ms365": "Un buzón de tu organización de Microsoft 365. La app de Azure debe poder enviar como él.",
+      "fromEmailHint_resend": "Cualquier dirección de un dominio verificado en Resend.",
+      "fromName": "Nombre del remitente",
+      "fromNamePlaceholder": "Soporte StayLine",
+      "replyTo": "Responder a",
+      "replyToPlaceholder": "soporte@tuhotel.com",
+      "optional": "(opcional)",
+      "credentials": "Credenciales",
+      "savedKeep": "Guardado {value}. Déjalo vacío para conservarlo.",
+      "field_tenantId": "ID de directorio (tenant)",
+      "field_tenantId_placeholder": "00000000-0000-0000-0000-000000000000",
+      "field_clientId": "ID de aplicación (cliente)",
+      "field_clientId_placeholder": "00000000-0000-0000-0000-000000000000",
+      "field_clientSecret": "Secreto de cliente",
+      "field_clientSecret_placeholder": "Pega el valor del secreto",
+      "field_apiKey": "Clave API",
+      "field_apiKey_placeholder": "re_...",
+      "credentialsHint_ms365": "En Azure, registra una app, añade el permiso de aplicación Mail.Send de Microsoft Graph, concede el consentimiento de administrador y crea un secreto. Se guardan cifrados y no se vuelven a mostrar.",
+      "credentialsHint_resend": "En Resend, crea una clave solo con acceso de envío. Se guarda cifrada y no se vuelve a mostrar.",
+      "useOwn": "Usar este remitente",
+      "useOwnHint": "Desactívalo para volver al remitente predeterminado sin borrar tus ajustes.",
+      "connect": "Guardar y conectar",
+      "saveChanges": "Guardar cambios",
+      "saving": "Guardando...",
+      "saved": "Ajustes de correo guardados",
+      "savedTestNow": "Guardado. Envía un correo de prueba para confirmarlo.",
+      "saveFailed": "No se pudieron guardar los ajustes",
+      "remove": "Quitar remitente",
+      "removeUseDefault": "Quitar y usar el predeterminado",
+      "removed": "Remitente quitado",
+      "removeFailed": "No se pudo quitar el remitente"
     }
   },
   "SignupPage": {
@@ -2347,7 +2441,7 @@
     "titleJoin": "Crear cuenta y unirse",
     "title": "Crear cuenta",
     "descJoin": "Verifica tu correo y luego acepta la invitación para unirte a tu equipo.",
-    "desc": "Empieza a usar la Plantilla de CRM para WhatsApp",
+    "desc": "Empieza con StayLine",
     "fullNameLabel": "Nombre completo",
     "fullNamePlaceholder": "Juan Pérez",
     "emailLabel": "Correo electrónico",
@@ -2539,7 +2633,7 @@
     "lastMessage": " Último mensaje del cliente: “{message}”"
   },
   "Metadata": {
-    "description": "Plantilla de CRM para WhatsApp que puedes alojar tú mismo."
+    "description": "StayLine de StayWise Consulting: CRM de WhatsApp para equipos."
   },
   "Currency": {
     "USD": "Dólar estadounidense",
@@ -2899,7 +2993,8 @@
         "roleInvalid": "El rol debe ser admin, agent o viewer",
         "labelTooLong": "La etiqueta debe tener {max} caracteres o menos",
         "createFailed": "Error al crear la invitación",
-        "siteUrlMissing": "Los enlaces de invitación necesitan la dirección web de esta aplicación. Configura NEXT_PUBLIC_SITE_URL e inténtalo de nuevo."
+        "siteUrlMissing": "Los enlaces de invitación necesitan la dirección web de esta aplicación. Configura NEXT_PUBLIC_SITE_URL e inténtalo de nuevo.",
+        "emailInvalid": "Introduce un correo válido"
       },
       "members": {
         "loadFailed": "Error al cargar los miembros",
@@ -2999,7 +3094,7 @@
     "whatsappConfig": {
       "fetchFailed": "Error al obtener la configuración",
       "noConfig": "Aún no hay ninguna configuración de WhatsApp guardada. Completa el formulario y haz clic en Guardar configuración.",
-      "tokenCorrupted": "El token de acceso guardado no se puede descifrar con la ENCRYPTION_KEY actual. Normalmente significa que la clave cambió o que es distinta entre entornos (local vs Hostinger vs Vercel). Haz clic en \"Restablecer configuración\" abajo y vuelve a guardar.",
+      "tokenCorrupted": "El token de acceso guardado no se puede descifrar con la ENCRYPTION_KEY actual. Normalmente significa que la clave cambió o que es distinta entre entornos (local vs production). Haz clic en \"Restablecer configuración\" abajo y vuelve a guardar.",
       "credentialsRequired": "access_token y phone_number_id son obligatorios",
       "phoneIdDigits": "El Phone Number ID debe contener solo dígitos: es el ID numérico que aparece en Meta → WhatsApp → API Setup, no el número de teléfono en sí.",
       "wabaIdDigits": "El WhatsApp Business Account ID debe contener solo dígitos: cópialo de Meta → WhatsApp → API Setup.",
@@ -3020,7 +3115,9 @@
     },
     "media": {
       "idRequired": "El ID del archivo multimedia es obligatorio",
-      "fetchFailed": "Error al obtener el archivo multimedia"
+      "fetchFailed": "Error al obtener el archivo multimedia",
+      "notFound": "No se encontró este archivo o no tienes acceso a él.",
+      "pathInvalid": "La dirección de este archivo no es válida."
     },
     "react": {
       "idEmojiRequired": "message_id y emoji son obligatorios",

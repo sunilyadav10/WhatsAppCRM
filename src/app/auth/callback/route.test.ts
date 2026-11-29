@@ -7,6 +7,15 @@ const mocks = vi.hoisted(() => ({
   exchangeCodeForSession: vi.fn(),
   verifyOtp: vi.fn(),
   createClient: vi.fn(),
+  after: vi.fn(),
+  sendWelcomeEmailOnce: vi.fn(),
+}));
+
+vi.mock('next/server', () => ({ after: mocks.after }));
+vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => ({}) }));
+vi.mock('@/lib/email/welcome', () => ({
+  publicBaseUrl: () => 'https://app.example.com',
+  sendWelcomeEmailOnce: mocks.sendWelcomeEmailOnce,
 }));
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -29,6 +38,37 @@ beforeEach(() => {
     },
   });
   vi.spyOn(console, 'warn').mockImplementation(() => {});
+  mocks.after.mockReset();
+  mocks.sendWelcomeEmailOnce.mockReset();
+  vi.unstubAllEnvs();
+});
+
+describe('welcome email', () => {
+  it('queues the one-time welcome after a successful exchange', async () => {
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'service');
+    mocks.exchangeCodeForSession.mockResolvedValue({
+      data: { user: { id: 'u1', email: 'sara@hotel.com', user_metadata: { full_name: 'Sara' } } },
+      error: null,
+    });
+
+    const res = await GET(request('code=abc'));
+    expect(res.headers.get('location')).toBe('/dashboard');
+    expect(mocks.after).toHaveBeenCalledTimes(1);
+
+    await mocks.after.mock.calls[0][0]();
+    expect(mocks.sendWelcomeEmailOnce).toHaveBeenCalledWith(
+      {},
+      { userId: 'u1', email: 'sara@hotel.com', name: 'Sara' },
+      'https://app.example.com',
+    );
+  });
+
+  it('skips the welcome when the exchange fails', async () => {
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'service');
+    mocks.exchangeCodeForSession.mockResolvedValue({ data: null, error: { message: 'bad' } });
+    await GET(request('code=abc'));
+    expect(mocks.after).not.toHaveBeenCalled();
+  });
 });
 
 describe('GET /auth/callback', () => {

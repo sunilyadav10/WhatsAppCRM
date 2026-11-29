@@ -14,6 +14,8 @@ const tablesWithoutDomainData = new Set([
   "account_invitations",
   "member_presence",
   "pending_message_statuses",
+  // Sender settings only (no customer data); cascades with the account.
+  "email_provider_configs",
 ]);
 
 function accountScopedTables(): Set<string> {
