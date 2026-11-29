@@ -13,6 +13,7 @@ import { SecurityPanel } from '@/components/settings/security-panel';
 import { AppearancePanel } from '@/components/settings/appearance-panel';
 import { WhatsAppConfig } from '@/components/settings/whatsapp-config';
 import { ShareNumberCard } from '@/components/settings/share-number-card';
+import { BusinessProfileCard } from '@/components/settings/business-profile-card';
 import { EmailProviderSettings } from '@/components/settings/email-provider-settings';
 import { TemplateManager } from '@/components/settings/template-manager';
 import { QuickRepliesManager } from '@/components/settings/quick-replies-manager';
@@ -80,6 +81,7 @@ function SettingsPageInner() {
     whatsapp: (
       <>
         <WhatsAppConfig />
+        <BusinessProfileCard />
         <ShareNumberCard />
       </>
     ),
