@@ -28,16 +28,28 @@ export interface AssigneeCandidate {
 
 const CAN_REPLY = new Set(["owner", "admin", "agent"]);
 
+export interface PickOptions {
+  /** Only these user ids take part (auto-assignment pool). */
+  pool?: readonly string[] | null;
+  /** Return null instead of falling back to people who are away. */
+  onlineOnly?: boolean;
+}
+
 export function pickRoundRobinAssignee(
   candidates: readonly AssigneeCandidate[],
   now: number = Date.now(),
+  options: PickOptions = {},
 ): string | null {
-  const eligible = candidates.filter((c) => CAN_REPLY.has(c.role));
+  const inPool = options.pool && options.pool.length > 0 ? new Set(options.pool) : null;
+  const eligible = candidates.filter(
+    (c) => CAN_REPLY.has(c.role) && (!inPool || inPool.has(c.userId)),
+  );
   if (eligible.length === 0) return null;
 
   const online = eligible.filter(
     (c) => derivePresence(c.presence, c.lastSeenAt, now) === "online",
   );
+  if (options.onlineOnly && online.length === 0) return null;
   const pool = online.length > 0 ? online : eligible;
 
   const lastAssigned = (c: AssigneeCandidate) => {

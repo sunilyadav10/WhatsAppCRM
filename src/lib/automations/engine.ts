@@ -27,7 +27,7 @@ import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
 import { getT } from '@/lib/i18n/translate'
 import { isWithinTimeWindow } from './time-of-day'
 import { isOpenAt, parseBusinessHours } from '@/lib/business-hours'
-import { pickRoundRobinAssignee } from '@/lib/inbox/round-robin'
+import { pickRoundRobinAssignee, type PickOptions } from '@/lib/inbox/round-robin'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { StoredPresence } from '@/lib/presence'
 
@@ -1397,6 +1397,7 @@ async function markPending(id: string, status: 'done' | 'failed' | 'expired') {
 export async function resolveRoundRobinAssignee(
   db: SupabaseClient,
   accountId: string,
+  options: PickOptions = {},
 ): Promise<string | null> {
   const { data: members } = await db
     .from('profiles')
@@ -1438,5 +1439,7 @@ export async function resolveRoundRobinAssignee(
       lastSeenAt: presenceById.get(m.user_id)?.last_seen_at ?? null,
       openConversations: counts[i],
     })),
+    Date.now(),
+    options,
   )
 }

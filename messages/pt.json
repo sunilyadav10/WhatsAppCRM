@@ -44,7 +44,8 @@
     "menuSignOut": "Sair",
     "navGroupFrontDesk": "Recepção",
     "navGroupGrowth": "Vendas e divulgação",
-    "navGroupAutomation": "Automação"
+    "navGroupAutomation": "Automação",
+    "reports": "Relatório da equipe"
   },
   "Header": {
     "dashboard": "Painel",
@@ -2398,6 +2399,24 @@
           "sat": "Sábado",
           "sun": "Domingo"
         }
+      },
+      "autoAssign": {
+        "title": "Atribuição automática",
+        "description": "Dê um responsável a cada conversa nova na hora, para que nenhum cliente espere numa conversa sem ninguém.",
+        "enabled": "Atribuir conversas novas automaticamente",
+        "enabledHint": "Quando um cliente escreve numa conversa aberta sem responsável, ela vai para um colega online e, se não houver, para quem tem menos conversas abertas.",
+        "pool": "Quem recebe conversas",
+        "unnamed": "Colega sem nome",
+        "poolRequired": "Escolha pelo menos um colega.",
+        "onlineOnly": "Só quando alguém estiver online",
+        "onlineOnlyHint": "Se ninguém da lista estiver online, deixe a conversa sem atribuição em vez de passá-la a alguém ausente.",
+        "aiNote": "Se a resposta automática por IA estiver ativa, a IA responde primeiro e atribui a conversa ao transferir.",
+        "adminOnlyHint": "Só administradores podem alterar a atribuição automática.",
+        "save": "Salvar",
+        "saving": "Salvando...",
+        "saveSuccess": "Atribuição automática salva",
+        "saveFailed": "Não foi possível salvar a atribuição automática",
+        "loadFailed": "Não foi possível carregar a atribuição automática"
       }
     },
     "aiConfig": {
@@ -3334,5 +3353,39 @@
     "assign": {
       "invalidAgent": "agent_id deve ser um id de usuário ou null"
     }
+  },
+  "Reports": {
+    "title": "Relatório da equipe",
+    "subtitle": "Com que rapidez cada colega responde e quantas conversas atende.",
+    "rangeLabel": "Período",
+    "range": {
+      "1": "Hoje",
+      "7": "7 dias",
+      "30": "30 dias",
+      "90": "90 dias"
+    },
+    "export": "Exportar CSV",
+    "exportFailed": "Não foi possível exportar o relatório",
+    "loadFailed": "Não foi possível carregar o relatório da equipe",
+    "stats": {
+      "assigned": "Conversas atribuídas",
+      "handled": "Conversas respondidas",
+      "replies": "Mensagens de clientes respondidas",
+      "unassigned": "Conversas abertas sem responsável agora"
+    },
+    "cols": {
+      "teammate": "Colega",
+      "assigned": "Atribuídas",
+      "handled": "Conversas respondidas",
+      "replies": "Respostas",
+      "median": "Tempo típico de resposta",
+      "p90": "9 em 10 respondidas em",
+      "withinTarget": "Em {minutes} min",
+      "openNow": "Abertas agora"
+    },
+    "empty": "Ainda não há colegas que possam responder.",
+    "unnamed": "Colega sem nome",
+    "footnote": "O tempo de resposta conta da primeira mensagem sem resposta do cliente até a próxima resposta de uma pessoa. A meta ({minutes} min) é definida em Configurações > Caixa de entrada. Atribuídas contam desde que este relatório foi adicionado.",
+    "settingsLink": "Meta de resposta e atribuição automática"
   }
 }
