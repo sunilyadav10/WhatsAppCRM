@@ -77,3 +77,15 @@ export function welcomeEmail(input: WelcomeInput): RenderedEmail {
     logoUrl: logoUrlFor(input.baseUrl),
   });
 }
+
+export function testEmail(input: { providerLabel: string; baseUrl?: string | null }): RenderedEmail {
+  return render(`${BRAND.name} test email`, {
+    preheader: `Your email sender is working.`,
+    heading: 'Your email sender is working',
+    paragraphs: [
+      `This test was sent through ${input.providerLabel}. Team invites and account emails from ${BRAND.name} will arrive like this one.`,
+    ],
+    footnote: `You received this because someone pressed "Send test email" in ${BRAND.name} Settings.`,
+    logoUrl: logoUrlFor(input.baseUrl),
+  });
+}

@@ -1,26 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { emailConfigured, isValidEmail, sendEmail } from './send';
+import { isValidEmail, sendEmail } from './send';
+import type { EmailProvider } from './providers/types';
 
 const EMAIL = { subject: 'Hi', html: '<p>Hi</p>', text: 'Hi' };
-const ENV = {
-  RESEND_API_KEY: 're_test',
-  EMAIL_FROM: 'StayLine <no-reply@example.com>',
-  EMAIL_REPLY_TO: 'help@example.com',
-};
 
-function okFetch(body: unknown = { id: 'em_1' }, status = 200) {
-  return vi.fn(async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
+function fakeProvider(result: Awaited<ReturnType<EmailProvider['send']>>): EmailProvider {
+  return {
+    kind: 'resend',
+    sender: { fromEmail: 'no-reply@example.com', fromName: null, replyTo: null },
+    send: vi.fn(async () => result),
+  };
 }
-
-describe('emailConfigured', () => {
-  it('needs both key and sender', () => {
-    expect(emailConfigured(ENV)).toBe(true);
-    expect(emailConfigured({ RESEND_API_KEY: 're_x' })).toBe(false);
-    expect(emailConfigured({ EMAIL_FROM: 'a@b.co' })).toBe(false);
-    expect(emailConfigured({ RESEND_API_KEY: ' ', EMAIL_FROM: 'a@b.co' })).toBe(false);
-  });
-});
 
 describe('isValidEmail', () => {
   it('accepts normal addresses and rejects junk or header injection', () => {
@@ -36,52 +27,32 @@ describe('isValidEmail', () => {
 });
 
 describe('sendEmail', () => {
-  it('skips without config and never calls the network', async () => {
-    const fetchImpl = okFetch();
-    const res = await sendEmail('a@b.co', EMAIL, { env: {}, fetchImpl });
-    expect(res).toEqual({ status: 'skipped', reason: 'not_configured' });
-    expect(fetchImpl).not.toHaveBeenCalled();
-  });
-
-  it('skips an invalid recipient', async () => {
-    const fetchImpl = okFetch();
-    const res = await sendEmail('nope', EMAIL, { env: ENV, fetchImpl });
-    expect(res).toEqual({ status: 'skipped', reason: 'invalid_recipient' });
-    expect(fetchImpl).not.toHaveBeenCalled();
-  });
-
-  it('posts to Resend with auth, sender and reply-to', async () => {
-    const fetchImpl = okFetch();
-    const res = await sendEmail('a@b.co', EMAIL, { env: ENV, fetchImpl });
-    expect(res).toEqual({ status: 'sent', id: 'em_1' });
-    const [url, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
-    expect(url).toBe('https://api.resend.com/emails');
-    expect(init.headers.Authorization).toBe('Bearer re_test');
-    expect(JSON.parse(init.body)).toEqual({
-      from: ENV.EMAIL_FROM,
-      to: ['a@b.co'],
-      subject: 'Hi',
-      html: '<p>Hi</p>',
-      text: 'Hi',
-      reply_to: 'help@example.com',
+  it('skips when no provider is set up', async () => {
+    expect(await sendEmail('a@b.co', EMAIL, { provider: null })).toEqual({
+      status: 'skipped',
+      reason: 'not_configured',
     });
   });
 
-  it('reports provider errors without throwing', async () => {
-    const fetchImpl = okFetch({ message: 'Domain not verified' }, 403);
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const res = await sendEmail('a@b.co', EMAIL, { env: ENV, fetchImpl });
-    expect(res).toEqual({ status: 'failed', error: 'Domain not verified' });
-    spy.mockRestore();
+  it('skips an invalid recipient without calling the provider', async () => {
+    const p = fakeProvider({ status: 'sent', id: '1' });
+    expect(await sendEmail('nope', EMAIL, { provider: p })).toEqual({
+      status: 'skipped',
+      reason: 'invalid_recipient',
+    });
+    expect(p.send).not.toHaveBeenCalled();
   });
 
-  it('reports network errors without throwing', async () => {
-    const fetchImpl = vi.fn(async () => {
-      throw new Error('ECONNRESET');
-    }) as unknown as typeof fetch;
+  it('hands the message to the provider', async () => {
+    const p = fakeProvider({ status: 'sent', id: 'em_1' });
+    expect(await sendEmail('a@b.co', EMAIL, { provider: p })).toEqual({ status: 'sent', id: 'em_1' });
+    expect(p.send).toHaveBeenCalledWith({ to: 'a@b.co', ...EMAIL });
+  });
+
+  it('passes failures through without throwing', async () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const res = await sendEmail('a@b.co', EMAIL, { env: ENV, fetchImpl });
-    expect(res).toEqual({ status: 'failed', error: 'ECONNRESET' });
+    const p = fakeProvider({ status: 'failed', error: 'nope' });
+    expect(await sendEmail('a@b.co', EMAIL, { provider: p })).toEqual({ status: 'failed', error: 'nope' });
     spy.mockRestore();
   });
 });

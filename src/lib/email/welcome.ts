@@ -11,7 +11,9 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { emailConfigured, sendEmail, type SendEmailResult } from './send';
+import { resolveEmailProvider } from './config';
+import { sendEmail, type SendEmailResult } from './send';
+import type { EmailProvider } from './providers/types';
 import { welcomeEmail } from './templates';
 
 export interface WelcomeTarget {
@@ -24,11 +26,12 @@ export async function sendWelcomeEmailOnce(
   db: SupabaseClient,
   target: WelcomeTarget,
   baseUrl: string,
-  send: typeof sendEmail = sendEmail,
+  provider: EmailProvider | null | undefined = undefined,
 ): Promise<SendEmailResult | { status: 'already_sent' }> {
-  // Check config first so an unconfigured deployment doesn't burn the
-  // claim and then never welcome anyone once email is set up.
-  if (!emailConfigured()) return { status: 'skipped', reason: 'not_configured' };
+  // Resolve first so an unconfigured deployment doesn't burn the claim
+  // and then never welcome anyone once email is set up.
+  const sender = provider === undefined ? await resolveEmailProvider() : provider;
+  if (!sender) return { status: 'skipped', reason: 'not_configured' };
   if (!target.email) return { status: 'skipped', reason: 'invalid_recipient' };
 
   const { data, error } = await db
@@ -45,13 +48,14 @@ export async function sendWelcomeEmailOnce(
   if (!Array.isArray(data) || data.length === 0) return { status: 'already_sent' };
 
   const base = baseUrl.replace(/\/+$/, '');
-  const result = await send(
+  const result = await sendEmail(
     target.email,
     welcomeEmail({
       name: target.name ?? (data[0].full_name as string | null) ?? null,
       dashboardUrl: `${base}/dashboard`,
       baseUrl: base,
     }),
+    { provider: sender },
   );
 
   if (result.status === 'failed') {

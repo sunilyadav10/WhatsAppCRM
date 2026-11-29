@@ -298,6 +298,7 @@ export async function POST(request: Request) {
           expiresInDays: expiryDays,
           baseUrl,
         }),
+        { db: ctx.supabase, accountId: ctx.accountId },
       );
       emailSent = result.status === "sent";
     }
