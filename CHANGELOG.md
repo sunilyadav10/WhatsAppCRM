@@ -10,10 +10,17 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 > **Migration required:** apply, in order, after deploying the code:
 > `062_chat_media_private.sql`, `063_broadcast_scheduling.sql`,
-> `064_welcome_email.sql`, `065_email_provider.sql`.
+> `064_welcome_email.sql`, `065_email_provider.sql`,
+> `066_contact_consent.sql`.
 
 ### Added
 
+- **Opt-out and opt-in.** A customer who replies STOP (or another
+  opt-out word) is confirmed and skipped by every broadcast; START
+  brings them back. Agents can mark a contact opted out from the inbox
+  or contact page, the broadcast wizard shows how many will be skipped,
+  and the words and replies are editable in **Settings > Inbox**. The
+  public API exposes `opted_out` on contacts. Guide: `docs/opt-out.md`.
 - **Email sender.** Invite, welcome, sign-up, password reset, magic
   link and email change emails in the StayLine design, sent through
   Microsoft 365 (Azure app) or Resend. New **Settings > Email** card

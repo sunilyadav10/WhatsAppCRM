@@ -23,6 +23,8 @@ import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
+import { handleInboundConsent } from '@/lib/consent/apply'
+import { engineSendText } from '@/lib/flows/meta-send'
 import {
   applyBroadcastRecipientStatus,
   flagBroadcastReply,
@@ -847,7 +849,36 @@ async function processMessage(
   // no active flows take the runner's early-exit "no_match" path
   // basically for free (one indexed SELECT for the active run).
   // ============================================================
-  const flowResult = await dispatchInboundToFlows({
+  // ============================================================
+  // Opt-out / opt-in keywords (STOP, START, ...). A whole-message
+  // keyword updates the contact's consent, sends the confirmation and
+  // counts as consumed: no flow, content automation or AI reply should
+  // answer a STOP. Relationship triggers below still fire.
+  // ============================================================
+  const consentAction =
+    message.type === 'text' && !interactiveReplyId
+      ? await handleInboundConsent({
+          db: supabaseAdmin(),
+          accountId,
+          contactId: contactRecord.id,
+          text: contentText ?? message.text?.body,
+          reply: (text) =>
+            engineSendText({
+              accountId,
+              userId: configOwnerUserId,
+              conversationId: conversation.id,
+              contactId: contactRecord.id,
+              text,
+            }),
+        }).catch((err) => {
+          console.error('[webhook] consent keyword handling failed:', err)
+          return null
+        })
+      : null
+
+  const flowResult = consentAction
+    ? { consumed: true }
+    : await dispatchInboundToFlows({
     accountId,
     userId: configOwnerUserId,
     contactId: contactRecord.id,

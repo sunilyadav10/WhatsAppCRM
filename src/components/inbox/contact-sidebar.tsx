@@ -36,6 +36,7 @@ import { getDateLocale } from "@/i18n/date-locale";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
 import { addContactTag, deleteContactTag } from "@/lib/contacts/tag-api";
 import { AiSummaryPanel } from "./ai-assist";
+import { ConsentControl } from "@/components/contacts/consent-control";
 
 interface ContactSidebarProps {
   contact: Contact | null;
@@ -225,6 +226,13 @@ export function ContactSidebar({ contact, conversationId = null }: ContactSideba
               </div>
             )}
           </div>
+
+          <ConsentControl
+            className="mt-2"
+            contactId={contact.id}
+            value={contact}
+            canEdit={canManageContactTags}
+          />
 
           {/* Divider */}
           <div className="my-4 border-t border-border" />

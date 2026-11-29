@@ -795,6 +795,24 @@
       "toastRenameFailed": "Could not rename field.",
       "toastDeleteFailed": "Could not delete field.",
       "toastDeleted": "Deleted \"{name}\"."
+    },
+    "consent": {
+      "subscribed": "Receives broadcasts",
+      "subscribedHint": "Marketing messages reach this contact.",
+      "optedOut": "Opted out of broadcasts",
+      "optedOutDetail": "Since {date}, {source}. Replies in this chat still work.",
+      "optedOutHint": "Broadcasts skip this contact. Replies in this chat still work.",
+      "markOptedOut": "Mark opted out",
+      "resubscribe": "Resubscribe",
+      "optedOutToast": "Contact opted out of broadcasts",
+      "optedInToast": "Contact will receive broadcasts again",
+      "saveFailed": "Couldn't update marketing consent",
+      "source": {
+        "keyword": "by replying with a keyword",
+        "agent": "set by an agent",
+        "api": "set through the API",
+        "import": "from an import"
+      }
     }
   },
   "Pipelines": {
@@ -1073,7 +1091,8 @@
         "audienceSummary": "Audience Summary",
         "calculating": "Calculating…",
         "estimatedRecipients": "estimated recipients",
-        "selectTypeForEstimate": "Select an audience type to see the estimate."
+        "selectTypeForEstimate": "Select an audience type to see the estimate.",
+        "optedOutSkipped": "{count, plural, one {# opted out, will be skipped} other {# opted out, will be skipped}}"
       },
       "personalize": {
         "title": "Personalize Variables",
@@ -2253,7 +2272,7 @@
     },
     "inbox": {
       "title": "Inbox",
-      "description": "How the dashboard measures your team's reply times.",
+      "description": "Reply time targets, and how customers opt out of marketing messages.",
       "replyTarget": "Reply time target",
       "replyTargetDesc": "The dashboard flags conversations that wait longer than this for a first reply, and compares your median reply time with it.",
       "minutesLabel": "Minutes",
@@ -2264,7 +2283,29 @@
       "saving": "Saving...",
       "saveFailed": "Couldn't save the reply time target",
       "saveSuccess": "Reply time target updated",
-      "loadFailed": "Couldn't load the reply time target"
+      "loadFailed": "Couldn't load the reply time target",
+      "consent": {
+        "title": "Opt-out keywords",
+        "description": "When a customer sends one of these words on its own, StayLine stops broadcasts to them and confirms. Agents can still reply to them in the inbox.",
+        "enabled": "Handle opt-out and opt-in keywords",
+        "enabledHint": "Turn off if another system handles opt-outs for you.",
+        "optOutKeywords": "Opt-out words",
+        "optInKeywords": "Opt-in words",
+        "keywordsHint": "Separate with commas. Matching ignores case and only counts when the message is just the word. Up to {max} words each.",
+        "overlap": "These words are in both lists: {words}",
+        "optOutRequired": "Add at least one opt-out word.",
+        "optOutReply": "Opt-out confirmation",
+        "optInReply": "Opt-in confirmation",
+        "optOutReplyPlaceholder": "You won't receive promotional messages from us any more. Reply START if you change your mind. You can still message us here any time.",
+        "optInReplyPlaceholder": "You're subscribed again. Reply STOP any time to stop promotional messages.",
+        "replyHint": "Leave blank to send the default shown.",
+        "adminOnlyHint": "Only account admins can change these settings.",
+        "save": "Save",
+        "saving": "Saving...",
+        "saveFailed": "Couldn't save the opt-out settings",
+        "saveSuccess": "Opt-out settings updated",
+        "loadFailed": "Couldn't load the opt-out settings"
+      }
     },
     "aiConfig": {
       "title": "Agent setup",
@@ -3089,7 +3130,8 @@
       "recipientsRequired": "Provide either `recipients` (preferred) or `phone_numbers` — must be a non-empty array",
       "templateNameRequired": "template_name is required",
       "templateMalformed": "Template row is malformed locally — run \"Sync from Meta\" in Settings to repair it before broadcasting.",
-      "invalidPhoneFormat": "Invalid phone number format"
+      "invalidPhoneFormat": "Invalid phone number format",
+      "optedOut": "Opted out of marketing messages"
     },
     "whatsappConfig": {
       "fetchFailed": "Failed to fetch configuration",
@@ -3159,6 +3201,12 @@
       "submitFailed": "Failed to submit template.",
       "metaApiStatus": "Meta API error: {status}",
       "syncFailed": "Failed to sync templates"
+    },
+    "consent": {
+      "optOutReply": "You won't receive promotional messages from us any more. Reply START if you change your mind. You can still message us here any time.",
+      "optInReply": "You're subscribed again. Reply STOP any time to stop promotional messages.",
+      "invalidAction": "Action must be opt_out or opt_in.",
+      "contactNotFound": "Contact not found."
     }
   }
 }

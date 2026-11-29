@@ -795,6 +795,24 @@
       "toastRenameFailed": "No se pudo renombrar el campo.",
       "toastDeleteFailed": "No se pudo eliminar el campo.",
       "toastDeleted": "\"{name}\" eliminado."
+    },
+    "consent": {
+      "subscribed": "Recibe difusiones",
+      "subscribedHint": "Los mensajes de marketing llegan a este contacto.",
+      "optedOut": "Dado de baja de las difusiones",
+      "optedOutDetail": "Desde el {date}, {source}. Las respuestas en este chat siguen funcionando.",
+      "optedOutHint": "Las difusiones omiten este contacto. Las respuestas en este chat siguen funcionando.",
+      "markOptedOut": "Dar de baja",
+      "resubscribe": "Volver a suscribir",
+      "optedOutToast": "Contacto dado de baja de las difusiones",
+      "optedInToast": "El contacto volverá a recibir difusiones",
+      "saveFailed": "No se pudo actualizar el consentimiento de marketing",
+      "source": {
+        "keyword": "al responder con una palabra clave",
+        "agent": "por un agente",
+        "api": "a través de la API",
+        "import": "desde una importación"
+      }
     }
   },
   "Pipelines": {
@@ -1073,7 +1091,8 @@
         "audienceSummary": "Resumen de la audiencia",
         "calculating": "Calculando…",
         "estimatedRecipients": "destinatarios estimados",
-        "selectTypeForEstimate": "Selecciona un tipo de audiencia para ver la estimación."
+        "selectTypeForEstimate": "Selecciona un tipo de audiencia para ver la estimación.",
+        "optedOutSkipped": "{count, plural, one {# dado de baja, se omitirá} other {# dados de baja, se omitirán}}"
       },
       "personalize": {
         "title": "Personalizar variables",
@@ -2253,7 +2272,7 @@
     },
     "inbox": {
       "title": "Bandeja de entrada",
-      "description": "Cómo mide el panel los tiempos de respuesta de tu equipo.",
+      "description": "Objetivos de tiempo de respuesta y cómo los clientes se dan de baja de los mensajes de marketing.",
       "replyTarget": "Objetivo de tiempo de respuesta",
       "replyTargetDesc": "El panel marca las conversaciones que esperan más que esto una primera respuesta y compara con él tu mediana de respuesta.",
       "minutesLabel": "Minutos",
@@ -2264,7 +2283,29 @@
       "saving": "Guardando...",
       "saveFailed": "No se pudo guardar el objetivo de tiempo de respuesta",
       "saveSuccess": "Objetivo de tiempo de respuesta actualizado",
-      "loadFailed": "No se pudo cargar el objetivo de tiempo de respuesta"
+      "loadFailed": "No se pudo cargar el objetivo de tiempo de respuesta",
+      "consent": {
+        "title": "Palabras de baja",
+        "description": "Cuando un cliente envía solo una de estas palabras, StayLine deja de enviarle difusiones y se lo confirma. Los agentes pueden seguir respondiéndole en la bandeja.",
+        "enabled": "Gestionar palabras de baja y alta",
+        "enabledHint": "Desactívalo si otro sistema gestiona las bajas por ti.",
+        "optOutKeywords": "Palabras de baja",
+        "optInKeywords": "Palabras de alta",
+        "keywordsHint": "Separa con comas. No distingue mayúsculas y solo cuenta si el mensaje es únicamente la palabra. Hasta {max} palabras por lista.",
+        "overlap": "Estas palabras están en ambas listas: {words}",
+        "optOutRequired": "Añade al menos una palabra de baja.",
+        "optOutReply": "Confirmación de baja",
+        "optInReply": "Confirmación de alta",
+        "optOutReplyPlaceholder": "Ya no recibirás mensajes promocionales nuestros. Responde START si cambias de opinión. Puedes seguir escribiéndonos aquí cuando quieras.",
+        "optInReplyPlaceholder": "Te has vuelto a suscribir. Responde STOP en cualquier momento para dejar de recibir mensajes promocionales.",
+        "replyHint": "Déjalo en blanco para enviar el texto predeterminado.",
+        "adminOnlyHint": "Solo los administradores de la cuenta pueden cambiar estos ajustes.",
+        "save": "Guardar",
+        "saving": "Guardando...",
+        "saveFailed": "No se pudieron guardar los ajustes de baja",
+        "saveSuccess": "Ajustes de baja actualizados",
+        "loadFailed": "No se pudieron cargar los ajustes de baja"
+      }
     },
     "aiConfig": {
       "title": "Configuración del agente",
@@ -3089,7 +3130,8 @@
       "recipientsRequired": "Proporciona `recipients` (preferido) o `phone_numbers`; debe ser una lista no vacía",
       "templateNameRequired": "El nombre de la plantilla es obligatorio",
       "templateMalformed": "El registro local de la plantilla está dañado: usa \"Sincronizar desde Meta\" en Configuración para repararlo antes de enviar la difusión.",
-      "invalidPhoneFormat": "Formato de número de teléfono no válido"
+      "invalidPhoneFormat": "Formato de número de teléfono no válido",
+      "optedOut": "Se dio de baja de los mensajes promocionales"
     },
     "whatsappConfig": {
       "fetchFailed": "Error al obtener la configuración",
@@ -3159,6 +3201,12 @@
       "submitFailed": "Error al enviar la plantilla.",
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
+    },
+    "consent": {
+      "optOutReply": "Ya no recibirás mensajes promocionales nuestros. Responde ALTA si cambias de opinión. Puedes seguir escribiéndonos aquí cuando quieras.",
+      "optInReply": "Te has vuelto a suscribir. Responde BAJA en cualquier momento para dejar de recibir promociones.",
+      "invalidAction": "La acción debe ser opt_out u opt_in.",
+      "contactNotFound": "Contacto no encontrado."
     }
   }
 }
