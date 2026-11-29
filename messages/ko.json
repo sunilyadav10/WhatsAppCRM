@@ -333,7 +333,8 @@
   },
   "Inbox": {
     "page": {
-      "whatsappNotConnected": "WhatsApp®이 연결되어 있지 않습니다. 설정으로 이동해 계정을 연결하세요."
+      "whatsappNotConnected": "WhatsApp®이 연결되어 있지 않습니다. 설정으로 이동해 계정을 연결하세요.",
+      "newChat": "새 채팅"
     },
     "conversationList": {
       "searchPlaceholder": "대화 검색...",
@@ -575,6 +576,20 @@
       "resumed": "AI가 재개되었습니다.",
       "updateError": "AI 어시스턴트를 업데이트하지 못했습니다.",
       "networkError": "서버에 연결할 수 없습니다."
+    },
+    "newChat": {
+      "title": "새 채팅",
+      "description": "연락처를 찾거나 +와 국가 번호로 새 번호를 입력하세요.",
+      "searchPlaceholder": "이름 또는 번호, 예: +82 10 1234 5678",
+      "searching": "검색 중...",
+      "noMatches": "일치하는 연락처가 없습니다. 전체 번호를 입력해 새 채팅을 시작하세요.",
+      "newNumber": "+{phone}와 채팅 시작",
+      "newNumberInvalid": "새 번호로 채팅하려면 +와 국가 번호를 추가하세요.",
+      "nameLabel": "이름 (선택)",
+      "namePlaceholder": "고객 이름",
+      "startChat": "채팅 시작",
+      "cancel": "취소",
+      "failed": "채팅을 시작하지 못했습니다"
     }
   },
   "Contacts": {
@@ -2272,7 +2287,7 @@
     },
     "inbox": {
       "title": "인박스",
-      "description": "답장 시간 목표와 고객이 마케팅 메시지 수신을 거부하는 방법입니다.",
+      "description": "답장 시간 목표, 영업시간과 부재 메시지, 그리고 고객의 마케팅 수신 거부 방법입니다.",
       "replyTarget": "답장 시간 목표",
       "replyTargetDesc": "첫 답장을 이 시간보다 오래 기다린 대화를 대시보드에 표시하고, 답장 중앙값을 이 목표와 비교합니다.",
       "minutesLabel": "분",
@@ -2305,6 +2320,40 @@
         "saveFailed": "수신 거부 설정을 저장하지 못했습니다",
         "saveSuccess": "수신 거부 설정이 업데이트되었습니다",
         "loadFailed": "수신 거부 설정을 불러오지 못했습니다"
+      },
+      "hours": {
+        "title": "영업시간",
+        "description": "팀이 응대 가능한 시간입니다. 영업시간 외에는 고객에게 자동 부재 메시지를 보낼 수 있습니다.",
+        "enabled": "영업시간 설정",
+        "enabledHint": "끄면 항상 영업 중으로 처리됩니다.",
+        "openNow": "지금 영업 중입니다.",
+        "closedNow": "지금 영업 종료입니다.",
+        "timezone": "시간대",
+        "to": "~",
+        "closed": "휴무",
+        "opensAt": "{day} 시작 시간",
+        "closesAt": "{day} 종료 시간",
+        "invalid": "시간대와 각 시작 시간이 종료 시간보다 이른지 확인하세요.",
+        "awayEnabled": "부재 메시지 보내기",
+        "awayHint": "영업시간 외에 고객이 메시지를 보내면 대화당 12시간에 한 번 보냅니다.",
+        "awayMessage": "부재 메시지",
+        "awayPlaceholder": "메시지 감사합니다. 지금은 영업시간이 아니며 돌아오는 대로 답장드리겠습니다.",
+        "awayRequired": "부재 메시지를 작성하거나 끄세요.",
+        "adminOnlyHint": "계정 관리자만 영업시간을 변경할 수 있습니다.",
+        "save": "저장",
+        "saving": "저장 중...",
+        "saveFailed": "영업시간을 저장하지 못했습니다",
+        "saveSuccess": "영업시간이 업데이트되었습니다",
+        "loadFailed": "영업시간을 불러오지 못했습니다",
+        "days": {
+          "mon": "월요일",
+          "tue": "화요일",
+          "wed": "수요일",
+          "thu": "목요일",
+          "fri": "금요일",
+          "sat": "토요일",
+          "sun": "일요일"
+        }
       }
     },
     "aiConfig": {
@@ -3207,6 +3256,10 @@
       "optInReply": "다시 구독되었습니다. 홍보 메시지를 그만 받으려면 언제든 중지라고 답장하세요.",
       "invalidAction": "action은 opt_out 또는 opt_in이어야 합니다.",
       "contactNotFound": "연락처를 찾을 수 없습니다."
+    },
+    "newChat": {
+      "invalidPhone": "+와 국가 번호를 포함해 입력하세요. 예: +82 10 1234 5678",
+      "missingTarget": "연락처를 선택하거나 번호를 입력하세요."
     }
   }
 }

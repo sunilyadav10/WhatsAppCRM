@@ -300,16 +300,22 @@ export function MessageThread({
 
   // 24-hour session timer
   const sessionInfo = useMemo(() => {
-    if (!messages.length) return { expired: false, remaining: "" };
-
-    // Find last customer message
+    // Find last customer message. With no messages loaded (a chat just
+    // started from the inbox, or still loading) fall back to the
+    // conversation's own last inbound time, so a brand-new chat asks
+    // for a template instead of offering free text Meta would reject.
     const lastCustomerMsg = [...messages]
       .reverse()
       .find((m) => m.sender_type === "customer");
+    const lastInboundAt = lastCustomerMsg?.created_at ?? conversation?.last_inbound_at ?? null;
 
-    if (!lastCustomerMsg) return { expired: true, remaining: tTimer("noCustomerMessages") };
+    if (!lastInboundAt) {
+      return messages.length || conversation
+        ? { expired: true, remaining: tTimer("noCustomerMessages") }
+        : { expired: false, remaining: "" };
+    }
 
-    const hoursSince = differenceInHours(new Date(), new Date(lastCustomerMsg.created_at));
+    const hoursSince = differenceInHours(new Date(), new Date(lastInboundAt));
     const expired = hoursSince >= 24;
 
     if (expired) {
@@ -323,7 +329,7 @@ export function MessageThread({
         : tTimer("xmRemaining", { minutes: Math.floor(hoursLeft * 60) });
 
     return { expired, remaining };
-  }, [messages, tTimer]);
+  }, [messages, tTimer, conversation]);
 
   // Store latest callback in a ref so fetchMessages doesn't need to
   // depend on `onMessagesLoaded` — otherwise parent re-renders cause

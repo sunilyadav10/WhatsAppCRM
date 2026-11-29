@@ -11,10 +11,16 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 > **Migration required:** apply, in order, after deploying the code:
 > `062_chat_media_private.sql`, `063_broadcast_scheduling.sql`,
 > `064_welcome_email.sql`, `065_email_provider.sql`,
-> `066_contact_consent.sql`.
+> `066_contact_consent.sql`, `067_business_hours.sql`.
 
 ### Added
 
+- **New chat from the inbox.** The new chat button finds a contact or
+  takes a new number (with country code) and opens the chat. A chat with
+  no customer message yet asks for a template, as WhatsApp requires.
+- **Business hours and away message.** Set opening hours per weekday and
+  time zone in **Settings > Inbox**. Customers who write while you're
+  closed get your away message, once per conversation every 12 hours.
 - **Opt-out and opt-in.** A customer who replies STOP (or another
   opt-out word) is confirmed and skipped by every broadcast; START
   brings them back. Agents can mark a contact opted out from the inbox

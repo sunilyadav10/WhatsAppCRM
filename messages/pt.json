@@ -333,7 +333,8 @@
   },
   "Inbox": {
     "page": {
-      "whatsappNotConnected": "O WhatsApp® não está conectado. Vá em Configurações para conectar sua conta."
+      "whatsappNotConnected": "O WhatsApp® não está conectado. Vá em Configurações para conectar sua conta.",
+      "newChat": "Nova conversa"
     },
     "conversationList": {
       "searchPlaceholder": "Buscar conversas...",
@@ -575,6 +576,20 @@
       "resumed": "IA retomada.",
       "updateError": "Não foi possível atualizar o assistente de IA.",
       "networkError": "Não foi possível conectar ao servidor."
+    },
+    "newChat": {
+      "title": "Nova conversa",
+      "description": "Encontre um contato ou digite um número com + e código do país para começar uma nova.",
+      "searchPlaceholder": "Nome ou número, ex. +55 11 91234 5678",
+      "searching": "Buscando...",
+      "noMatches": "Nenhum contato encontrado. Digite o número completo para começar uma conversa.",
+      "newNumber": "Começar conversa com +{phone}",
+      "newNumberInvalid": "Adicione o código do país com + para falar com um número novo.",
+      "nameLabel": "Nome (opcional)",
+      "namePlaceholder": "Nome do hóspede",
+      "startChat": "Começar conversa",
+      "cancel": "Cancelar",
+      "failed": "Não foi possível começar a conversa"
     }
   },
   "Contacts": {
@@ -2272,7 +2287,7 @@
     },
     "inbox": {
       "title": "Caixa de entrada",
-      "description": "Metas de tempo de resposta e como os clientes cancelam mensagens de marketing.",
+      "description": "Metas de resposta, horário de atendimento e mensagem de ausência, e como os clientes cancelam o marketing.",
       "replyTarget": "Meta de tempo de resposta",
       "replyTargetDesc": "O painel destaca as conversas que esperam mais do que isso pela primeira resposta e compara sua mediana de resposta com essa meta.",
       "minutesLabel": "Minutos",
@@ -2305,6 +2320,40 @@
         "saveFailed": "Não foi possível salvar as configurações de descadastro",
         "saveSuccess": "Configurações de descadastro atualizadas",
         "loadFailed": "Não foi possível carregar as configurações de descadastro"
+      },
+      "hours": {
+        "title": "Horário de atendimento",
+        "description": "Quando sua equipe está disponível. Fora desse horário, os clientes podem receber uma mensagem de ausência automática.",
+        "enabled": "Definir horário de atendimento",
+        "enabledHint": "Desligado significa sempre aberto.",
+        "openNow": "Aberto agora.",
+        "closedNow": "Fechado agora.",
+        "timezone": "Fuso horário",
+        "to": "às",
+        "closed": "Fechado",
+        "opensAt": "Abertura de {day}",
+        "closesAt": "Fechamento de {day}",
+        "invalid": "Verifique o fuso horário e se cada abertura é antes do fechamento.",
+        "awayEnabled": "Enviar mensagem de ausência",
+        "awayHint": "Enviada uma vez por conversa a cada 12 horas quando um cliente escreve fora do horário.",
+        "awayMessage": "Mensagem de ausência",
+        "awayPlaceholder": "Obrigado pela mensagem. Estamos fechados agora e responderemos assim que voltarmos.",
+        "awayRequired": "Escreva a mensagem de ausência ou desligue-a.",
+        "adminOnlyHint": "Apenas administradores podem alterar o horário.",
+        "save": "Salvar",
+        "saving": "Salvando...",
+        "saveFailed": "Não foi possível salvar o horário",
+        "saveSuccess": "Horário atualizado",
+        "loadFailed": "Não foi possível carregar o horário",
+        "days": {
+          "mon": "Segunda",
+          "tue": "Terça",
+          "wed": "Quarta",
+          "thu": "Quinta",
+          "fri": "Sexta",
+          "sat": "Sábado",
+          "sun": "Domingo"
+        }
       }
     },
     "aiConfig": {
@@ -3207,6 +3256,10 @@
       "optInReply": "Sua inscrição foi reativada. Responda SAIR a qualquer momento para parar de receber promoções.",
       "invalidAction": "A ação deve ser opt_out ou opt_in.",
       "contactNotFound": "Contato não encontrado."
+    },
+    "newChat": {
+      "invalidPhone": "Digite o número com + e o código do país, por exemplo +55 11 91234 5678.",
+      "missingTarget": "Escolha um contato ou digite um número."
     }
   }
 }

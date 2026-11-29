@@ -15,7 +15,10 @@ import { parseInboxFilter } from "@/lib/inbox/inbox-filters";
 import { MessageThread } from "@/components/inbox/message-thread";
 import { ContactSidebar } from "@/components/inbox/contact-sidebar";
 import { toast } from "sonner";
-import { WifiOff } from "lucide-react";
+import { MessageSquarePlus, WifiOff } from "lucide-react";
+import { NewChatDialog } from "@/components/inbox/new-chat-dialog";
+import { useAuth } from "@/hooks/use-auth";
+import { canSendMessages } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 import {
   applyMessageUpdate,
@@ -55,6 +58,9 @@ function InboxPageInner() {
    */
   const deepLinkConvId = searchParams.get("c");
 
+  const { accountRole } = useAuth();
+  const canStartChat = accountRole ? canSendMessages(accountRole) : false;
+  const [newChatOpen, setNewChatOpen] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversation, setActiveConversation] =
     useState<Conversation | null>(null);
@@ -509,6 +515,28 @@ function InboxPageInner() {
     [activeConversation?.id, router]
   );
 
+  // New chat: load the (possibly brand-new) conversation, put it at the
+  // top of the list if it isn't there yet, and open it.
+  const handleNewChatStarted = useCallback(
+    async (conversationId: string) => {
+      const { data } = await createClient()
+        .from("conversations")
+        .select(CONVERSATION_SELECT)
+        .eq("id", conversationId)
+        .maybeSingle();
+      if (!data) {
+        router.replace(`/inbox?c=${conversationId}`, { scroll: false });
+        return;
+      }
+      const conv = normalizeConversation(data as Parameters<typeof normalizeConversation>[0]);
+      setConversations((prev) =>
+        prev.some((c) => c.id === conv.id) ? prev : [conv, ...prev],
+      );
+      handleSelectConversation(conv);
+    },
+    [handleSelectConversation, router]
+  );
+
   // Mobile "back" — deselect the conversation so the list pane comes
   // back. Also clears the ?c= param so a refresh lands on the list
   // instead of re-opening the thread the user just backed out of.
@@ -617,6 +645,24 @@ function InboxPageInner() {
             onConversationsLoaded={handleConversationsLoaded}
             resyncToken={resyncToken}
             initialFilter={parseInboxFilter(searchParams.get("filter"))}
+            headerAction={
+              canStartChat ? (
+                <button
+                  type="button"
+                  onClick={() => setNewChatOpen(true)}
+                  title={t("newChat")}
+                  aria-label={t("newChat")}
+                  className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
+                >
+                  <MessageSquarePlus className="h-4 w-4" />
+                </button>
+              ) : null
+            }
+          />
+          <NewChatDialog
+            open={newChatOpen}
+            onOpenChange={setNewChatOpen}
+            onStarted={(id) => void handleNewChatStarted(id)}
           />
         </div>
 
