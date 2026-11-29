@@ -204,6 +204,8 @@ export function defaultConfigFor(type: NodeType): Record<string, unknown> {
       };
     case "set_tag":
       return { mode: "add", tag_id: "", next_node_key: "" };
+    case "ask_ai":
+      return { instructions: "", output: "reply", var_key: "ai_answer", next_node_key: "" };
     case "handoff":
       return { note: "" };
     case "end":

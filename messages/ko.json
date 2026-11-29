@@ -1298,7 +1298,8 @@
         "wait": "대기",
         "condition": "조건 (If/Else)",
         "send_webhook": "웹훅 보내기",
-        "close_conversation": "대화 닫기"
+        "close_conversation": "대화 닫기",
+        "ask_ai": "AI에게 묻기"
       },
       "triggers": {
         "new_message_received": {
@@ -1430,7 +1431,8 @@
           "contact_field": "연락처 필드",
           "message_content": "메시지 내용",
           "time_of_day": "시간대",
-          "outside_business_hours": "영업시간 외"
+          "outside_business_hours": "영업시간 외",
+          "variable": "저장된 답변"
         },
         "operandLabel": "피연산자",
         "placeholderTime": "HH:mm-HH:mm",
@@ -1452,7 +1454,24 @@
         "closeConversationHint": "대화 상태를 \"닫힘\"으로 설정합니다. 추가 설정이 필요 없습니다.",
         "businessHoursHint": "설정 > 받은편지함의 영업시간을 사용합니다. 값이 필요하지 않습니다.",
         "restartLabel": "다시 트리거되면 재시작",
-        "restartHint": "같은 연락처가 여기서 대기 중에 이 자동화를 다시 트리거하면 두 번 보내지 않고 대기를 다시 시작합니다."
+        "restartHint": "같은 연락처가 여기서 대기 중에 이 자동화를 다시 트리거하면 두 번 보내지 않고 대기를 다시 시작합니다.",
+        "placeholderVariable": "ai_answer",
+        "variableHint": "AI에게 묻기 답변처럼 앞에서 저장한 값을 확인합니다. 아래 텍스트가 포함되면 일치하며 대소문자는 구분하지 않습니다.",
+        "askAiOutputLabel": "AI가 무엇을 할까요?",
+        "askAiOutputs": {
+          "reply": "답장 작성 후 보내기",
+          "save": "질문에 답하고 저장하기"
+        },
+        "askAiOutputHints": {
+          "reply": "AI 설정과 지식 베이스를 사용해 다음 메시지를 작성하고 보냅니다.",
+          "save": "아무것도 보내지 않습니다. 답변은 이후 단계와 조건에서 쓰도록 저장됩니다."
+        },
+        "askAiInstructionsLabel": "지침",
+        "askAiPlaceholderReply": "예: 감사 인사를 하고 질문에 두 문장으로 답한 뒤 원하는 날짜를 물어보세요.",
+        "askAiPlaceholderSave": "예: 고객이 예약을 원하나요? 예 또는 아니오로 답하세요.",
+        "askAiVarKeyLabel": "답변 저장 이름",
+        "askAiVarKeyHint": "이후 메시지에서 {token}을 사용하거나 \"저장된 답변\" 조건으로 확인하세요.",
+        "askAiHint": "설정 > AI 어시스턴트에서 AI를 켜야 합니다. 실행할 때마다 AI 제공업체 크레딧이 사용됩니다."
       },
       "preview": {
         "noText": "아직 텍스트 없음",
@@ -1466,7 +1485,10 @@
           "days": "일"
         },
         "when": "{subject} 조건",
-        "noUrl": "URL 없음"
+        "noUrl": "URL 없음",
+        "noInstructions": "아직 지침 없음",
+        "askAiReply": "AI 답장: {instructions}",
+        "askAiSave": "AI가 {key} 저장: {instructions}"
       },
       "scheduleUnsupported": "예약 자동화는 지원되지 않습니다. 정해진 시간에 보내려면 예약 브로드캐스트를 사용하세요. 켜려면 다른 트리거로 바꾸세요.",
       "testRun": "테스트 실행",
@@ -1648,7 +1670,16 @@
         "uploadFailed": "업로드에 실패했습니다.",
         "fileTooLarge": "파일이 {size}MB입니다 — 제한은 16MB입니다.",
         "defaultOptionTitle": "옵션",
-        "optionN": "옵션 {n}"
+        "optionN": "옵션 {n}",
+        "askAiOutputLabel": "AI가 무엇을 할까요?",
+        "askAiOutputReply": "답장 작성 후 보내기",
+        "askAiOutputSave": "질문에 답하고 저장하기",
+        "askAiHintReply": "AI 설정과 지식 베이스로 다음 메시지를 작성해 보냅니다.",
+        "askAiHintSave": "아무것도 보내지 않습니다. 조건 노드에서 분기할 수 있도록 답변을 저장합니다.",
+        "askAiInstructions": "지침",
+        "askAiVarKey": "답변 저장 이름",
+        "askAiVarKeyHint": "이후 메시지에서 {token}을 사용하거나 조건 노드에서 변수 \"{key}\"를 확인하세요.",
+        "askAiNeedsSetup": "설정 > AI 어시스턴트에서 AI를 켜야 합니다. AI가 꺼져 있거나 실패하면 플로우는 다음 노드로 계속 진행합니다."
       },
       "categories": {
         "messaging": "메시징",
@@ -1687,6 +1718,10 @@
         "set_tag": {
           "label": "연락처 태그 지정",
           "blurb": "연락처 태그를 추가하거나 제거합니다"
+        },
+        "ask_ai": {
+          "label": "AI에게 묻기",
+          "blurb": "AI가 답장하거나, 질문에 답해 저장합니다"
         },
         "handoff": {
           "label": "상담원에게 인계",
@@ -1735,7 +1770,9 @@
       "modeAdd": "추가",
       "modeRemove": "제거",
       "tagPicked": "{tag} 태그 {mode}…",
-      "tagNone": "태그 {mode} (선택된 태그 없음)"
+      "tagNone": "태그 {mode} (선택된 태그 없음)",
+      "askAiReply": "AI 답장: {text}",
+      "askAiSave": "{key} 저장: {text}"
     },
     "header": {
       "backToFlows": "플로우로 돌아가기",
@@ -3107,7 +3144,8 @@
       "noContactForConversation": "대화를 확인할 수 없습니다: 연락처 없음",
       "noConversation": "전송할 수 없습니다: 연락처에 기존 대화가 없습니다",
       "tagAddedNoConversation": "tag_added 자동화가 전송할 수 없습니다: 연락처에 기존 대화가 없습니다",
-      "restartedByNewerRun": "중지됨: 이 연락처에 대해 자동화가 다시 시작되어 대기가 재시작되었습니다."
+      "restartedByNewerRun": "중지됨: 이 연락처에 대해 자동화가 다시 시작되어 대기가 재시작되었습니다.",
+      "needsInstructions": "ask_ai에는 지침이 필요합니다"
     }
   },
   "Validation": {
@@ -3167,7 +3205,13 @@
       "setTagNeedsTag": "연락처 태그 지정에는 적용할 태그가 필요합니다.",
       "setTagNeedsNext": "연락처 태그 지정 노드는 다음 노드를 가리켜야 합니다.",
       "setTagMissingNext": "연락처 태그 지정 노드가 존재하지 않는 노드 \"{key}\"을(를) 가리킵니다.",
-      "unknownNodeType": "알 수 없는 노드 유형 \"{type}\"."
+      "unknownNodeType": "알 수 없는 노드 유형 \"{type}\".",
+      "askAiNeedsInstructions": "AI에게 묻기에는 지침이 필요합니다",
+      "askAiInstructionsTooLong": "지침은 최대 {max}자까지 가능합니다",
+      "askAiOutputInvalid": "출력은 답장 또는 저장이어야 합니다",
+      "askAiVarKeyInvalid": "변수 이름은 문자로 시작하고 문자, 숫자, 밑줄만 쓸 수 있습니다",
+      "askAiNeedsNext": "AI에게 묻기에는 다음 노드가 필요합니다",
+      "askAiMissingNext": "AI에게 묻기가 존재하지 않는 노드를 가리킵니다: {key}"
     },
     "automations": {
       "needsStep": "활성 자동화에는 단계가 하나 이상 필요합니다",
@@ -3196,7 +3240,11 @@
       "scheduleRequired": "일정은 필수입니다",
       "replyIdRequired": "응답 ID가 하나 이상 필요합니다",
       "replyIdsEmpty": "응답 ID는 빈 문자열일 수 없습니다",
-      "scheduleUnsupported": "예약 트리거는 지원되지 않습니다. 예약 브로드캐스트를 사용하세요."
+      "scheduleUnsupported": "예약 트리거는 지원되지 않습니다. 예약 브로드캐스트를 사용하세요.",
+      "askAiInstructionsRequired": "AI에게 묻기에는 지침이 필요합니다",
+      "askAiInstructionsTooLong": "지침은 최대 {max}자까지 가능합니다",
+      "askAiOutputInvalid": "출력은 답장 또는 저장이어야 합니다",
+      "askAiVarKeyInvalid": "변수 이름은 문자로 시작하고 문자, 숫자, 밑줄만 쓸 수 있습니다"
     },
     "templates": {
       "nameRequired": "템플릿 이름은 필수입니다.",

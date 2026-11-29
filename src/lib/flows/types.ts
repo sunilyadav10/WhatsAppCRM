@@ -173,6 +173,20 @@ export interface SetTagNodeConfig {
   next_node_key: string;
 }
 
+/**
+ * AI as a node: either writes and sends the next message, or answers
+ * the instructions and stores the answer in `flow_runs.vars[var_key]`
+ * (so a following `condition` node with subject `var` can branch on
+ * it). Always auto-advances.
+ */
+export interface AskAiNodeConfig {
+  instructions: string;
+  output: "reply" | "save";
+  /** Variable for `save` (default `ai_answer`). */
+  var_key?: string;
+  next_node_key: string;
+}
+
 // Terminal nodes carry no config — they just stop the run.
 export type EndNodeConfig = Record<string, never>;
 
@@ -193,6 +207,7 @@ export type FlowNodeConfig =
   | { node_type: "collect_input"; config: CollectInputNodeConfig }
   | { node_type: "condition"; config: ConditionNodeConfig }
   | { node_type: "set_tag"; config: SetTagNodeConfig }
+  | { node_type: "ask_ai"; config: AskAiNodeConfig }
   | { node_type: "handoff"; config: HandoffNodeConfig }
   | { node_type: "end"; config: EndNodeConfig };
 
@@ -380,6 +395,7 @@ export const AUTO_ADVANCING_NODE_TYPES: ReadonlySet<string> = new Set([
   "send_media",
   "condition",
   "set_tag",
+  "ask_ai",
 ]);
 
 export const MAX_NODES_PER_ADVANCE = 25;

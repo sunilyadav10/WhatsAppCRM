@@ -25,6 +25,7 @@ import {
   MessageCircle,
   Paperclip,
   PlayCircle,
+  Sparkles,
   Tag,
   UserPlus,
   Workflow,
@@ -49,6 +50,7 @@ export type NodeType =
   | 'collect_input'
   | 'condition'
   | 'set_tag'
+  | 'ask_ai'
   | 'handoff'
   | 'end';
 
@@ -145,6 +147,12 @@ export const NODE_META: Record<
     color: 'text-pink-400',
     category: 'logic',
   },
+  ask_ai: {
+    slugSeed: 'Ask AI',
+    icon: Sparkles,
+    color: 'text-violet-400',
+    category: 'logic',
+  },
   handoff: {
     slugSeed: 'Handoff to agent',
     icon: UserPlus,
@@ -195,6 +203,7 @@ const NODE_HUE: Record<NodeType, { l: number; c: number; h: number }> = {
   collect_input: { l: 0.65, c: 0.1, h: 185 }, // teal — capture
   condition: { l: 0.72, c: 0.15, h: 65 }, // amber — a fork in the road
   set_tag: { l: 0.65, c: 0.15, h: 350 }, // pink
+  ask_ai: { l: 0.62, c: 0.17, h: 305 }, // purple — AI
   handoff: { l: 0.65, c: 0.17, h: 16 }, // rose — hands off
   end: { l: 0.55, c: 0.01, h: 260 }, // neutral grey — terminal
 };
@@ -409,6 +418,14 @@ export function summarizeNode(
       return tagId
         ? t ? t('tagPicked', { mode, tag: tagId.slice(0, 8) }) : `${mode} tag ${tagId.slice(0, 8)}…`
         : t ? t('tagNone', { mode }) : `${mode} tag (none picked)`;
+    }
+    case 'ask_ai': {
+      const instructions = typeof cfg.instructions === 'string' ? cfg.instructions : '';
+      if (!instructions.trim()) return null;
+      const key = typeof cfg.var_key === 'string' && cfg.var_key ? cfg.var_key : 'ai_answer';
+      return cfg.output === 'save'
+        ? t ? t('askAiSave', { key, text: truncate(instructions, 60) }) : `Save ${key}: ${truncate(instructions, 60)}`
+        : t ? t('askAiReply', { text: truncate(instructions, 60) }) : `AI reply: ${truncate(instructions, 60)}`;
     }
     case 'handoff': {
       const note = typeof cfg.note === 'string' ? cfg.note : '';

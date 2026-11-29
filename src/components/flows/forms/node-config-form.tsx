@@ -49,6 +49,7 @@ import { cn } from "@/lib/utils";
 import { uploadAccountMedia, MEDIA_MAX_BYTES } from "@/lib/storage/upload-media";
 import { slugify, type BuilderNode } from "../shared";
 import { NextNodeRow, NodeKeySelect, TextRow } from "./fields";
+import { ASK_AI_MAX_INSTRUCTIONS } from "@/lib/ai/ask-ai-shared";
 
 interface NodeConfigFormProps {
   node: BuilderNode;
@@ -178,6 +179,17 @@ export function NodeConfigForm({
       return (
         <ConditionForm
           cfg={cfg as ConditionCfg}
+          allNodes={allNodes}
+          currentKey={node.node_key}
+          onUpdateConfig={onUpdateConfig}
+          t={t}
+        />
+      );
+
+    case "ask_ai":
+      return (
+        <AskAiForm
+          cfg={cfg as AskAiCfg}
           allNodes={allNodes}
           currentKey={node.node_key}
           onUpdateConfig={onUpdateConfig}
@@ -751,6 +763,82 @@ function ConditionForm({
           label={t("ifFalseAdvance")}
         />
       </div>
+    </>
+  );
+}
+
+// ============================================================
+// ask_ai
+// ============================================================
+
+interface AskAiCfg {
+  instructions?: string;
+  output?: "reply" | "save";
+  var_key?: string;
+  next_node_key?: string;
+}
+
+function AskAiForm({
+  cfg,
+  allNodes,
+  currentKey,
+  onUpdateConfig,
+  t,
+}: {
+  cfg: AskAiCfg;
+  allNodes: BuilderNode[];
+  currentKey: string;
+  onUpdateConfig: (patch: Record<string, unknown>) => void;
+  t: ReturnType<typeof useTranslations>;
+}) {
+  const output = cfg.output === "save" ? "save" : "reply";
+  const key = cfg.var_key || "ai_answer";
+  return (
+    <>
+      <div>
+        <label className="mb-1 block text-xs text-muted-foreground">{t("askAiOutputLabel")}</label>
+        <Select value={output} onValueChange={(v) => onUpdateConfig({ output: v })}>
+          <SelectTrigger className="bg-muted">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="reply">{t("askAiOutputReply")}</SelectItem>
+            <SelectItem value="save">{t("askAiOutputSave")}</SelectItem>
+          </SelectContent>
+        </Select>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {output === "save" ? t("askAiHintSave") : t("askAiHintReply")}
+        </p>
+      </div>
+      <TextRow
+        label={t("askAiInstructions")}
+        value={cfg.instructions ?? ""}
+        onChange={(v) => onUpdateConfig({ instructions: v.slice(0, ASK_AI_MAX_INSTRUCTIONS) })}
+        rows={4}
+      />
+      {output === "save" && (
+        <div>
+          <label className="mb-1 block text-xs text-muted-foreground">{t("askAiVarKey")}</label>
+          <Input
+            value={cfg.var_key ?? "ai_answer"}
+            onChange={(e) =>
+              onUpdateConfig({ var_key: e.target.value.replace(/[^a-zA-Z0-9_]/g, "").slice(0, 40) })
+            }
+            className="bg-muted font-mono text-xs"
+          />
+          <p className="mt-1 text-xs text-muted-foreground">
+            {t("askAiVarKeyHint", { token: `{{vars.${key}}}`, key })}
+          </p>
+        </div>
+      )}
+      <p className="text-xs text-muted-foreground">{t("askAiNeedsSetup")}</p>
+      <NextNodeRow
+        value={cfg.next_node_key ?? ""}
+        allNodes={allNodes}
+        currentKey={currentKey}
+        onChange={(v) => onUpdateConfig({ next_node_key: v })}
+        label={t("thenAdvanceTo")}
+      />
     </>
   );
 }

@@ -25,6 +25,7 @@
 
 import { INTERACTIVE_LIMITS } from "@/lib/whatsapp/meta-api";
 import { getT } from "@/lib/i18n/translate";
+import { ASK_AI_MAX_INSTRUCTIONS, ASK_AI_VAR_PATTERN } from "@/lib/ai/ask-ai-shared";
 import { AUTO_ADVANCING_NODE_TYPES, MAX_AUTO_ADVANCING_CHAIN } from "./types";
 
 const t = getT("Validation.flows");
@@ -823,6 +824,34 @@ function validateNode(
       break;
     }
 
+    case "ask_ai": {
+      const cfg = node.config as {
+        instructions?: string;
+        output?: string;
+        var_key?: string;
+        next_node_key?: string;
+      };
+      const push = (field: string, message: string) =>
+        issues.push({ severity: "error", scope: "node", node_key: node.node_key, field, message });
+      if (!cfg.instructions || !cfg.instructions.trim()) {
+        push("instructions", t("askAiNeedsInstructions"));
+      } else if (cfg.instructions.length > ASK_AI_MAX_INSTRUCTIONS) {
+        push("instructions", t("askAiInstructionsTooLong", { max: ASK_AI_MAX_INSTRUCTIONS }));
+      }
+      if (cfg.output !== undefined && cfg.output !== "reply" && cfg.output !== "save") {
+        push("output", t("askAiOutputInvalid"));
+      }
+      if (cfg.output === "save" && cfg.var_key && !ASK_AI_VAR_PATTERN.test(cfg.var_key)) {
+        push("var_key", t("askAiVarKeyInvalid"));
+      }
+      if (!cfg.next_node_key) {
+        push("next_node_key", t("askAiNeedsNext"));
+      } else if (!knownKeys.has(cfg.next_node_key)) {
+        push("next_node_key", t("askAiMissingNext", { key: cfg.next_node_key }));
+      }
+      break;
+    }
+
     case "handoff":
     case "end":
       // Terminal nodes have no outgoing edges; nothing to validate
@@ -873,7 +902,8 @@ function outgoingEdges(node: NodeInput): string[] {
     case "send_message":
     case "send_media":
     case "collect_input":
-    case "set_tag": {
+    case "set_tag":
+    case "ask_ai": {
       const cfg = node.config as { next_node_key?: string };
       return cfg.next_node_key ? [cfg.next_node_key] : [];
     }

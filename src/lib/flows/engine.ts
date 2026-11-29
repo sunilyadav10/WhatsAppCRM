@@ -44,8 +44,10 @@ import { decideFallback, resolveFallbackPolicy } from "./fallback";
 import { addContactTagAndDispatch } from "@/lib/contacts/tag-events";
 import { removeContactTag } from "@/lib/contacts/tag-write";
 import { checkRunTimeout, markRunTimedOut, type RunTimeoutCheck } from "./timeout";
+import { readAskAiConfig, runAskAi } from "@/lib/ai/ask-ai";
 import {
   type CollectInputNodeConfig,
+  type AskAiNodeConfig,
   type ConditionNodeConfig,
   type DispatchInboundInput,
   type DispatchInboundResult,
@@ -816,6 +818,47 @@ async function advanceFromNodeKey(
         // strand the customer mid-flow.
         await logEvent(db, run.id, "error", node.node_key, {
           reason: "set_tag_failed",
+          detail: err instanceof Error ? err.message : String(err),
+        });
+      }
+      currentKey = cfg.next_node_key;
+      continue;
+    }
+    if (node.node_type === "ask_ai") {
+      // Non-fatal like set_tag: if the AI is off or the provider fails,
+      // log it and carry on so the customer is not stranded mid-flow.
+      const cfg = node.config as unknown as AskAiNodeConfig;
+      const ask = readAskAiConfig(cfg as unknown as Record<string, unknown>);
+      try {
+        const { text } = await runAskAi({
+          db,
+          accountId: run.account_id,
+          conversationId: run.conversation_id,
+          instructions: interpolateVars(ask.instructions, run.vars),
+          output: ask.output,
+          vars: run.vars,
+        });
+        if (ask.output === "save") {
+          const nextVars = { ...run.vars, [ask.varKey]: text };
+          await db.from("flow_runs").update({ vars: nextVars }).eq("id", run.id);
+          run.vars = nextVars;
+        } else {
+          const { whatsapp_message_id } = await engineSendText({
+            accountId: run.account_id,
+            userId: run.user_id,
+            conversationId: run.conversation_id!,
+            contactId: run.contact_id!,
+            text,
+            aiGenerated: true,
+          });
+          await logEvent(db, run.id, "message_sent", node.node_key, {
+            node_type: "ask_ai",
+            whatsapp_message_id,
+          });
+        }
+      } catch (err) {
+        await logEvent(db, run.id, "error", node.node_key, {
+          reason: "ask_ai_failed",
           detail: err instanceof Error ? err.message : String(err),
         });
       }

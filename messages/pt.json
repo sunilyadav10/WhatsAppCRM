@@ -1298,7 +1298,8 @@
         "wait": "Aguardar",
         "condition": "Condição (Se/Senão)",
         "send_webhook": "Enviar webhook",
-        "close_conversation": "Fechar conversa"
+        "close_conversation": "Fechar conversa",
+        "ask_ai": "Perguntar à IA"
       },
       "triggers": {
         "new_message_received": {
@@ -1430,7 +1431,8 @@
           "contact_field": "Campo do contato",
           "message_content": "Conteúdo da mensagem",
           "time_of_day": "Hora do dia",
-          "outside_business_hours": "Fora do horário de atendimento"
+          "outside_business_hours": "Fora do horário de atendimento",
+          "variable": "Resposta salva"
         },
         "operandLabel": "Operando",
         "placeholderTime": "HH:mm-HH:mm",
@@ -1452,7 +1454,24 @@
         "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária.",
         "businessHoursHint": "Usa o horário de Configurações > Caixa de entrada. Não precisa de valor.",
         "restartLabel": "Reiniciar se for acionada de novo",
-        "restartHint": "Se o mesmo contato acionar esta automação de novo enquanto ela espera aqui, a espera recomeça em vez de enviar duas vezes."
+        "restartHint": "Se o mesmo contato acionar esta automação de novo enquanto ela espera aqui, a espera recomeça em vez de enviar duas vezes.",
+        "placeholderVariable": "ai_answer",
+        "variableHint": "Verifica um valor salvo antes, como uma resposta de Perguntar à IA. Corresponde quando contém o texto abaixo, sem diferenciar maiúsculas.",
+        "askAiOutputLabel": "O que a IA deve fazer?",
+        "askAiOutputs": {
+          "reply": "Escrever e enviar uma resposta",
+          "save": "Responder uma pergunta e salvar"
+        },
+        "askAiOutputHints": {
+          "reply": "A IA escreve a próxima mensagem com suas configurações de IA e base de conhecimento, e a envia.",
+          "save": "Nada é enviado. A resposta fica salva para os próximos passos e condições."
+        },
+        "askAiInstructionsLabel": "Instruções",
+        "askAiPlaceholderReply": "Por exemplo: Agradeça, responda a pergunta em duas frases e peça a data preferida.",
+        "askAiPlaceholderSave": "Por exemplo: O cliente quer reservar? Responda sim ou não.",
+        "askAiVarKeyLabel": "Salvar resposta como",
+        "askAiVarKeyHint": "Use {token} em mensagens seguintes ou verifique com uma condição \"Resposta salva\".",
+        "askAiHint": "Precisa da IA ativada em Configurações, Assistente de IA. Cada execução usa créditos do seu provedor de IA."
       },
       "preview": {
         "noText": "sem texto ainda",
@@ -1466,7 +1485,10 @@
           "days": "dias"
         },
         "when": "quando {subject}",
-        "noUrl": "sem URL"
+        "noUrl": "sem URL",
+        "noInstructions": "Ainda sem instruções",
+        "askAiReply": "Resposta da IA: {instructions}",
+        "askAiSave": "A IA salva {key}: {instructions}"
       },
       "scheduleUnsupported": "Automações agendadas não são suportadas. Para enviar mensagens em um horário definido, use uma transmissão agendada. Troque o gatilho para ativá-la.",
       "testRun": "Testar",
@@ -1648,7 +1670,16 @@
         "uploadFailed": "Falha ao enviar o arquivo.",
         "fileTooLarge": "O arquivo tem {size} MB — o limite é 16 MB.",
         "defaultOptionTitle": "Opção",
-        "optionN": "Opção {n}"
+        "optionN": "Opção {n}",
+        "askAiOutputLabel": "O que a IA deve fazer?",
+        "askAiOutputReply": "Escrever e enviar uma resposta",
+        "askAiOutputSave": "Responder uma pergunta e salvar",
+        "askAiHintReply": "A IA escreve a próxima mensagem com suas configurações de IA e base de conhecimento, e a envia.",
+        "askAiHintSave": "Nada é enviado. A resposta é salva para que um nó Se / senão possa ramificar.",
+        "askAiInstructions": "Instruções",
+        "askAiVarKey": "Salvar resposta como",
+        "askAiVarKeyHint": "Use {token} em mensagens seguintes, ou verifique a variável \"{key}\" em um nó Se / senão.",
+        "askAiNeedsSetup": "Precisa da IA ativada em Configurações, Assistente de IA. Se a IA estiver desligada ou falhar, o fluxo segue para o próximo nó."
       },
       "categories": {
         "messaging": "Mensagens",
@@ -1687,6 +1718,10 @@
         "set_tag": {
           "label": "Marcar contato",
           "blurb": "Adiciona ou remove uma tag do contato"
+        },
+        "ask_ai": {
+          "label": "Perguntar à IA",
+          "blurb": "A IA responde, ou responde uma pergunta e salva"
         },
         "handoff": {
           "label": "Transferir para agente",
@@ -1735,7 +1770,9 @@
       "modeAdd": "Adicionar",
       "modeRemove": "Remover",
       "tagPicked": "{mode} tag {tag}…",
-      "tagNone": "{mode} tag (nenhuma escolhida)"
+      "tagNone": "{mode} tag (nenhuma escolhida)",
+      "askAiReply": "Resposta da IA: {text}",
+      "askAiSave": "Salvar {key}: {text}"
     },
     "header": {
       "backToFlows": "Voltar aos fluxos",
@@ -3107,7 +3144,8 @@
       "noContactForConversation": "não foi possível identificar a conversa: sem contato",
       "noConversation": "não é possível enviar: o contato não tem uma conversa existente",
       "tagAddedNoConversation": "a automação tag_added não pode enviar: o contato não tem uma conversa existente",
-      "restartedByNewerRun": "Interrompida: a automação começou de novo para este contato, então a espera recomeçou."
+      "restartedByNewerRun": "Interrompida: a automação começou de novo para este contato, então a espera recomeçou.",
+      "needsInstructions": "ask_ai precisa de instruções"
     }
   },
   "Validation": {
@@ -3167,7 +3205,13 @@
       "setTagNeedsTag": "O nó Marcar contato precisa de uma tag para aplicar.",
       "setTagNeedsNext": "O nó Marcar contato precisa apontar para um próximo nó.",
       "setTagMissingNext": "O nó Marcar contato aponta para um nó inexistente: \"{key}\".",
-      "unknownNodeType": "Tipo de nó desconhecido: \"{type}\"."
+      "unknownNodeType": "Tipo de nó desconhecido: \"{type}\".",
+      "askAiNeedsInstructions": "Perguntar à IA precisa de instruções",
+      "askAiInstructionsTooLong": "As instruções podem ter no máximo {max} caracteres",
+      "askAiOutputInvalid": "A saída deve ser responder ou salvar",
+      "askAiVarKeyInvalid": "O nome da variável aceita letras, números e sublinhados, começando com uma letra",
+      "askAiNeedsNext": "Perguntar à IA precisa de um próximo nó",
+      "askAiMissingNext": "Perguntar à IA aponta para um nó que não existe: {key}"
     },
     "automations": {
       "needsStep": "automações ativas precisam de pelo menos uma etapa",
@@ -3196,7 +3240,11 @@
       "scheduleRequired": "o agendamento é obrigatório",
       "replyIdRequired": "é necessário pelo menos um ID de resposta",
       "replyIdsEmpty": "os IDs de resposta não podem ser vazios",
-      "scheduleUnsupported": "Gatilhos agendados não são suportados. Use uma transmissão agendada."
+      "scheduleUnsupported": "Gatilhos agendados não são suportados. Use uma transmissão agendada.",
+      "askAiInstructionsRequired": "Perguntar à IA precisa de instruções",
+      "askAiInstructionsTooLong": "As instruções podem ter no máximo {max} caracteres",
+      "askAiOutputInvalid": "A saída deve ser responder ou salvar",
+      "askAiVarKeyInvalid": "O nome da variável aceita letras, números e sublinhados, começando com uma letra"
     },
     "templates": {
       "nameRequired": "O nome do modelo é obrigatório.",

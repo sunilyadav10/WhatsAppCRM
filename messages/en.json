@@ -1298,7 +1298,8 @@
         "wait": "Wait",
         "condition": "Condition (If/Else)",
         "send_webhook": "Send Webhook",
-        "close_conversation": "Close Conversation"
+        "close_conversation": "Close Conversation",
+        "ask_ai": "Ask AI"
       },
       "triggers": {
         "new_message_received": {
@@ -1430,7 +1431,8 @@
           "contact_field": "Contact field",
           "message_content": "Message content",
           "time_of_day": "Time of day",
-          "outside_business_hours": "Outside business hours"
+          "outside_business_hours": "Outside business hours",
+          "variable": "Saved answer"
         },
         "operandLabel": "Operand",
         "placeholderTime": "HH:mm-HH:mm",
@@ -1452,7 +1454,24 @@
         "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed.",
         "businessHoursHint": "Uses the opening hours from Settings > Inbox. No value needed.",
         "restartLabel": "Restart if triggered again",
-        "restartHint": "If the same contact triggers this automation again while it is waiting here, the wait starts over instead of sending twice."
+        "restartHint": "If the same contact triggers this automation again while it is waiting here, the wait starts over instead of sending twice.",
+        "placeholderVariable": "ai_answer",
+        "variableHint": "Checks a value saved earlier, such as an Ask AI answer. Matches when it contains the text below, ignoring capitals.",
+        "askAiOutputLabel": "What should the AI do?",
+        "askAiOutputs": {
+          "reply": "Write and send a reply",
+          "save": "Answer a question and save it"
+        },
+        "askAiOutputHints": {
+          "reply": "AI writes the next message using your AI settings and knowledge base, then sends it.",
+          "save": "Nothing is sent. The answer is saved for later steps and conditions."
+        },
+        "askAiInstructionsLabel": "Instructions",
+        "askAiPlaceholderReply": "For example: Thank them, answer their question in two sentences and ask for their preferred date.",
+        "askAiPlaceholderSave": "For example: Is the customer asking to book? Answer yes or no.",
+        "askAiVarKeyLabel": "Save answer as",
+        "askAiVarKeyHint": "Use {token} in later messages, or check it with a \"Saved answer\" condition.",
+        "askAiHint": "Needs AI switched on in Settings, AI Assistant. Each run uses your AI provider credits."
       },
       "preview": {
         "noText": "no text yet",
@@ -1466,7 +1485,10 @@
           "days": "days"
         },
         "when": "when {subject}",
-        "noUrl": "no url"
+        "noUrl": "no url",
+        "noInstructions": "No instructions yet",
+        "askAiReply": "AI reply: {instructions}",
+        "askAiSave": "AI saves {key}: {instructions}"
       },
       "scheduleUnsupported": "Scheduled automations are not supported. To send messages at a set time, use a scheduled broadcast. Switch this automation to another trigger to turn it on.",
       "testRun": "Test run",
@@ -1648,7 +1670,16 @@
         "uploadFailed": "Upload failed.",
         "fileTooLarge": "File is {size} MB — limit is 16 MB.",
         "defaultOptionTitle": "Option",
-        "optionN": "Option {n}"
+        "optionN": "Option {n}",
+        "askAiOutputLabel": "What should the AI do?",
+        "askAiOutputReply": "Write and send a reply",
+        "askAiOutputSave": "Answer a question and save it",
+        "askAiHintReply": "AI writes the next message with your AI settings and knowledge base, then sends it.",
+        "askAiHintSave": "Nothing is sent. The answer is saved so an If / else node can branch on it.",
+        "askAiInstructions": "Instructions",
+        "askAiVarKey": "Save answer as",
+        "askAiVarKeyHint": "Use {token} in later messages, or check variable \"{key}\" in an If / else node.",
+        "askAiNeedsSetup": "Needs AI switched on in Settings, AI Assistant. If AI is off or fails, the flow carries on to the next node."
       },
       "categories": {
         "messaging": "Messaging",
@@ -1687,6 +1718,10 @@
         "set_tag": {
           "label": "Tag contact",
           "blurb": "Adds or removes a contact tag"
+        },
+        "ask_ai": {
+          "label": "Ask AI",
+          "blurb": "AI replies, or answers a question and saves it"
         },
         "handoff": {
           "label": "Handoff to agent",
@@ -1735,7 +1770,9 @@
       "modeAdd": "Add",
       "modeRemove": "Remove",
       "tagPicked": "{mode} tag {tag}…",
-      "tagNone": "{mode} tag (none picked)"
+      "tagNone": "{mode} tag (none picked)",
+      "askAiReply": "AI reply: {text}",
+      "askAiSave": "Save {key}: {text}"
     },
     "header": {
       "backToFlows": "Back to Flows",
@@ -3107,7 +3144,8 @@
       "noContactForConversation": "cannot resolve conversation: no contact",
       "noConversation": "cannot send: contact has no existing conversation",
       "tagAddedNoConversation": "tag_added automation cannot send: contact has no existing conversation",
-      "restartedByNewerRun": "Stopped: the automation started again for this contact, so the wait restarted."
+      "restartedByNewerRun": "Stopped: the automation started again for this contact, so the wait restarted.",
+      "needsInstructions": "ask_ai needs instructions"
     }
   },
   "Validation": {
@@ -3167,7 +3205,13 @@
       "setTagNeedsTag": "Set-tag needs a tag to apply.",
       "setTagNeedsNext": "Set-tag must point to a next node.",
       "setTagMissingNext": "Set-tag points to non-existent node \"{key}\".",
-      "unknownNodeType": "Unknown node type \"{type}\"."
+      "unknownNodeType": "Unknown node type \"{type}\".",
+      "askAiNeedsInstructions": "Ask AI needs instructions",
+      "askAiInstructionsTooLong": "Ask AI instructions can be at most {max} characters",
+      "askAiOutputInvalid": "Ask AI output must be reply or save",
+      "askAiVarKeyInvalid": "Variable name can use letters, digits and underscores, starting with a letter",
+      "askAiNeedsNext": "Ask AI needs a next node",
+      "askAiMissingNext": "Ask AI points to a node that does not exist: {key}"
     },
     "automations": {
       "needsStep": "active automations need at least one step",
@@ -3196,7 +3240,11 @@
       "scheduleRequired": "schedule is required",
       "replyIdRequired": "at least one reply id is required",
       "replyIdsEmpty": "reply ids cannot be empty strings",
-      "scheduleUnsupported": "Scheduled triggers are not supported. Use a scheduled broadcast instead."
+      "scheduleUnsupported": "Scheduled triggers are not supported. Use a scheduled broadcast instead.",
+      "askAiInstructionsRequired": "Ask AI needs instructions",
+      "askAiInstructionsTooLong": "Ask AI instructions can be at most {max} characters",
+      "askAiOutputInvalid": "Ask AI output must be reply or save",
+      "askAiVarKeyInvalid": "Ask AI variable name can use letters, digits and underscores, starting with a letter"
     },
     "templates": {
       "nameRequired": "Template name is required.",
