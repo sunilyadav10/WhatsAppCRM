@@ -69,6 +69,21 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   scheduled broadcasts, with no external cron needed on a server or
   Docker host.
 
+### Security
+
+- **Content Security Policy now enforced in production.** Browsers block
+  scripts, frames and connections the app does not use. `next dev`
+  keeps report-only mode. If something legitimate is blocked, rebuild
+  with `CSP_REPORT_ONLY=1` and check the browser console. Self-hosted
+  Supabase on a custom domain is allowed automatically from
+  `NEXT_PUBLIC_SUPABASE_URL`.
+- **Unguessable links for flow media and profile photos.** New uploads
+  go into a random folder, so a file in these public buckets cannot be
+  found from an account id and a time. Existing files keep their links.
+- **Next.js usage telemetry off by default** for `npm run dev`, `build`
+  and `start`, matching the Docker image. Set `ALLOW_NEXT_TELEMETRY=1`
+  to opt in.
+
 ### Changed
 
 - **"Conversation assigned" automations now run.** The trigger was

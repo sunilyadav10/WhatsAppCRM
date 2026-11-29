@@ -79,6 +79,18 @@ export function buildMediaPath(
   return `${dir}/${stamp}${safeBase}.${ext}`;
 }
 
+/**
+ * 128-bit random folder name for uploads. flow-media and avatars are
+ * public buckets (Meta fetches flow media by link), so the object path
+ * is the only thing standing between a file and a stranger. A timestamp
+ * plus the original filename is guessable; this is not.
+ */
+export function randomMediaToken(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export interface UploadAccountMediaResult {
   /** Public URL Meta can fetch at send time. */
   publicUrl: string;
@@ -120,7 +132,12 @@ export async function uploadAccountMedia(
     throw new Error(t("upload.accountUnresolved"));
   }
 
-  const path = buildMediaPath(profile.account_id as string, file.name);
+  const path = buildMediaPath(
+    profile.account_id as string,
+    file.name,
+    Date.now(),
+    randomMediaToken(),
+  );
   const { error: upErr } = await supabase.storage.from(bucket).upload(path, file, {
     cacheControl: "3600",
     upsert: false,
