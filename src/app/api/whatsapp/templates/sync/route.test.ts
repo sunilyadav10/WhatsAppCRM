@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const templateUpdates: { patch: Record<string, unknown>; id: unknown }[] = []
 const templateInserts: Record<string, unknown>[] = []
+const sampleDeletes: unknown[][] = []
 let localTemplates: { id: string }[] = []
 
 function makeSupabaseMock() {
@@ -39,6 +40,11 @@ function makeSupabaseMock() {
     })
     b.update = vi.fn((patch: Record<string, unknown>) => {
       pendingUpdate = patch
+      return b
+    })
+    b.delete = vi.fn(() => b)
+    b.in = vi.fn((_column: string, values: unknown[]) => {
+      if (table === 'message_templates') sampleDeletes.push(values)
       return b
     })
     b.insert = vi.fn((row: Record<string, unknown>) => {
@@ -95,6 +101,7 @@ beforeEach(() => {
   __resetRateLimitForTests()
   templateUpdates.length = 0
   templateInserts.length = 0
+  sampleDeletes.length = 0
   localTemplates = []
   supabaseMock = makeSupabaseMock()
   vi.stubGlobal(
@@ -108,6 +115,32 @@ afterEach(() => {
 })
 
 describe('POST /api/whatsapp/templates/sync', () => {
+  it("skips Meta's fixed sample templates and removes stored copies", async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              data: [
+                META_TEMPLATE,
+                { ...META_TEMPLATE, id: 'meta-hw', name: 'hello_world' },
+                { ...META_TEMPLATE, id: 'meta-jm', name: 'jaspers_market_plain_text_v1' },
+              ],
+            }),
+            { status: 200 },
+          ),
+      ),
+    )
+
+    const res = await POST()
+    const body = await res.json()
+
+    expect(body).toMatchObject({ success: true, total: 1, inserted: 1 })
+    expect(templateInserts.map((r) => r.name)).toEqual(['order_update'])
+    expect(sampleDeletes).toEqual([['meta-hw', 'meta-jm']])
+  })
+
   it('updates an existing row without taking over its author', async () => {
     localTemplates = [{ id: 'local-1' }]
 
