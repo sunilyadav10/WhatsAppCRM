@@ -11,6 +11,7 @@ import { normalizeStatus } from '@/lib/whatsapp/template-status-normalize'
 import type { TemplateButton, TemplateSampleValues } from '@/types'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
+import { isMetaSampleTemplate } from '@/lib/whatsapp/meta-sample-templates'
 
 const t = getT('Api')
 
@@ -25,6 +26,10 @@ const t = getT('Api')
  *
  * Locally-created templates (no Meta counterpart) are NOT deleted —
  * they remain visible so the user can notice drift and clean up.
+ *
+ * Meta's fixed sample templates (hello_world, jaspers_market_*, sample_*)
+ * are skipped, and any copies an earlier sync stored are removed, so the
+ * pickers only show the business's own templates.
  */
 
 
@@ -205,7 +210,24 @@ export async function POST() {
     let updated = 0
     const errors: { name: string; language: string; message: string }[] = []
 
-    for (const t of metaTemplates) {
+    const samples = metaTemplates.filter((t) => isMetaSampleTemplate(t.name))
+    const ownTemplates = metaTemplates.filter((t) => !isMetaSampleTemplate(t.name))
+    let removedSamples = 0
+    if (samples.length > 0) {
+      const { data: removed, error: sampleErr } = await supabase
+        .from('message_templates')
+        .delete()
+        .eq('account_id', accountId)
+        .in('meta_template_id', samples.map((t) => t.id))
+        .select('id')
+      if (sampleErr) {
+        errors.push({ name: 'meta samples', language: '', message: sampleErr.message })
+      } else {
+        removedSamples = removed?.length ?? 0
+      }
+    }
+
+    for (const t of ownTemplates) {
       const body = (t.components ?? []).find((c) => c.type === 'BODY')
       const header = (t.components ?? []).find((c) => c.type === 'HEADER')
       const footer = (t.components ?? []).find((c) => c.type === 'FOOTER')
@@ -295,7 +317,8 @@ export async function POST() {
 
     return NextResponse.json({
       success: errors.length === 0,
-      total: metaTemplates.length,
+      total: ownTemplates.length,
+      removedSamples,
       inserted,
       updated,
       errors,
