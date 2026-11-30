@@ -386,6 +386,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setProfile(null);
     setAccount(null);
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate full reload so auth state and cookies reset cleanly
     window.location.href = "/login";
   }, []);
 
@@ -463,6 +464,7 @@ export function useAuth(): AuthContextValue {
       loading: false,
       profileLoading: false,
       signOut: async () => {
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate full reload so auth state and cookies reset cleanly
         window.location.href = "/login";
       },
       refreshProfile: async () => {},

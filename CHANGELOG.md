@@ -123,6 +123,11 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Next.js 16 proxy.** The request guard moved from `src/middleware.ts`
+  to `src/proxy.ts`, the name Next.js 16 expects. Behaviour is unchanged.
+- Cleared all remaining lint warnings: unused imports removed, hook
+  dependencies completed, and deliberate exceptions documented.
+
 - **Meta Graph API v26.0.** All WhatsApp calls moved from v21.0, which
   Meta switches off on 21 January 2027. Set `META_GRAPH_API_VERSION` to
   try a newer version without a code change.

@@ -40,6 +40,7 @@ export function SessionsCard() {
         toast.error(t('signOutFailed', { message: error.message }));
         return;
       }
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate full reload so auth state and cookies reset cleanly
       window.location.href = '/login';
     } catch (err) {
       const msg = err instanceof Error ? err.message : t('unknownError');

@@ -15,7 +15,6 @@ import { parseInboxFilter } from "@/lib/inbox/inbox-filters";
 import { MessageThread } from "@/components/inbox/message-thread";
 import { ContactSidebar } from "@/components/inbox/contact-sidebar";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { toast } from "sonner";
 import { MessageSquarePlus, WifiOff } from "lucide-react";
 import { NewChatDialog } from "@/components/inbox/new-chat-dialog";
 import { useAuth } from "@/hooks/use-auth";

@@ -185,6 +185,7 @@ export default function JoinPage() {
       toast.success(t('welcome'));
       // Full reload (not router.push) so AuthProvider re-fetches
       // the profile with the new account_id and account_role.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- deliberate full reload so auth state and cookies reset cleanly
       window.location.href = '/dashboard';
     } catch (err) {
       console.error('[join] redeem error:', err);
