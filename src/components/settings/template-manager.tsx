@@ -14,7 +14,9 @@ import {
   RotateCcw,
   Upload,
   Library,
+  Sparkles,
 } from 'lucide-react';
+import { useAiWrite } from '@/components/ai/use-ai-write';
 import { createClient } from '@/lib/supabase/client';
 import {
   uploadAccountMedia,
@@ -169,6 +171,29 @@ export function TemplateManager() {
   // Resumable-Upload handle.
   const [uploadingHeader, setUploadingHeader] = useState(false);
   const headerFileRef = useRef<HTMLInputElement>(null);
+  // Write with AI: a short description becomes a body with placeholders
+  // and sample values. It only fills the form; nothing is submitted.
+  const aiWrite = useAiWrite();
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiBrief, setAiBrief] = useState('');
+  const [aiWriting, setAiWriting] = useState(false);
+
+  async function handleAiWrite() {
+    const brief = aiBrief.trim();
+    if (brief.length < 10 || aiWriting) return;
+    setAiWriting(true);
+    const data = await aiWrite({
+      kind: 'template',
+      brief,
+      category: form.category,
+      language: form.language.trim() || 'en_US',
+    });
+    setAiWriting(false);
+    if (!data?.body) return;
+    setForm((prev) => ({ ...prev, body_text: data.body as string, body_samples: data.samples ?? [] }));
+    setAiOpen(false);
+    toast.success(t('aiWritten'));
+  }
 
   // Body variable indices — `[1, 2, 3]` for "{{1}} {{2}} {{3}}". We
   // re-run the extractor on every render to keep the sample-value rows
@@ -267,6 +292,8 @@ export function TemplateManager() {
   function openCreate() {
     setEditingId(null);
     setForm(emptyForm);
+    setAiOpen(false);
+    setAiBrief('');
     setDialogOpen(true);
   }
 
@@ -938,7 +965,51 @@ export function TemplateManager() {
             </div>
 
             <div className="space-y-2">
-              <Label className="text-muted-foreground">{t('bodyText')}</Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label className="text-muted-foreground">{t('bodyText')}</Label>
+                {form.category !== 'Authentication' && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setAiOpen((v) => !v)}
+                    aria-expanded={aiOpen}
+                    className="ai-cue h-7 gap-1.5 rounded-full px-3 text-xs font-medium"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
+                    {t('aiWrite')}
+                  </Button>
+                )}
+              </div>
+              {aiOpen && form.category !== 'Authentication' && (
+                <div className="rise-in space-y-2 rounded-lg border border-border bg-background p-3">
+                  <Label htmlFor="template-ai-brief" className="text-xs text-muted-foreground">
+                    {t('aiBriefLabel')}
+                  </Label>
+                  <Textarea
+                    id="template-ai-brief"
+                    value={aiBrief}
+                    onChange={(e) => setAiBrief(e.target.value)}
+                    placeholder={t('aiBriefPlaceholder')}
+                    rows={2}
+                    maxLength={1000}
+                    className="bg-muted border-border text-foreground placeholder:text-muted-foreground resize-none"
+                  />
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] text-muted-foreground">{t('aiBriefHint')}</p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => void handleAiWrite()}
+                      disabled={aiBrief.trim().length < 10 || aiWriting}
+                      className="h-8 shrink-0 gap-1.5"
+                    >
+                      {aiWriting && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+                      {aiWriting ? t('aiWriting') : t('aiWriteGo')}
+                    </Button>
+                  </div>
+                </div>
+              )}
               <Textarea
                 placeholder={t.raw('bodyPlaceholder')}
                 value={form.body_text}

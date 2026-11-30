@@ -33,7 +33,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { getDateLocale } from "@/i18n/date-locale";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
 import { addContactTag, deleteContactTag } from "@/lib/contacts/tag-api";
-import { AiSummaryPanel } from "./ai-assist";
+import { AiLabelSuggestions, AiSummaryPanel } from "./ai-assist";
 import { ConsentControl } from "@/components/contacts/consent-control";
 
 interface ContactSidebarProps {
@@ -316,6 +316,19 @@ export function ContactSidebar({ contact, conversationId = null }: ContactSideba
                 ))
               )}
             </div>
+            {canManageContactTags && conversationId && (
+              <AiLabelSuggestions
+                key={conversationId}
+                conversationId={conversationId}
+                assignedTagNames={tags.map((tag) => tag.name)}
+                busy={savingTags}
+                onAddTag={(name) => {
+                  const match = allTags.find((tag) => tag.name.toLowerCase() === name.toLowerCase());
+                  if (match) void handleToggleTag(match.id);
+                }}
+                onUseNote={(note) => setNewNote(note)}
+              />
+            )}
           </div>
 
           {/* Divider */}

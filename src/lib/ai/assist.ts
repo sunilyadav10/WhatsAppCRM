@@ -8,13 +8,16 @@ import { detectGuestLanguage, languageInstruction } from './language'
  *    and the text lives in the contact panel.
  *  - `suggestions`: up to three short candidate replies, shown as chips
  *    above the composer. Picking one only fills the composer.
+ *  - `labels`: which of the account's existing tags fit this customer,
+ *    plus a one-line note for the contact record. Nothing is applied
+ *    until the agent clicks.
  *
  * Both are read-only: nothing is sent or stored. Pure helpers live here
  * so the prompts and parsing can be unit-tested without a provider.
  */
-export type AssistKind = 'summary' | 'suggestions'
+export type AssistKind = 'summary' | 'suggestions' | 'labels'
 
-export const ASSIST_KINDS: readonly AssistKind[] = ['summary', 'suggestions']
+export const ASSIST_KINDS: readonly AssistKind[] = ['summary', 'suggestions', 'labels']
 
 export function isAssistKind(value: unknown): value is AssistKind {
   return typeof value === 'string' && (ASSIST_KINDS as readonly string[]).includes(value)
@@ -44,6 +47,21 @@ export interface GuestBrief {
   openQuestions: string[]
 }
 
+/** Suggested tags and note for the contact panel. */
+export interface LabelSuggestion {
+  /** Names of existing account tags, exactly as stored. */
+  tags: string[]
+  /** One short note for the contact record, or null. */
+  note: string | null
+}
+
+/** Most tags suggested at once; more is noise, not help. */
+export const MAX_SUGGESTED_TAGS = 3
+/** Longest suggested note kept. */
+export const MAX_NOTE_CHARS = 280
+/** Most tag names sent to the model, to keep the prompt small. */
+export const MAX_TAGS_IN_PROMPT = 100
+
 /** Most suggestions we ever show; more than three slows the eye down. */
 export const MAX_SUGGESTIONS = 3
 /** Longest suggestion kept. Chips are for short replies, not essays. */
@@ -66,9 +84,24 @@ export function buildAssistSystemPrompt(
   kind: AssistKind,
   businessContext: string | null,
   transcript: ChatMessage[] = [],
+  tagNames: string[] = [],
 ): string {
   const parts: string[] = []
-  if (kind === 'summary') {
+  if (kind === 'labels') {
+    const names = tagNames.slice(0, MAX_TAGS_IN_PROMPT)
+    parts.push(
+      'You help staff at a business keep tidy customer records from a WhatsApp conversation.',
+      'Return only a JSON object, with no code fences and nothing before or after it, using exactly these keys:\n' +
+        '{\n' +
+        `  "tags": array of up to ${MAX_SUGGESTED_TAGS} tag names copied exactly from the allowed list below, only ones the conversation clearly supports,\n` +
+        '  "note": string, one short factual sentence worth keeping on the customer record (a preference, request or key fact), or null if there is nothing worth noting\n' +
+        '}\n' +
+        'Never invent a tag that is not in the allowed list. Write the note in plain English for the staff member.',
+      names.length > 0
+        ? `Allowed tags (JSON array):\n${JSON.stringify(names)}`
+        : 'Allowed tags: none. Return an empty "tags" array.',
+    )
+  } else if (kind === 'summary') {
     parts.push(
       'You help staff at a business catch up on a WhatsApp conversation with a customer.',
       'Return only a JSON object, with no code fences and nothing before or after it, using exactly these keys:\n' +
@@ -115,7 +148,9 @@ export function buildAssistMessages(kind: AssistKind, transcript: ChatMessage[])
   const ask =
     kind === 'summary'
       ? 'Return the JSON conversation summary for this conversation.'
-      : `Suggest ${MAX_SUGGESTIONS} replies the business could send next.`
+      : kind === 'labels'
+        ? 'Return the JSON tag and note suggestion for this customer.'
+        : `Suggest ${MAX_SUGGESTIONS} replies the business could send next.`
   return [
     {
       role: 'user',
@@ -164,6 +199,31 @@ export function parseSuggestions(raw: string): string[] {
     if (out.length === MAX_SUGGESTIONS) break
   }
   return out
+}
+
+/**
+ * Turn model output into tag names that really exist (matched without
+ * regard to case, returned with the stored spelling) and a clean note.
+ * Returns null when the output can't be read at all.
+ */
+export function parseLabelSuggestion(raw: string, allowedTags: string[]): LabelSuggestion | null {
+  const obj = extractJsonObject(raw)
+  if (!obj) return null
+  const byLower = new Map(allowedTags.map((n) => [n.trim().toLowerCase(), n]))
+  const tags: string[] = []
+  if (Array.isArray(obj.tags)) {
+    for (const item of obj.tags) {
+      if (typeof item !== 'string') continue
+      const match = byLower.get(item.trim().toLowerCase())
+      if (match && !tags.includes(match)) tags.push(match)
+      if (tags.length === MAX_SUGGESTED_TAGS) break
+    }
+  }
+  const noteRaw = str(obj.note)
+  const noteClean = noteRaw ? cleanLine(noteRaw.replace(/\s+/g, ' ')) : ''
+  const note =
+    noteClean && !EMPTY_VALUES.has(noteClean.toLowerCase()) ? clampText(noteClean, MAX_NOTE_CHARS) : null
+  return { tags, note }
 }
 
 // ---- helpers -------------------------------------------------------

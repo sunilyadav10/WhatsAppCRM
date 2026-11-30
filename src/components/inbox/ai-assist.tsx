@@ -2,14 +2,14 @@
 
 import { useCallback, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, CircleHelp, Languages, Loader2, RefreshCw, Sparkles, X } from "lucide-react";
-import type { GuestBrief, GuestTone } from "@/lib/ai/assist";
+import { ChevronDown, CircleHelp, Languages, Loader2, Plus, RefreshCw, Sparkles, StickyNote, X } from "lucide-react";
+import type { GuestBrief, GuestTone, LabelSuggestion } from "@/lib/ai/assist";
 import { toast } from "sonner";
 import { useCan } from "@/hooks/use-can";
 import { cn } from "@/lib/utils";
 
-type AssistKind = "summary" | "suggestions";
-type AssistResult = { brief?: GuestBrief; suggestions?: string[] };
+type AssistKind = "summary" | "suggestions" | "labels";
+type AssistResult = { brief?: GuestBrief; suggestions?: string[]; labels?: LabelSuggestion };
 
 /**
  * Call /api/ai/assist and turn failures into one human message.
@@ -375,6 +375,119 @@ export function AiReplySuggestions({
             <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
           )}
           {loading ? t("suggesting") : t("suggestReplies")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Suggested tags and a note in the contact panel. AI picks only from the
+ * account's existing tags; clicking a tag adds it, and the note only
+ * fills the note box so the agent can edit it before saving. Key it by
+ * conversation id so a new thread starts clean.
+ */
+export function AiLabelSuggestions({
+  conversationId,
+  assignedTagNames,
+  onAddTag,
+  onUseNote,
+  busy,
+}: {
+  conversationId: string;
+  assignedTagNames: string[];
+  onAddTag: (name: string) => void;
+  onUseNote: (note: string) => void;
+  busy?: boolean;
+}) {
+  const t = useTranslations("Inbox.aiAssist");
+  const assist = useAssist();
+  const [result, setResult] = useState<LabelSuggestion | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const run = useCallback(async () => {
+    if (loading) return;
+    setLoading(true);
+    const data = await assist(conversationId, "labels");
+    setLoading(false);
+    if (data?.labels) setResult(data.labels);
+  }, [assist, conversationId, loading]);
+
+  const assigned = new Set(assignedTagNames.map((n) => n.toLowerCase()));
+  const newTags = result ? result.tags.filter((n) => !assigned.has(n.toLowerCase())) : [];
+  const nothing = result && newTags.length === 0 && !result.note;
+
+  if (!result) {
+    return (
+      <button
+        type="button"
+        onClick={run}
+        disabled={loading}
+        className="mt-2 inline-flex h-7 items-center gap-1.5 rounded-full border border-dashed border-border px-3 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:opacity-70"
+      >
+        {loading ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden />
+        ) : (
+          <Sparkles className="h-3.5 w-3.5 text-primary" aria-hidden />
+        )}
+        {loading ? t("suggesting") : t("suggestLabels")}
+      </button>
+    );
+  }
+
+  return (
+    <div className="rise-in mt-2 rounded-lg border border-border bg-background px-3 py-2.5">
+      <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+        <Sparkles className="h-3 w-3 text-primary" aria-hidden />
+        <span className="flex-1">{t("labelsTitle")}</span>
+        <button
+          type="button"
+          onClick={run}
+          disabled={loading}
+          aria-label={t("refreshLabels")}
+          title={t("refreshLabels")}
+          className="-my-1 inline-flex h-5 w-5 items-center justify-center rounded hover:bg-muted hover:text-foreground disabled:opacity-60"
+        >
+          <RefreshCw className={cn("h-3 w-3", loading && "animate-spin")} />
+        </button>
+        <button
+          type="button"
+          onClick={() => setResult(null)}
+          aria-label={t("dismissSuggestions")}
+          title={t("dismissSuggestions")}
+          className="-my-1 inline-flex h-5 w-5 items-center justify-center rounded hover:bg-muted hover:text-foreground"
+        >
+          <X className="h-3 w-3" />
+        </button>
+      </div>
+      {nothing && <p className="mt-1.5 text-xs text-muted-foreground">{t("noLabels")}</p>}
+      {newTags.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {newTags.map((name) => (
+            <button
+              key={name}
+              type="button"
+              disabled={busy}
+              onClick={() => onAddTag(name)}
+              title={t("addTag", { tag: name })}
+              aria-label={t("addTag", { tag: name })}
+              className="inline-flex items-center gap-1 rounded-full border border-dashed border-primary/40 px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-primary/5 disabled:opacity-60"
+            >
+              <Plus className="h-3 w-3 text-primary" aria-hidden />
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+      {result.note && (
+        <button
+          type="button"
+          onClick={() => onUseNote(result.note as string)}
+          title={t("useNote")}
+          className="mt-2 flex w-full items-start gap-2 rounded-md bg-muted px-2.5 py-2 text-left text-xs text-foreground transition-colors hover:bg-primary/5"
+        >
+          <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+          <span className="min-w-0 flex-1">{result.note}</span>
         </button>
       )}
     </div>

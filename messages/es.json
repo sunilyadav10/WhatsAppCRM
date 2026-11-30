@@ -446,7 +446,9 @@
         "document": "documento",
         "audio": "audio"
       },
-      "uploadFailed": "Falló la carga."
+      "uploadFailed": "Falló la carga.",
+      "translateDraft": "Traducir al idioma del cliente",
+      "translatedTo": "Traducido a {language}. Revísalo antes de enviar."
     },
     "bubble": {
       "photo": "Foto",
@@ -489,7 +491,11 @@
       "reactWith": "Reaccionar con {emoji}",
       "nothingToCopy": "Nada que copiar",
       "copied": "Copiado",
-      "copyFailed": "Error al copiar"
+      "copyFailed": "Error al copiar",
+      "translate": "Traducir",
+      "translating": "Traduciendo…",
+      "translatedTo": "Traducido a {language}",
+      "hideTranslation": "Ocultar traducción"
     },
     "replyQuote": {
       "photo": "[Foto]",
@@ -569,7 +575,14 @@
         "feedback": "Comentario",
         "cancellation": "Cancelación",
         "other": "Otro"
-      }
+      },
+      "languageUnknown": "Aún no se puede saber en qué idioma escribe el cliente.",
+      "suggestLabels": "Sugerir etiquetas y nota",
+      "labelsTitle": "Sugerencias",
+      "refreshLabels": "Nuevas sugerencias",
+      "noLabels": "Todavía no hay nada claro que sugerir.",
+      "addTag": "Añadir etiqueta {tag}",
+      "useNote": "Ponerlo en el cuadro de notas. Puedes editarlo antes de guardar."
     },
     "aiBanner": {
       "pausedTitle": "El asistente de IA está en pausa aquí",
@@ -2039,7 +2052,14 @@
         "Authentication": "Autenticación"
       },
       "fromLibrary": "Empezar desde la biblioteca",
-      "adminOnlyHint": "Solo los administradores pueden enviar, sincronizar o eliminar plantillas. Aún puedes verlas y preparar borradores."
+      "adminOnlyHint": "Solo los administradores pueden enviar, sincronizar o eliminar plantillas. Aún puedes verlas y preparar borradores.",
+      "aiWrite": "Escribir con IA",
+      "aiBriefLabel": "¿Para qué es este mensaje?",
+      "aiBriefPlaceholder": "Por ejemplo: recordar a los clientes su reserva el día anterior y pedirles que confirmen",
+      "aiBriefHint": "La IA rellena el cuerpo y los valores de ejemplo. Revísalo antes de enviar.",
+      "aiWriteGo": "Escribir",
+      "aiWriting": "Escribiendo…",
+      "aiWritten": "Borrador añadido. Revísalo antes de enviar."
     },
     "roles": {
       "admin": "Administrador",
@@ -3417,7 +3437,13 @@
       },
       "buildKindInvalid": "kind debe ser automation o flow",
       "buildDescriptionTooShort": "Describe en una o dos frases lo que debe hacer.",
-      "buildUnparseable": "La IA no pudo convertir eso en un borrador. Describe el disparador y los pasos de forma más sencilla."
+      "buildUnparseable": "La IA no pudo convertir eso en un borrador. Describe el disparador y los pasos de forma más sencilla.",
+      "writeKindInvalid": "Tarea de escritura desconocida.",
+      "textRequired": "No hay texto con el que trabajar.",
+      "textTooLong": "El texto es demasiado largo. Mantenlo por debajo de {max} caracteres.",
+      "languageUnknown": "Aún no se puede saber en qué idioma escribe el cliente.",
+      "briefTooShort": "Describe el mensaje con al menos {min} caracteres.",
+      "tagsLoadFailed": "No se pudieron cargar tus etiquetas."
     },
     "automations": {
       "copyName": "{name} (Copia)",

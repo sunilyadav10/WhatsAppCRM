@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { CornerUpLeft, Copy, SmilePlus } from "lucide-react";
+import { CornerUpLeft, Copy, Languages, Loader2, SmilePlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { shouldOpenTouchToolbar } from "@/lib/inbox/context-menu";
@@ -11,7 +11,9 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import type { Message } from "@/types";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useCan } from "@/hooks/use-can";
+import { languageNameForLocale, useAiWrite } from "@/components/ai/use-ai-write";
 
 // WhatsApp's own quick-reaction bar starts with these six. Picking the same
 // set keeps the affordance familiar without pulling in a 300KB emoji library.
@@ -43,6 +45,11 @@ export function MessageActions({
   const [touchOpen, setTouchOpen] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const lastPointerType = useRef<string | null>(null);
+  const locale = useLocale();
+  const canUseAi = useCan("send-messages");
+  const aiWrite = useAiWrite();
+  const [translation, setTranslation] = useState<{ text: string; language: string } | null>(null);
+  const [translating, setTranslating] = useState(false);
 
   const isAgent =
     message.sender_type === "agent" || message.sender_type === "bot";
@@ -80,6 +87,19 @@ export function MessageActions({
     setTouchOpen(false);
   };
 
+  // Translate a customer's message into the agent's language. Shown
+  // under the bubble only; nothing is saved.
+  const canTranslate = !isAgent && canUseAi && Boolean(message.content_text?.trim());
+  const handleTranslate = async () => {
+    setTouchOpen(false);
+    if (translating || !message.content_text) return;
+    const language = languageNameForLocale(locale);
+    setTranslating(true);
+    const data = await aiWrite({ kind: "translate", text: message.content_text, target_language: language });
+    setTranslating(false);
+    if (data?.text) setTranslation({ text: data.text, language });
+  };
+
   const handleReply = () => {
     onReply();
     setTouchOpen(false);
@@ -107,6 +127,24 @@ export function MessageActions({
        *  area. See issue #165. */}
       <div className="group/actions relative min-w-0 max-w-[75%]">
         {children}
+        {translation && (
+          <div className="rise-in mt-1 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground">
+            <div className="mb-1 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+              <Languages className="h-3 w-3" aria-hidden />
+              <span className="flex-1">{t("translatedTo", { language: translation.language })}</span>
+              <button
+                type="button"
+                onClick={() => setTranslation(null)}
+                aria-label={t("hideTranslation")}
+                title={t("hideTranslation")}
+                className="-my-1 inline-flex h-5 w-5 items-center justify-center rounded hover:bg-muted hover:text-foreground"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+            <p className="whitespace-pre-wrap break-words">{translation.text}</p>
+          </div>
+        )}
       <div
         data-touch-open={touchOpen || pickerOpen ? "true" : undefined}
         className={cn(
@@ -156,6 +194,18 @@ export function MessageActions({
         >
           <Copy className="h-3.5 w-3.5" />
         </button>
+        {canTranslate && (
+          <button
+            type="button"
+            onClick={() => void handleTranslate()}
+            disabled={translating}
+            className="flex h-5 w-5 items-center justify-center rounded-full text-popover-foreground hover:bg-muted hover:text-foreground disabled:opacity-60"
+            aria-label={translating ? t("translating") : t("translate")}
+            title={translating ? t("translating") : t("translate")}
+          >
+            {translating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Languages className="h-3.5 w-3.5" />}
+          </button>
+        )}
       </div>
       </div>
     </div>

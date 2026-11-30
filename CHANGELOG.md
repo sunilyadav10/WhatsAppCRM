@@ -16,6 +16,19 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Write templates with AI.** In Settings, Templates, describe what a
+  broadcast message is for and AI writes the body with numbered
+  placeholders and sample values, following Meta's rules for the chosen
+  category. It only fills the form; you still review and submit.
+- **Suggested tags and note.** In the inbox contact panel, AI suggests
+  which of your existing tags fit the customer and a short note for
+  their record. Click a tag to add it; the note goes into the note box
+  for you to edit and save.
+- **Translation.** Translate any customer message into your language
+  from its hover menu, and turn your typed reply into the customer's
+  language with the new translate button next to the composer. Nothing
+  is sent until you press Send.
+
 - **Build with AI.** On the Automations and Flows pages, describe what
   you want in plain words and AI drafts it. Automations open unsaved and
   switched off in the editor; flows are saved as inactive drafts. Tags
