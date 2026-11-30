@@ -139,6 +139,15 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Calmer inbox chat.** Replies no longer sit on a solid bright red.
+  Your messages use a soft apricot tint (a muted wine tone in Night
+  Audit), guest messages are white or slate, and the chat sits on a
+  warm, subtle wallpaper. Time and ticks tuck into the corner of short
+  messages, read ticks turn blue, the first message in a run gets a
+  small tail, and messages in a run sit closer together. The date
+  label stays visible while scrolling. Other colour themes follow the
+  same pattern with their own accent.
+
 - **Next.js 16 proxy.** The request guard moved from `src/middleware.ts`
   to `src/proxy.ts`, the name Next.js 16 expects. Behaviour is unchanged.
 - Cleared all remaining lint warnings: unused imports removed, hook

@@ -53,6 +53,12 @@ interface MessageBubbleProps {
    * stays inline and non-clickable.
    */
   onOpenMedia?: (messageId: string) => void;
+  /**
+   * Draw the small tail on this bubble. The thread passes false for the
+   * second and later messages in a run from the same side, so a burst of
+   * messages reads as one block, as it does on WhatsApp.
+   */
+  tail?: boolean;
 }
 
 /**
@@ -144,17 +150,17 @@ function StatusIcon({
 }) {
   switch (status) {
     case "sending":
-      return <Clock className="h-3 w-3 text-muted-foreground" />;
+      return <Clock className="h-3.5 w-3.5 text-chat-out-meta" aria-label="Sending" />;
     case "sent":
-      return <Check className="h-3 w-3 text-muted-foreground" />;
+      return <Check className="h-3.5 w-3.5 text-chat-out-meta" aria-label="Sent" />;
     case "delivered":
-      return <CheckCheck className="h-3 w-3 text-muted-foreground" />;
+      return <CheckCheck className="h-3.5 w-3.5 text-chat-out-meta" aria-label="Delivered" />;
     case "read":
-      return <CheckCheck className="h-3 w-3 text-blue-400" />;
+      return <CheckCheck className="h-3.5 w-3.5 text-chat-read" aria-label="Read" />;
     case "failed":
       return (
         <span className="inline-flex" title={title ?? undefined}>
-          <XCircle className="h-3 w-3 text-red-400" />
+          <XCircle className="h-3.5 w-3.5 text-destructive" aria-label="Not delivered" />
         </span>
       );
     default:
@@ -168,6 +174,7 @@ function MessageContent({
   t,
   isAgent,
   onOpenMedia,
+  trailing,
 }: {
   message: Message;
   template: MessageTemplate | null;
@@ -175,6 +182,9 @@ function MessageContent({
   /** Outbound bubbles sit on the primary fill — badges must invert. */
   isAgent: boolean;
   onOpenMedia?: (messageId: string) => void;
+  /** Invisible inline space that reserves room for the time and ticks
+   *  on the last line, so they can sit beside short text. */
+  trailing?: React.ReactNode;
 }) {
   // Passed to the media bubbles as a no-arg callback; `undefined` when the
   // parent wired up no viewer, which is what makes them non-clickable.
@@ -183,8 +193,9 @@ function MessageContent({
   switch (message.content_type) {
     case "text":
       return (
-        <p className="whitespace-pre-wrap break-words text-sm">
+        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
           <LinkifyText text={message.content_text ?? ""} isAgent={isAgent} />
+          {trailing}
         </p>
       );
 
@@ -238,22 +249,17 @@ function MessageContent({
       return <MediaDocumentBubble message={message} t={t} />;
 
     case "template": {
-      // Templates are almost always outbound, where the bubble fill IS
-      // `primary` — so the old `bg-primary/20 text-primary` chip was
-      // primary-on-primary and invisible. Paired with a null
-      // content_text (issue #483) that rendered a bubble with nothing
-      // in it at all. Invert on the primary fill, and fall back to the
-      // template's name when we have no stored body (legacy rows sent
-      // before the fix).
+      // Both bubble fills are light tints (or dark slates), so the chip
+      // uses the chat accent on a faint wash of itself in either
+      // direction. Falls back to the template's name when we have no
+      // stored body (legacy rows sent before issue #483 was fixed).
       const view = templateMessageView(message, template);
       return (
         <div>
           <span
             className={cn(
               "mb-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium",
-              isAgent
-                ? "bg-primary-foreground/20 text-primary-foreground"
-                : "bg-primary/20 text-primary",
+              "bg-chat-accent/12 text-chat-accent",
             )}
           >
             <LayoutTemplate className="h-3 w-3" />
@@ -277,7 +283,7 @@ function MessageContent({
             <p
               className={cn(
                 "mt-1 break-words text-[11px]",
-                isAgent ? "text-primary-foreground/70" : "text-muted-foreground",
+                isAgent ? "text-chat-out-meta" : "text-chat-in-meta",
               )}
             >
               {view.footer}
@@ -287,7 +293,7 @@ function MessageContent({
             <div
               className={cn(
                 "mt-2 flex flex-col border-t",
-                isAgent ? "border-primary-foreground/20" : "border-border",
+                isAgent ? "border-chat-out-meta/25" : "border-border",
               )}
             >
               {view.buttons.map((button, i) => {
@@ -298,8 +304,8 @@ function MessageContent({
                     className={cn(
                       "flex items-center justify-center gap-1.5 border-t py-1.5 text-sm font-medium first:border-t-0",
                       isAgent
-                        ? "border-primary-foreground/20 text-primary-foreground"
-                        : "border-border text-primary",
+                        ? "border-chat-out-meta/25 text-chat-accent"
+                        : "border-border text-chat-accent",
                     )}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -337,7 +343,7 @@ function MessageContent({
       if (message.sender_type === "customer") {
         return (
           <div className="flex flex-col gap-0.5">
-            <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-chat-in-meta">
               <CornerDownLeft className="h-3 w-3" />
               {t("buttonReply")}
             </span>
@@ -379,12 +385,57 @@ export function MessageBubble({
   reactions,
   onToggleReaction,
   onOpenMedia,
+  tail = true,
 }: MessageBubbleProps) {
   const t = useTranslations("Inbox.bubble");
 
   const isAgent = message.sender_type === "agent" || message.sender_type === "bot";
   const time = format(new Date(message.created_at), "HH:mm");
   const failure = isAgent ? failureReason(message) : null;
+  // Plain text gets the WhatsApp layout: time and ticks tucked into the
+  // bottom-right corner, beside the last line when it fits. Everything
+  // else (media, templates, interactive) keeps them on their own row.
+  const inlineMeta = message.content_type === "text";
+
+  const meta = (
+    <span
+      className={cn(
+        "flex items-center gap-1 leading-none",
+        inlineMeta ? "absolute bottom-1.5 right-2.5" : "mt-1 justify-end",
+      )}
+    >
+      {/* AI badge — only on replies the auto-reply bot generated, so
+          agents can tell an AI reply from their own or a Flow's. */}
+      {message.ai_generated && (
+        <span
+          className="inline-flex items-center gap-0.5 rounded-full bg-chat-accent/12 px-1.5 py-0.5 text-[9px] font-semibold uppercase leading-none tracking-wide text-chat-accent"
+          title={t("aiBadgeTitle")}
+        >
+          <Sparkles className="h-2.5 w-2.5" />
+          {t("aiBadge")}
+        </span>
+      )}
+      <span
+        className={cn(
+          "text-[11px] tabular-nums",
+          isAgent ? "text-chat-out-meta" : "text-chat-in-meta",
+        )}
+      >
+        {time}
+      </span>
+      {isAgent && <StatusIcon status={message.status} title={failure} />}
+    </span>
+  );
+
+  // Width of the meta cluster above, reserved at the end of the text.
+  const spacerRem = 2.75 + (isAgent ? 1.25 : 0) + (message.ai_generated ? 2.5 : 0);
+  const trailing = inlineMeta ? (
+    <span
+      aria-hidden
+      className="inline-block h-3"
+      style={{ width: `${spacerRem}rem` }}
+    />
+  ) : undefined;
 
   // Row alignment + width cap are owned by <MessageActions> so its hover
   // group matches the bubble's content area, not the full row.
@@ -397,19 +448,18 @@ export function MessageBubble({
     >
       <div
         className={cn(
-          "relative rounded-2xl px-3 py-2",
+          "chat-bubble relative rounded-xl px-2.5 pt-1.5",
+          inlineMeta ? "pb-1.5" : "pb-1",
           isAgent
-            ? "rounded-br-md bg-primary text-primary-foreground shadow-sm"
-            : // Guest bubbles use the card surface with a hairline ring so
-              // they stand clear of the patterned background in both modes.
-              "rounded-bl-md bg-card text-foreground shadow-sm ring-1 ring-border/70",
+            ? "bg-chat-out text-chat-out-foreground"
+            : "bg-chat-in text-chat-in-foreground",
+          tail && (isAgent ? "chat-tail-out rounded-tr-none" : "chat-tail-in rounded-tl-none"),
         )}
       >
         {reply && (
           <ReplyQuote
             authorLabel={reply.authorLabel}
             preview={reply.preview}
-            onPrimary={isAgent}
           />
         )}
         <MessageContent
@@ -418,40 +468,9 @@ export function MessageBubble({
           t={t}
           isAgent={isAgent}
           onOpenMedia={onOpenMedia}
+          trailing={trailing}
         />
-        <div
-          className={cn(
-            "mt-1 flex items-center gap-1",
-            isAgent ? "justify-end" : "justify-start",
-          )}
-        >
-          {/* AI badge — only on replies the auto-reply bot generated
-              (always outbound, so it sits on the primary fill). Lets
-              agents tell an AI reply from their own / a Flow's at a
-              glance. */}
-          {message.ai_generated && (
-            <span
-              className="inline-flex items-center gap-0.5 rounded-full bg-primary-foreground/20 px-1.5 py-px text-[9px] font-semibold uppercase leading-none tracking-wide text-primary-foreground"
-              title={t("aiBadgeTitle")}
-            >
-              <Sparkles className="h-2.5 w-2.5" />
-              {t("aiBadge")}
-            </span>
-          )}
-          <span
-            className={cn(
-              "text-[11px] tabular-nums",
-              // Outbound bubbles sit on the primary fill, so the
-              // timestamp must read against that (not the neutral
-              // foreground) — otherwise it goes low-contrast in light
-              // mode. Inbound bubbles use the muted surface.
-              isAgent ? "text-primary-foreground/85" : "text-muted-foreground",
-            )}
-          >
-            {time}
-          </span>
-          {isAgent && <StatusIcon status={message.status} title={failure} />}
-        </div>
+        {meta}
       </div>
       {failure && (
         <p
