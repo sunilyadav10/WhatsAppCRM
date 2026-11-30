@@ -120,7 +120,12 @@ export interface Contact {
   opted_out_at?: string | null;
   consent_source?: 'keyword' | 'agent' | 'api' | 'import' | null;
   consent_updated_at?: string | null;
+  /** Name the team sees. Can be edited; WhatsApp no longer overwrites
+   *  it once it differs from the WhatsApp name (migration 071). */
   name?: string;
+  /** Name from the contact's WhatsApp profile, as Meta last sent it.
+   *  Shown as secondary information. Read-only. */
+  wa_profile_name?: string | null;
   email?: string;
   company?: string;
   avatar_url?: string;

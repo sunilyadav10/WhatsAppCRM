@@ -13,7 +13,7 @@
     "signIn": "Iniciar sesión",
     "noAccount": "¿No tienes una cuenta?",
     "createAccount": "Crear cuenta",
-    "linkExpired": "Ese enlace expiró. Para restablecer la contraseña, usa “¿Olvidaste tu contraseña?” y pide uno nuevo; si estabas confirmando tu correo, regístrate de nuevo.",
+    "linkExpired": "Ese enlace ha caducado. Para restablecer la contraseña, usa “¿Olvidaste tu contraseña?” y pide uno nuevo. Si estabas confirmando tu correo, inicia sesión abajo y te ofreceremos enviar un enlace nuevo.",
     "linkInvalid": "No se pudo iniciar sesión con ese enlace. Si estabas confirmando tu correo, es posible que ya esté verificado; inicia sesión abajo. Para restablecer la contraseña, pide un enlace nuevo y ábrelo en el mismo navegador desde el que lo solicitaste."
   },
   "Sidebar": {
@@ -540,7 +540,16 @@
       "removeTag": "Quitar {tag}",
       "tagUpdateFailed": "No se pudieron actualizar las etiquetas del contacto.",
       "noDeals": "Sin negocios",
-      "addNotePlaceholder": "Agregar una nota..."
+      "addNotePlaceholder": "Agregar una nota...",
+      "rename": "Cambiar nombre del contacto",
+      "renamed": "Nombre del contacto actualizado",
+      "renameFailed": "No se pudo cambiar el nombre del contacto",
+      "namePlaceholder": "Nombre que verá tu equipo",
+      "nameLabel": "Nombre del contacto",
+      "saveName": "Guardar nombre",
+      "cancelRename": "Cancelar",
+      "waName": "En WhatsApp: {name}",
+      "useWaName": "Usar este"
     },
     "aiAssist": {
       "summarize": "Resumir conversación",
@@ -761,7 +770,11 @@
       "toastCustomFieldsFailed": "Error al guardar los campos personalizados",
       "toastTemplateSent": "Plantilla \"{name}\" enviada",
       "toastTemplateFailed": "Error al enviar la plantilla: {reason}",
-      "networkError": "error de red"
+      "networkError": "error de red",
+      "namePlaceholder": "Nombre que verá tu equipo",
+      "waName": "Nombre en WhatsApp: {name}",
+      "useWaName": "Usar el nombre de WhatsApp",
+      "nameHint": "Escribe aquí el nombre real. WhatsApp no lo sobrescribirá."
     },
     "importModal": {
       "title": "Importar contactos",
@@ -2757,26 +2770,33 @@
   },
   "SignupPage": {
     "passwordsMismatch": "Las contraseñas no coinciden",
-    "passwordTooShort": "La contraseña debe tener al menos 6 caracteres",
+    "passwordTooShort": "La contraseña debe tener al menos 8 caracteres",
     "checkEmailTitle": "Revisa tu correo",
-    "checkEmailDesc": "Enviamos un enlace de confirmación a <strong>{email}</strong>. Revisa tu bandeja de entrada y haz clic en el enlace para verificar tu cuenta.",
+    "checkEmailDesc": "Enviamos un enlace de confirmación a <strong>{email}</strong>. Ábrelo para activar tu cuenta.",
     "backToSignIn": "Volver a iniciar sesión",
     "titleJoin": "Crear cuenta y unirse",
     "title": "Crear cuenta",
     "descJoin": "Verifica tu correo y luego acepta la invitación para unirte a tu equipo.",
     "desc": "Empieza con StayLine",
     "fullNameLabel": "Nombre completo",
-    "fullNamePlaceholder": "Juan Pérez",
+    "fullNamePlaceholder": "Tu nombre completo",
     "emailLabel": "Correo electrónico",
     "emailPlaceholder": "you@example.com",
     "passwordLabel": "Contraseña",
-    "passwordPlaceholder": "Al menos 6 caracteres",
+    "passwordPlaceholder": "Al menos 8 caracteres",
     "confirmPasswordLabel": "Confirmar contraseña",
     "confirmPasswordPlaceholder": "Repite tu contraseña",
     "creating": "Creando cuenta...",
     "submit": "Crear cuenta",
     "haveAccount": "¿Ya tienes una cuenta?",
-    "signIn": "Iniciar sesión"
+    "signIn": "Iniciar sesión",
+    "descJoinTeam": "Crea tu acceso para unirte a <strong>{team}</strong> como <strong>{role}</strong>. Primero confirmarás tu correo.",
+    "checkStep1": "El correo llega de StayLine y suele tardar menos de un minuto.",
+    "checkStep2": "¿No está en tu bandeja? Mira en spam o promociones, o reenvíalo abajo.",
+    "checkStep3Join": "Tras confirmar, irás directamente a tu invitación.",
+    "wrongEmail": "Usar otro correo",
+    "alreadyRegistered": "Este correo ya tiene una cuenta.",
+    "signInInstead": "Iniciar sesión"
   },
   "ForgotPasswordPage": {
     "checkEmailTitle": "Revisa tu correo",
@@ -3663,6 +3683,23 @@
       "example1": "Cuando alguien escriba \"reservar\", pide nombre, fecha y número de personas y pásalo al equipo con un resumen.",
       "example2": "Pregunta a los clientes nuevos qué necesitan con botones Ventas, Soporte y Otro. Recoge una breve descripción y pásalo al equipo.",
       "example3": "Cuando alguien escriba \"ayuda\", que la IA responda y luego pregunte si se resolvió con botones Sí y No. Si No, pásalo al equipo."
+    }
+  },
+  "AuthEmail": {
+    "resend": "Reenviar el correo de confirmación",
+    "resendIn": "Podrás reenviarlo en {seconds}s",
+    "resent": "Enviado de nuevo a {email}. Puede tardar un minuto en llegar.",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "errors": {
+      "invalidCredentials": "El correo y la contraseña no coinciden. Revísalos e inténtalo de nuevo, o restablece tu contraseña.",
+      "emailNotConfirmed": "Primero confirma tu correo. Abre el enlace que te enviamos o pide uno nuevo abajo.",
+      "rateLimited": "Demasiados intentos en poco tiempo. Espera un minuto e inténtalo de nuevo.",
+      "weakPassword": "Elige una contraseña más segura: al menos 8 caracteres, con letras y números.",
+      "emailInvalid": "Esa dirección de correo no parece correcta. Revísala e inténtalo de nuevo.",
+      "userExists": "Este correo ya tiene una cuenta. Inicia sesión.",
+      "signupDisabled": "Los registros nuevos están desactivados. Pide una invitación a tu administrador.",
+      "network": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."
     }
   }
 }

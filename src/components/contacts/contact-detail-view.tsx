@@ -512,8 +512,25 @@ export function ContactDetailView({
                     <Input
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
+                      placeholder={t('namePlaceholder')}
                       className="bg-muted border-border text-foreground h-8 text-sm"
                     />
+                    {contact.wa_profile_name?.trim() ? (
+                      <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                        <span>{t('waName', { name: contact.wa_profile_name.trim() })}</span>
+                        {editName.trim() !== contact.wa_profile_name.trim() && (
+                          <button
+                            type="button"
+                            onClick={() => setEditName(contact.wa_profile_name?.trim() ?? '')}
+                            className="text-primary hover:underline"
+                          >
+                            {t('useWaName')}
+                          </button>
+                        )}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">{t('nameHint')}</p>
+                    )}
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-muted-foreground text-xs">

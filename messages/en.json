@@ -13,7 +13,7 @@
     "signIn": "Sign in",
     "noAccount": "Don't have an account?",
     "createAccount": "Create account",
-    "linkExpired": "That link has expired. For a password reset, use “Forgot password?” to request a new one; if you were confirming your email, sign up again.",
+    "linkExpired": "That link has expired. For a password reset, use “Forgot password?” to get a new one. If you were confirming your email, sign in below and we will offer to send a fresh link.",
     "linkInvalid": "That link couldn’t be used to sign you in. If you were confirming your email, it may already be verified — just sign in below. For a password reset, request a new link and open it in the same browser you requested it from."
   },
   "Sidebar": {
@@ -540,7 +540,16 @@
       "removeTag": "Remove {tag}",
       "tagUpdateFailed": "Could not update contact tags.",
       "noDeals": "No deals",
-      "addNotePlaceholder": "Add a note..."
+      "addNotePlaceholder": "Add a note...",
+      "rename": "Rename contact",
+      "renamed": "Contact renamed",
+      "renameFailed": "Could not rename the contact",
+      "namePlaceholder": "Name your team will see",
+      "nameLabel": "Contact name",
+      "saveName": "Save name",
+      "cancelRename": "Cancel",
+      "waName": "On WhatsApp: {name}",
+      "useWaName": "Use this"
     },
     "aiAssist": {
       "summarize": "Summarise conversation",
@@ -761,7 +770,11 @@
       "toastCustomFieldsFailed": "Failed to save custom fields",
       "toastTemplateSent": "Template \"{name}\" sent",
       "toastTemplateFailed": "Failed to send template: {reason}",
-      "networkError": "network error"
+      "networkError": "network error",
+      "namePlaceholder": "Name your team will see",
+      "waName": "WhatsApp name: {name}",
+      "useWaName": "Use WhatsApp name",
+      "nameHint": "Set the real name here. WhatsApp will not overwrite it."
     },
     "importModal": {
       "title": "Import Contacts",
@@ -2757,26 +2770,33 @@
   },
   "SignupPage": {
     "passwordsMismatch": "Passwords do not match",
-    "passwordTooShort": "Password must be at least 6 characters",
+    "passwordTooShort": "Password must be at least 8 characters",
     "checkEmailTitle": "Check your email",
-    "checkEmailDesc": "We've sent a confirmation link to <strong>{email}</strong>. Please check your inbox and click the link to verify your account.",
+    "checkEmailDesc": "We sent a confirmation link to <strong>{email}</strong>. Open it to activate your account.",
     "backToSignIn": "Back to sign in",
     "titleJoin": "Create account & join",
     "title": "Create account",
     "descJoin": "Verify your email, then accept the invitation to join your team.",
     "desc": "Get started with StayLine",
     "fullNameLabel": "Full name",
-    "fullNamePlaceholder": "John Doe",
+    "fullNamePlaceholder": "Your full name",
     "emailLabel": "Email",
     "emailPlaceholder": "you@example.com",
     "passwordLabel": "Password",
-    "passwordPlaceholder": "At least 6 characters",
+    "passwordPlaceholder": "At least 8 characters",
     "confirmPasswordLabel": "Confirm password",
     "confirmPasswordPlaceholder": "Repeat your password",
     "creating": "Creating account...",
     "submit": "Create account",
     "haveAccount": "Already have an account?",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "descJoinTeam": "Create your login to join <strong>{team}</strong> as <strong>{role}</strong>. You will confirm your email first.",
+    "checkStep1": "The email comes from StayLine and usually arrives within a minute.",
+    "checkStep2": "Not in your inbox? Look in spam or promotions, or resend it below.",
+    "checkStep3Join": "After confirming, you will be taken straight to your invitation.",
+    "wrongEmail": "Use a different email",
+    "alreadyRegistered": "This email already has an account.",
+    "signInInstead": "Sign in instead"
   },
   "ForgotPasswordPage": {
     "checkEmailTitle": "Check your email",
@@ -3663,6 +3683,23 @@
       "example1": "When someone writes \"book\", ask for their name, date and number of people, then hand over to the team with a summary.",
       "example2": "Ask new customers what they need with buttons for Sales, Support and Other. Collect a short description and hand over to the team.",
       "example3": "When someone writes \"help\", let AI answer their question, then ask if that solved it with Yes and No buttons. If No, hand over to the team."
+    }
+  },
+  "AuthEmail": {
+    "resend": "Resend confirmation email",
+    "resendIn": "Resend available in {seconds}s",
+    "resent": "Sent again to {email}. It can take a minute to arrive.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "errors": {
+      "invalidCredentials": "That email and password do not match. Check them and try again, or reset your password.",
+      "emailNotConfirmed": "Please confirm your email first. Open the link we sent you, or get a new one below.",
+      "rateLimited": "Too many attempts in a short time. Wait a minute and try again.",
+      "weakPassword": "Choose a stronger password: at least 8 characters, mixing letters and numbers.",
+      "emailInvalid": "That email address does not look right. Check it and try again.",
+      "userExists": "This email already has an account. Sign in instead.",
+      "signupDisabled": "New sign-ups are switched off. Ask your administrator for an invite.",
+      "network": "Could not reach the server. Check your connection and try again."
     }
   }
 }
