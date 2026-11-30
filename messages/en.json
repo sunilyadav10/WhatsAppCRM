@@ -448,7 +448,9 @@
       },
       "uploadFailed": "Upload failed.",
       "translateDraft": "Translate into the customer's language",
-      "translatedTo": "Translated to {language}. Check it before sending."
+      "translatedTo": "Translated to {language}. Check it before sending.",
+      "alreadyInLanguage": "Already in the customer's language ({language}).",
+      "alreadyInLanguageUnknown": "Already in the customer's language."
     },
     "bubble": {
       "photo": "Photo",
@@ -2059,7 +2061,8 @@
       "aiBriefHint": "AI fills the body and sample values. Review before you submit.",
       "aiWriteGo": "Write",
       "aiWriting": "Writing…",
-      "aiWritten": "Draft added. Check it before you submit."
+      "aiWritten": "Draft added. Check it before you submit.",
+      "aiWrittenCategory": "Draft added and category set to {category}, which fits this message. Check it before you submit."
     },
     "roles": {
       "admin": "Admin",

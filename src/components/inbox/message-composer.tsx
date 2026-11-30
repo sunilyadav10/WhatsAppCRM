@@ -329,6 +329,10 @@ export function MessageComposer({
     const data = await aiWrite({ kind: "translate", text: current, conversation_id: conversationId });
     setTranslatingDraft(false);
     if (!data?.text) return;
+    if (data.text.trim() === current) {
+      toast.info(data.language ? t("alreadyInLanguage", { language: data.language }) : t("alreadyInLanguageUnknown"));
+      return;
+    }
     setText(data.text);
     if (data.language) toast.success(t("translatedTo", { language: data.language }));
     requestAnimationFrame(() => {

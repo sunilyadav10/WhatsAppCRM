@@ -13,6 +13,7 @@ export type AiWriteResult = {
   language?: string | null;
   body?: string;
   samples?: string[];
+  category?: string;
 };
 
 /**

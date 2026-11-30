@@ -448,7 +448,9 @@
       },
       "uploadFailed": "Falló la carga.",
       "translateDraft": "Traducir al idioma del cliente",
-      "translatedTo": "Traducido a {language}. Revísalo antes de enviar."
+      "translatedTo": "Traducido a {language}. Revísalo antes de enviar.",
+      "alreadyInLanguage": "Ya está en el idioma del cliente ({language}).",
+      "alreadyInLanguageUnknown": "Ya está en el idioma del cliente."
     },
     "bubble": {
       "photo": "Foto",
@@ -2059,7 +2061,8 @@
       "aiBriefHint": "La IA rellena el cuerpo y los valores de ejemplo. Revísalo antes de enviar.",
       "aiWriteGo": "Escribir",
       "aiWriting": "Escribiendo…",
-      "aiWritten": "Borrador añadido. Revísalo antes de enviar."
+      "aiWritten": "Borrador añadido. Revísalo antes de enviar.",
+      "aiWrittenCategory": "Borrador añadido y categoría cambiada a {category}, que encaja con este mensaje. Revísalo antes de enviar."
     },
     "roles": {
       "admin": "Administrador",
