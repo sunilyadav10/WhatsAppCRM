@@ -91,6 +91,8 @@ export interface TemplateDraft {
   body: string
   /** One sample value per placeholder, in order ({{1}} first). */
   samples: string[]
+  /** The category the content fits. Meta re-categorises mismatches. */
+  category: WritableCategory
 }
 
 export function buildTemplateSystemPrompt(
@@ -103,16 +105,19 @@ export function buildTemplateSystemPrompt(
     'Return only a JSON object, with no code fences and nothing before or after it:\n' +
       '{\n' +
       `  "body": string, the message body, under ${TEMPLATE_BODY_MAX} characters,\n` +
-      '  "samples": array of strings, one realistic example value per placeholder, in order\n' +
+      '  "samples": array of strings, one realistic example value per placeholder, in order,\n' +
+      '  "category": "Utility" or "Marketing", the Meta category the message really fits\n' +
       '}',
+    'Choosing the category: "Utility" when the message is about something the customer already has or asked for ' +
+      '(a booking, an order, an appointment, an account) and has no promotional wording; otherwise "Marketing". ' +
+      `The business currently has "${category}" selected; change it only when the content clearly fits the other one.`,
     'Rules for the body:\n' +
       `- Use numbered placeholders {{1}}, {{2}} and so on for anything personal, at most ${MAX_TEMPLATE_VARIABLES}, numbered in order of appearance with no gaps.\n` +
       '- Never start or end the body with a placeholder, and never put two placeholders next to each other.\n' +
       '- Friendly, clear and short, suited to WhatsApp. Plain text with at most a little *bold*. No links unless the description gives one.\n' +
       '- Never invent prices, dates, discounts or promises that the description does not give; use a placeholder instead.\n' +
-      (category === 'Marketing'
-        ? '- This is a Marketing template: end with a short line telling people how to stop these messages (for example "Reply STOP to opt out").\n'
-        : '- This is a Utility template: it must be about something the customer already has or asked for (a booking, an order, an account). No promotional wording.\n'),
+      '- Marketing: end with a short line telling people how to stop these messages (for example "Reply STOP to opt out").\n' +
+      '- Utility: stick to the transaction. No promotional wording and no opt-out line.\n',
     `Write the body in this language: ${language}. Write the sample values in the same language.`,
     SHARED_RULES,
   ]
@@ -137,7 +142,10 @@ export function buildTemplateMessages(brief: string): ChatMessage[] {
  * and the samples list is trimmed or padded to match. Returns null when
  * there is no usable body.
  */
-export function parseTemplateDraft(raw: string): TemplateDraft | null {
+export function parseTemplateDraft(
+  raw: string,
+  fallbackCategory: WritableCategory = 'Marketing',
+): TemplateDraft | null {
   const obj = extractJsonObject(raw)
   // Broken JSON is not a body: don't hand the agent raw braces.
   if (!obj && stripFences(raw).startsWith('{')) return null
@@ -168,7 +176,10 @@ export function parseTemplateDraft(raw: string): TemplateDraft | null {
   })
 
   if (body.length > TEMPLATE_BODY_MAX) body = body.slice(0, TEMPLATE_BODY_MAX).trimEnd()
-  return { body, samples }
+  const rawCategory = obj && typeof obj.category === 'string' ? obj.category.trim() : ''
+  const normalized = rawCategory ? rawCategory[0].toUpperCase() + rawCategory.slice(1).toLowerCase() : ''
+  const category = isWritableCategory(normalized) ? normalized : fallbackCategory
+  return { body, samples, category }
 }
 
 // ---- helpers -------------------------------------------------------

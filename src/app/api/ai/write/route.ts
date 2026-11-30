@@ -35,7 +35,7 @@ const t = getT('Api')
  *     (no target: translate into the customer's language, detected
  *     from their recent messages)
  * Template:
- *   { kind: 'template', brief, category, language }          → { body, samples }
+ *   { kind: 'template', brief, category, language }          → { body, samples, category }
  *
  * Same access, rate limits and BYO provider as /api/ai/draft, and just
  * as read-only: nothing is sent, saved or submitted to Meta.
@@ -59,6 +59,7 @@ export async function POST(request: Request) {
     let messages: ReturnType<typeof buildTranslateMessages>
     let language: string | null = null
     let conversationId: string | null = null
+    let templateCategory: 'Marketing' | 'Utility' = 'Marketing'
 
     const config = await loadAiConfig(supabase, accountId).catch((err) => {
       console.error('[ai/write] loadAiConfig error:', err)
@@ -117,6 +118,7 @@ export async function POST(request: Request) {
       // Template language arrives as a Meta code (en_US, pt_BR, hi).
       // Turn it into a name the model reads reliably.
       const templateLanguage = languageNameFromCode(body.language) ?? 'English'
+      templateCategory = category
       systemPrompt = buildTemplateSystemPrompt(category, templateLanguage, config.systemPrompt)
       messages = buildTemplateMessages(brief)
     }
@@ -143,7 +145,7 @@ export async function POST(request: Request) {
       }
       return NextResponse.json({ text: translated, language })
     }
-    const draft = parseTemplateDraft(text)
+    const draft = parseTemplateDraft(text, templateCategory)
     if (!draft) {
       return NextResponse.json({ error: t('ai.emptyResponse', { provider: config.provider }), code: 'empty' }, { status: 502 })
     }

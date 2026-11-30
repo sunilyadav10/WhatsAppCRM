@@ -44,9 +44,11 @@ describe('prompts', () => {
   it('template prompt follows category rules and appends context', () => {
     const m = buildTemplateSystemPrompt('Marketing', 'English', 'We are the Grand Laurel.')
     expect(m).toMatch(/opt out/)
+    expect(m).toContain('currently has "Marketing" selected')
     expect(m).toContain('Business context:\nWe are the Grand Laurel.')
     const u = buildTemplateSystemPrompt('Utility', 'Spanish', null)
     expect(u).toMatch(/No promotional wording/)
+    expect(u).toContain('currently has "Utility" selected')
     expect(u).toContain('language: Spanish')
     expect(u).not.toContain('Business context')
   })
@@ -67,7 +69,11 @@ describe('parseTranslation', () => {
 describe('parseTemplateDraft', () => {
   it('reads body and samples', () => {
     const d = parseTemplateDraft('{"body":"Hi {{1}}, your booking is on {{2}}. See you!","samples":["Asha","12 May"]}')
-    expect(d).toEqual({ body: 'Hi {{1}}, your booking is on {{2}}. See you!', samples: ['Asha', '12 May'] })
+    expect(d).toEqual({
+      body: 'Hi {{1}}, your booking is on {{2}}. See you!',
+      samples: ['Asha', '12 May'],
+      category: 'Marketing',
+    })
   })
   it('renumbers out-of-order or gapped placeholders and keeps samples aligned', () => {
     const d = parseTemplateDraft('{"body":"Hi {{2}}, code {{5}} for {{2}}.","samples":["X","Asha","","","ABC"]}')
@@ -80,7 +86,7 @@ describe('parseTemplateDraft', () => {
   })
   it('tolerates prose and fences around the JSON', () => {
     const d = parseTemplateDraft('Here you go:\n```json\n{"body":"Hello there, thanks!","samples":[]}\n```')
-    expect(d).toEqual({ body: 'Hello there, thanks!', samples: [] })
+    expect(d).toEqual({ body: 'Hello there, thanks!', samples: [], category: 'Marketing' })
   })
   it('uses plain text when there is no JSON, but refuses broken JSON', () => {
     expect(parseTemplateDraft('Hello {{1}}, welcome!')?.body).toBe('Hello {{1}}, welcome!')
@@ -90,5 +96,15 @@ describe('parseTemplateDraft', () => {
   it('caps the body at Meta limit', () => {
     const d = parseTemplateDraft(JSON.stringify({ body: 'a'.repeat(2000), samples: [] }))
     expect(d?.body.length).toBe(TEMPLATE_BODY_MAX)
+  })
+})
+
+describe('parseTemplateDraft category', () => {
+  it('takes the model category, case-insensitively', () => {
+    expect(parseTemplateDraft('{"body":"Your booking is confirmed.","samples":[],"category":"utility"}')?.category).toBe('Utility')
+  })
+  it('falls back to the selected category for unknown values', () => {
+    expect(parseTemplateDraft('{"body":"Hi there.","samples":[],"category":"Authentication"}', 'Utility')?.category).toBe('Utility')
+    expect(parseTemplateDraft('Hi there, welcome.', 'Utility')?.category).toBe('Utility')
   })
 })

@@ -190,9 +190,23 @@ export function TemplateManager() {
     });
     setAiWriting(false);
     if (!data?.body) return;
-    setForm((prev) => ({ ...prev, body_text: data.body as string, body_samples: data.samples ?? [] }));
+    const suggested = data.category;
+    const switchCategory =
+      !categoryLocked &&
+      (suggested === 'Marketing' || suggested === 'Utility') &&
+      suggested !== form.category;
+    setForm((prev) => ({
+      ...prev,
+      body_text: data.body as string,
+      body_samples: data.samples ?? [],
+      ...(switchCategory ? { category: suggested as MessageTemplate['category'] } : {}),
+    }));
     setAiOpen(false);
-    toast.success(t('aiWritten'));
+    toast.success(
+      switchCategory
+        ? t('aiWrittenCategory', { category: categoryLabel(suggested as string) })
+        : t('aiWritten'),
+    );
   }
 
   // Body variable indices — `[1, 2, 3]` for "{{1}} {{2}} {{3}}". We
