@@ -174,7 +174,7 @@ const STATUS_OPTIONS: { label: string; value: ConversationStatus; color: string 
  * if we ever switch the asset, both spots update together.
  */
 const DOODLE_BG_CLASSES =
-  "bg-background bg-[url('/inbox-doodle.svg')] bg-repeat";
+  "bg-chat-wall bg-[url('/inbox-doodle.svg')] bg-repeat";
 
 export function MessageThread({
   conversation,
@@ -1248,14 +1248,20 @@ export function MessageThread({
             {messageGroups.map((group) => (
               <div key={group.date}>
                 {/* Date separator */}
-                <div className="mb-4 flex items-center justify-center">
-                  <span className="rounded-full bg-muted px-3 py-1 text-[10px] font-medium text-muted-foreground">
+                <div className="sticky top-0 z-10 mb-3 flex items-center justify-center">
+                  <span className="chat-bubble rounded-lg bg-chat-pill px-3 py-1 text-[11px] font-medium text-chat-in-meta backdrop-blur-sm">
                     {formatDateSeparator(group.date, t, locale)}
                   </span>
                 </div>
                 {/* Messages */}
-                <div className="space-y-2">
-                  {group.messages.map((msg) => {
+                <div>
+                  {group.messages.map((msg, index) => {
+                    // Consecutive messages from the same side sit close
+                    // together and only the first carries the tail.
+                    const side = (m: Message) =>
+                      m.sender_type === "customer" ? "in" : "out";
+                    const prev = index > 0 ? group.messages[index - 1] : null;
+                    const startsRun = !prev || side(prev) !== side(msg);
                     const parent = msg.reply_to_message_id
                       ? messagesById.get(msg.reply_to_message_id)
                       : null;
@@ -1276,8 +1282,8 @@ export function MessageThread({
                       void postReaction(msg.id, next);
                     };
                     return (
+                      <div key={msg.id} className={startsRun ? "pt-2.5" : "pt-0.5"}>
                       <MessageActions
-                        key={msg.id}
                         message={msg}
                         onReply={() => handleStartReply(msg)}
                         onReact={(emoji) => {
@@ -1295,8 +1301,10 @@ export function MessageThread({
                           reactions={msgReactions}
                           onToggleReaction={handlePillToggle}
                           onOpenMedia={handleMediaChange}
+                          tail={startsRun}
                         />
                       </MessageActions>
+                      </div>
                     );
                   })}
                 </div>

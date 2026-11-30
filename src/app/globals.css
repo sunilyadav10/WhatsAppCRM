@@ -56,6 +56,19 @@
   --color-status-warning: var(--status-warning);
   --color-status-serious: var(--status-serious);
   --color-status-critical: var(--status-critical);
+  /* Inbox chat surfaces: calm bubbles on a soft wallpaper. */
+  --color-chat-wall: var(--chat-wall);
+  --color-chat-out: var(--chat-out);
+  --color-chat-out-foreground: var(--chat-out-foreground);
+  --color-chat-out-meta: var(--chat-out-meta);
+  --color-chat-in: var(--chat-in);
+  --color-chat-in-foreground: var(--chat-in-foreground);
+  --color-chat-in-meta: var(--chat-in-meta);
+  --color-chat-accent: var(--chat-accent);
+  --color-chat-read: var(--chat-read);
+  --color-chat-link: var(--chat-link);
+  --color-chat-quote: var(--chat-quote);
+  --color-chat-pill: var(--chat-pill);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -352,6 +365,62 @@ html[data-theme="laurel"][data-mode="dark"] {
   --ambient-1: transparent;
   --ambient-2: transparent;
   --brand-gradient: var(--primary);
+
+  /* Inbox chat. Outgoing bubbles take a light tint of the accent
+   * instead of the full accent fill, so long threads stay calm and
+   * readable; the accent is kept for small touches (quote bars,
+   * template chips). Read ticks use a cool blue in every theme so
+   * "read" is recognisable at a glance, as people expect from
+   * WhatsApp. Laurel overrides these below. */
+  --chat-wall: var(--background);
+  --chat-out: color-mix(in oklch, var(--primary) 15%, var(--card));
+  --chat-out-foreground: var(--foreground);
+  --chat-out-meta: var(--muted-foreground);
+  --chat-in: var(--card);
+  --chat-in-foreground: var(--foreground);
+  --chat-in-meta: var(--muted-foreground);
+  --chat-accent: var(--primary);
+  --chat-read: oklch(0.6 0.15 240);
+  --chat-link: oklch(0.55 0.16 250);
+  --chat-quote: color-mix(in oklch, var(--foreground) 6%, transparent);
+  --chat-pill: color-mix(in oklch, var(--card) 92%, transparent);
+  --chat-shadow: 0 1px 1px oklch(0 0 0 / 0.08);
+}
+
+/* Front Desk chat: warm sand wallpaper, white guest bubbles and soft
+ * apricot replies. Every text pair is at least 4.5:1. */
+html[data-theme="laurel"][data-mode="light"] {
+  --chat-wall: oklch(0.955 0.011 78);
+  --chat-out: oklch(0.94 0.038 62);
+  --chat-out-foreground: oklch(0.24 0.035 268);
+  --chat-out-meta: oklch(0.46 0.03 55);
+  --chat-in: oklch(1 0 0);
+  --chat-in-foreground: oklch(0.24 0.035 268);
+  --chat-in-meta: oklch(0.47 0.02 268);
+  --chat-accent: oklch(0.53 0.17 34);
+  --chat-read: oklch(0.55 0.14 237);
+  --chat-link: oklch(0.47 0.14 250);
+  --chat-quote: oklch(0.245 0.035 268 / 0.05);
+  --chat-pill: oklch(1 0 0 / 0.9);
+  --chat-shadow: 0 1px 1px oklch(0.245 0.035 268 / 0.1);
+}
+
+/* Night Audit chat: deep navy wallpaper, slate guest bubbles and a
+ * muted wine-ember for replies, so nothing glows at night. */
+html[data-theme="laurel"][data-mode="dark"] {
+  --chat-wall: oklch(0.17 0.03 270);
+  --chat-out: oklch(0.335 0.07 24);
+  --chat-out-foreground: oklch(0.96 0.01 70);
+  --chat-out-meta: oklch(0.83 0.03 30);
+  --chat-in: oklch(0.255 0.038 269);
+  --chat-in-foreground: oklch(0.95 0.008 270);
+  --chat-in-meta: oklch(0.77 0.025 266);
+  --chat-accent: oklch(0.8 0.13 58);
+  --chat-read: oklch(0.8 0.11 225);
+  --chat-link: oklch(0.82 0.1 235);
+  --chat-quote: oklch(1 0 0 / 0.07);
+  --chat-pill: oklch(0.255 0.038 269 / 0.92);
+  --chat-shadow: 0 1px 1px oklch(0 0 0 / 0.3);
 }
 
 @layer base {
@@ -404,6 +473,30 @@ html[data-theme="laurel"][data-mode="dark"] {
   .brand-wordmark {
     font-family: var(--font-display), Georgia, serif;
     letter-spacing: 0.01em;
+  }
+
+  /* Chat bubble with a small tail on the first message of a run,
+   * the cue people know from WhatsApp for "who said this". */
+  .chat-bubble {
+    box-shadow: var(--chat-shadow);
+  }
+  .chat-tail-out::before,
+  .chat-tail-in::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 8px;
+    height: 13px;
+  }
+  .chat-tail-out::before {
+    right: -7px;
+    background: var(--chat-out);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+  .chat-tail-in::before {
+    left: -7px;
+    background: var(--chat-in);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
   }
 
   /* Staggered entrance for page content. */
