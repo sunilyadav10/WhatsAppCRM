@@ -109,6 +109,7 @@ export default function AutomationsPage() {
 
   useEffect(() => {
     load()
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount; load is recreated every render
   }, [])
 
   async function toggleActive(a: Automation, next: boolean) {

@@ -89,6 +89,7 @@ export default function BroadcastsPage() {
 
   useEffect(() => {
     fetchBroadcasts();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount; fetchBroadcasts is recreated every render
   }, []);
 
   const anySending = useMemo(
@@ -130,6 +131,7 @@ export default function BroadcastsPage() {
       stopPolling();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- polling restarts only when the sending state flips
   }, [anySending]);
 
   if (loading) {
