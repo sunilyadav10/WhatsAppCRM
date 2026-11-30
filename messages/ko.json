@@ -2657,7 +2657,19 @@
       "remove": "발신자 제거",
       "removeUseDefault": "제거하고 기본값 사용",
       "removed": "발신자를 제거했습니다",
-      "removeFailed": "발신자를 제거하지 못했습니다"
+      "removeFailed": "발신자를 제거하지 못했습니다",
+      "ownDescPrefilled": "선택 사항입니다. 기본 발신자({provider}) 설정을 보여 주므로 확인하고 조정할 수 있습니다. 클라이언트 비밀 또는 API 키를 추가하면 내 발신자로 저장됩니다.",
+      "detailsTitle": "현재 설정",
+      "detailsSourceEnv": "서버(환경 파일)에서 설정됨",
+      "detailsSourceOwn": "StayLine에 저장됨, 비밀은 암호화됨",
+      "detail_provider": "제공자",
+      "notSet": "설정 안 됨",
+      "secretHidden": "보안을 위해 숨겨져 있습니다. 마지막 네 글자만 표시됩니다.",
+      "secretSaved": "저장됨 {value}",
+      "secretDefault": "기본값 {value}",
+      "secretKeepPlaceholder": "저장된 비밀을 유지하려면 비워 두세요",
+      "secretOwnPlaceholder": "기본 비밀은 서버에 보관됩니다. 내 발신자를 저장하려면 붙여 넣으세요",
+      "missingToSave": "저장하려면 추가하세요: {fields}"
     },
     "share": {
       "title": "번호 공유",

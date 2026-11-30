@@ -2657,7 +2657,19 @@
       "remove": "Remove sender",
       "removeUseDefault": "Remove and use the default",
       "removed": "Sender removed",
-      "removeFailed": "Could not remove the sender"
+      "removeFailed": "Could not remove the sender",
+      "ownDescPrefilled": "Optional. The form shows the default sender ({provider}) so you can see and adjust it. Add a client secret or API key to save it as your own.",
+      "detailsTitle": "Current settings",
+      "detailsSourceEnv": "Set on the server (environment file)",
+      "detailsSourceOwn": "Saved in StayLine, secrets encrypted",
+      "detail_provider": "Provider",
+      "notSet": "Not set",
+      "secretHidden": "Hidden for security. Only the last four characters are shown.",
+      "secretSaved": "Saved {value}",
+      "secretDefault": "Default {value}",
+      "secretKeepPlaceholder": "Leave empty to keep the saved secret",
+      "secretOwnPlaceholder": "The default secret stays on the server. Paste one to save your own sender",
+      "missingToSave": "To save, add: {fields}"
     },
     "share": {
       "title": "Share your number",

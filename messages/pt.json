@@ -2657,7 +2657,19 @@
       "remove": "Remover remetente",
       "removeUseDefault": "Remover e usar o padrão",
       "removed": "Remetente removido",
-      "removeFailed": "Não foi possível remover o remetente"
+      "removeFailed": "Não foi possível remover o remetente",
+      "ownDescPrefilled": "Opcional. O formulário mostra o remetente padrão ({provider}) para você ver e ajustar. Adicione um segredo do cliente ou uma chave de API para salvá-lo como seu.",
+      "detailsTitle": "Configuração atual",
+      "detailsSourceEnv": "Definida no servidor (arquivo de ambiente)",
+      "detailsSourceOwn": "Salva no StayLine, segredos criptografados",
+      "detail_provider": "Provedor",
+      "notSet": "Não definido",
+      "secretHidden": "Oculto por segurança. Apenas os últimos quatro caracteres são exibidos.",
+      "secretSaved": "Salvo {value}",
+      "secretDefault": "Padrão {value}",
+      "secretKeepPlaceholder": "Deixe vazio para manter o segredo salvo",
+      "secretOwnPlaceholder": "O segredo padrão fica no servidor. Cole um para salvar seu próprio remetente",
+      "missingToSave": "Para salvar, adicione: {fields}"
     },
     "share": {
       "title": "Compartilhe seu número",

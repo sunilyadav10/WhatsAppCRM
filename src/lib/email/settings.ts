@@ -7,7 +7,7 @@
 
 import { isValidEmail } from './send';
 import { validMs365Credentials } from './providers/ms365';
-import { isEmailProviderKind, type EmailProviderKind } from './providers/types';
+import { isEmailProviderKind, type EmailProviderKind, type ProviderConfig } from './providers/types';
 
 export const PROVIDER_LABELS: Record<EmailProviderKind, string> = {
   ms365: 'Microsoft 365',
@@ -101,4 +101,19 @@ export function credentialHints(provider: string, creds: Record<string, string>)
     };
   }
   return { apiKey: maskSecret(creds.apiKey) };
+}
+
+/**
+ * What the Settings card may show about the deployment default sender
+ * (from the environment): addresses and IDs in full, secrets masked.
+ */
+export function describeDefaultSender(cfg: ProviderConfig) {
+  return {
+    provider: cfg.kind,
+    providerLabel: PROVIDER_LABELS[cfg.kind],
+    fromEmail: cfg.fromEmail,
+    fromName: cfg.fromName,
+    replyTo: cfg.replyTo,
+    credentials: credentialHints(cfg.kind, cfg.credentials as unknown as Record<string, string>),
+  };
 }

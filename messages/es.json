@@ -2657,7 +2657,19 @@
       "remove": "Quitar remitente",
       "removeUseDefault": "Quitar y usar el predeterminado",
       "removed": "Remitente quitado",
-      "removeFailed": "No se pudo quitar el remitente"
+      "removeFailed": "No se pudo quitar el remitente",
+      "ownDescPrefilled": "Opcional. El formulario muestra el remitente predeterminado ({provider}) para que puedas verlo y ajustarlo. Añade un secreto de cliente o una clave API para guardarlo como tuyo.",
+      "detailsTitle": "Configuración actual",
+      "detailsSourceEnv": "Definida en el servidor (archivo de entorno)",
+      "detailsSourceOwn": "Guardada en StayLine, secretos cifrados",
+      "detail_provider": "Proveedor",
+      "notSet": "Sin definir",
+      "secretHidden": "Oculto por seguridad. Solo se muestran los últimos cuatro caracteres.",
+      "secretSaved": "Guardado {value}",
+      "secretDefault": "Predeterminado {value}",
+      "secretKeepPlaceholder": "Déjalo vacío para conservar el secreto guardado",
+      "secretOwnPlaceholder": "El secreto predeterminado se queda en el servidor. Pega uno para guardar tu propio remitente",
+      "missingToSave": "Para guardar, añade: {fields}"
     },
     "share": {
       "title": "Comparte tu número",
