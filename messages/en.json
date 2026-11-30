@@ -446,7 +446,9 @@
         "document": "document",
         "audio": "audio"
       },
-      "uploadFailed": "Upload failed."
+      "uploadFailed": "Upload failed.",
+      "translateDraft": "Translate into the customer's language",
+      "translatedTo": "Translated to {language}. Check it before sending."
     },
     "bubble": {
       "photo": "Photo",
@@ -489,7 +491,11 @@
       "reactWith": "React with {emoji}",
       "nothingToCopy": "Nothing to copy",
       "copied": "Copied",
-      "copyFailed": "Copy failed"
+      "copyFailed": "Copy failed",
+      "translate": "Translate",
+      "translating": "Translating…",
+      "translatedTo": "Translated to {language}",
+      "hideTranslation": "Hide translation"
     },
     "replyQuote": {
       "photo": "[Photo]",
@@ -569,7 +575,14 @@
         "feedback": "Feedback",
         "cancellation": "Cancellation",
         "other": "Other"
-      }
+      },
+      "languageUnknown": "Couldn't tell which language the customer writes in yet.",
+      "suggestLabels": "Suggest tags and note",
+      "labelsTitle": "Suggested",
+      "refreshLabels": "New suggestions",
+      "noLabels": "Nothing clear to suggest yet.",
+      "addTag": "Add tag {tag}",
+      "useNote": "Put this in the note box. You can edit it before saving."
     },
     "aiBanner": {
       "pausedTitle": "AI assistant is paused here",
@@ -2039,7 +2052,14 @@
         "Authentication": "Authentication"
       },
       "fromLibrary": "Start from library",
-      "adminOnlyHint": "Only admins can submit, sync or delete templates. You can still browse and draft."
+      "adminOnlyHint": "Only admins can submit, sync or delete templates. You can still browse and draft.",
+      "aiWrite": "Write with AI",
+      "aiBriefLabel": "What is this message for?",
+      "aiBriefPlaceholder": "For example: remind customers of their booking the day before and ask them to confirm",
+      "aiBriefHint": "AI fills the body and sample values. Review before you submit.",
+      "aiWriteGo": "Write",
+      "aiWriting": "Writing…",
+      "aiWritten": "Draft added. Check it before you submit."
     },
     "roles": {
       "admin": "Admin",
@@ -3417,7 +3437,13 @@
       },
       "buildKindInvalid": "kind must be automation or flow",
       "buildDescriptionTooShort": "Describe what it should do in a sentence or two.",
-      "buildUnparseable": "The AI could not turn that into a draft. Try describing the trigger and the steps more plainly."
+      "buildUnparseable": "The AI could not turn that into a draft. Try describing the trigger and the steps more plainly.",
+      "writeKindInvalid": "Unknown writing task.",
+      "textRequired": "There is no text to work on.",
+      "textTooLong": "That text is too long. Keep it under {max} characters.",
+      "languageUnknown": "Couldn't tell which language the customer writes in yet.",
+      "briefTooShort": "Describe the message in at least {min} characters.",
+      "tagsLoadFailed": "Couldn't load your tags."
     },
     "automations": {
       "copyName": "{name} (Copy)",

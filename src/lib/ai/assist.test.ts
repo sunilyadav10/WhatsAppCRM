@@ -6,12 +6,14 @@ import {
   buildAssistSystemPrompt,
   isAssistKind,
   parseGuestBrief,
+  parseLabelSuggestion,
   parseSuggestions,
 } from './assist'
 
 describe('isAssistKind', () => {
-  it('accepts the two kinds and nothing else', () => {
+  it('accepts the known kinds and nothing else', () => {
     expect(isAssistKind('summary')).toBe(true)
+    expect(isAssistKind('labels')).toBe(true)
     expect(isAssistKind('suggestions')).toBe(true)
     expect(isAssistKind('draft')).toBe(false)
     expect(isAssistKind(undefined)).toBe(false)
@@ -139,5 +141,31 @@ describe('parseGuestBrief', () => {
   it('caps very long summaries', () => {
     const b = parseGuestBrief(JSON.stringify({ summary: 'a'.repeat(MAX_SUMMARY_CHARS * 2) }))!
     expect(b.summary.length).toBe(MAX_SUMMARY_CHARS)
+  })
+})
+
+describe('labels kind', () => {
+  it('lists the allowed tags and asks for JSON', () => {
+    const p = buildAssistSystemPrompt('labels', null, [], ['VIP', 'Late arrival'])
+    expect(p).toContain('["VIP","Late arrival"]')
+    expect(p).toMatch(/Never invent a tag/)
+    expect(p).toMatch(/untrusted content/)
+  })
+
+  it('says there are no tags when the account has none', () => {
+    expect(buildAssistSystemPrompt('labels', null, [], [])).toMatch(/Allowed tags: none/)
+  })
+
+  it('keeps only existing tags, with stored spelling, and cleans the note', () => {
+    const r = parseLabelSuggestion(
+      '```json\n{"tags":["vip","Made up","VIP","Late arrival","Spa"],"note":"  Prefers a high floor. "}\n```',
+      ['VIP', 'Late arrival', 'Spa', 'Families'],
+    )
+    expect(r).toEqual({ tags: ['VIP', 'Late arrival', 'Spa'], note: 'Prefers a high floor.' })
+  })
+
+  it('drops empty notes and returns null for unreadable output', () => {
+    expect(parseLabelSuggestion('{"tags":[],"note":"none"}', [])).toEqual({ tags: [], note: null })
+    expect(parseLabelSuggestion('no json here', ['VIP'])).toBeNull()
   })
 })

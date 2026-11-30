@@ -11,7 +11,9 @@ import {
   buildAssistMessages,
   buildAssistSystemPrompt,
   isAssistKind,
+  MAX_TAGS_IN_PROMPT,
   parseGuestBrief,
+  parseLabelSuggestion,
   parseSuggestions,
 } from '@/lib/ai/assist'
 import { detectGuestLanguage } from '@/lib/ai/language'
@@ -22,8 +24,9 @@ const t = getT('Api')
 /**
  * POST /api/ai/assist  (agent+)
  *
- * Body: { conversation_id, kind: 'summary' | 'suggestions' }
- * Returns: { brief: GuestBrief } or { suggestions: string[] }
+ * Body: { conversation_id, kind: 'summary' | 'suggestions' | 'labels' }
+ * Returns: { brief: GuestBrief }, { suggestions: string[] } or
+ * { labels: { tags: string[], note: string | null } }
  *
  * Same access, rate limits and BYO provider as /api/ai/draft, and just
  * as read-only: it never sends or stores anything. Only runs when an
@@ -81,9 +84,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: t('ai.noMessages'), code: 'no_messages' }, { status: 400 })
     }
 
+    // Labels may only pick from tags the account already has. RLS keeps
+    // this to the caller's account.
+    let tagNames: string[] = []
+    if (kind === 'labels') {
+      const { data: tagRows, error: tagErr } = await supabase
+        .from('tags')
+        .select('name')
+        .order('name')
+        .limit(MAX_TAGS_IN_PROMPT)
+      if (tagErr) {
+        console.error('[ai/assist] tags lookup error:', tagErr)
+        return NextResponse.json({ error: t('ai.tagsLoadFailed') }, { status: 500 })
+      }
+      tagNames = (tagRows ?? [])
+        .map((r: { name: unknown }) => (typeof r.name === 'string' ? r.name : ''))
+        .filter(Boolean)
+    }
+
     const { text, usage } = await generateReply({
       config,
-      systemPrompt: buildAssistSystemPrompt(kind, config.systemPrompt, transcript),
+      systemPrompt: buildAssistSystemPrompt(kind, config.systemPrompt, transcript, tagNames),
       messages: buildAssistMessages(kind, transcript),
     })
 
@@ -108,6 +129,13 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: t('ai.emptyResponse', { provider: config.provider }), code: 'empty' }, { status: 502 })
       }
       return NextResponse.json({ brief })
+    }
+    if (kind === 'labels') {
+      const labels = parseLabelSuggestion(text, tagNames)
+      if (!labels) {
+        return NextResponse.json({ error: t('ai.emptyResponse', { provider: config.provider }), code: 'empty' }, { status: 502 })
+      }
+      return NextResponse.json({ labels })
     }
     return NextResponse.json({ suggestions: parseSuggestions(text) })
   } catch (err) {

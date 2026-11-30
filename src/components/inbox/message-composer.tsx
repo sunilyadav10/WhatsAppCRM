@@ -20,12 +20,14 @@ import {
   X,
   Loader2,
   Sparkles,
+  Languages,
   Plus,
   MessageSquareDashed,
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GatedButton } from "@/components/ui/gated-button";
+import { useAiWrite } from "@/components/ai/use-ai-write";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -149,6 +151,8 @@ export function MessageComposer({
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [drafting, setDrafting] = useState(false);
+  const [translatingDraft, setTranslatingDraft] = useState(false);
+  const aiWrite = useAiWrite();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Enter-to-send only on devices with a mouse/keyboard (fine pointer).
@@ -314,6 +318,28 @@ export function MessageComposer({
       setDrafting(false);
     }
   }, [drafting, conversationId, adjustHeight, t]);
+
+  // Rewrite what the agent typed in the customer's language (detected
+  // on the server from their recent messages). Only the composer text
+  // changes; the agent still reviews and sends.
+  const handleTranslateDraft = useCallback(async () => {
+    const current = text.trim();
+    if (!current || translatingDraft) return;
+    setTranslatingDraft(true);
+    const data = await aiWrite({ kind: "translate", text: current, conversation_id: conversationId });
+    setTranslatingDraft(false);
+    if (!data?.text) return;
+    setText(data.text);
+    if (data.language) toast.success(t("translatedTo", { language: data.language }));
+    requestAnimationFrame(() => {
+      adjustHeight();
+      const el = textareaRef.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(el.value.length, el.value.length);
+      }
+    });
+  }, [text, translatingDraft, aiWrite, conversationId, t, adjustHeight]);
 
   // Drop a suggested reply into the composer, cursor at the end, so the
   // agent can adjust it before sending.
@@ -794,6 +820,24 @@ export function MessageComposer({
               button, so an order class on the button itself is ignored
               by the flex row. */}
           <div className="order-1 flex shrink-0 items-end gap-2 @xl/thread:order-3">
+            {text.trim() && !readOnly && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={translatingDraft}
+                title={t("translateDraft")}
+                aria-label={t("translateDraft")}
+                className="h-9 w-9 shrink-0 rounded-full p-0 text-muted-foreground hover:text-foreground"
+                onClick={handleTranslateDraft}
+              >
+                {translatingDraft ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                ) : (
+                  <Languages className="h-4 w-4" />
+                )}
+              </Button>
+            )}
             <GatedButton
               variant="outline"
               size="sm"
