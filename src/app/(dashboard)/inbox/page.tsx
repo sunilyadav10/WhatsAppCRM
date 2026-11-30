@@ -14,6 +14,7 @@ import { ConversationList } from "@/components/inbox/conversation-list";
 import { parseInboxFilter } from "@/lib/inbox/inbox-filters";
 import { MessageThread } from "@/components/inbox/message-thread";
 import { ContactSidebar } from "@/components/inbox/contact-sidebar";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { toast } from "sonner";
 import { MessageSquarePlus, WifiOff } from "lucide-react";
 import { NewChatDialog } from "@/components/inbox/new-chat-dialog";
@@ -31,10 +32,13 @@ import {
 // across reloads and sessions (device-scoped, like the theme prefs).
 const CONTACT_PANEL_STORAGE_KEY = "stayline:inbox:contact-panel-open";
 
-// The width at which the contact panel fits beside the thread, matching the
-// `lg:` prefix on its wrapper below (Tailwind's `lg` is 64rem). Kept next to
-// the wrapper's breakpoint so the two can't quietly drift apart.
-const CONTACT_PANEL_MEDIA_QUERY = "(min-width: 64rem)";
+// The width at which the contact panel fits beside the list and the thread,
+// matching the `xl:` prefix on its wrapper below (Tailwind's `xl` is 80rem).
+// Between `lg` and `xl` there is room for the list and the thread but not
+// for a third column too (the thread was squeezed to ~145px at 1024px), so
+// there the panel opens as a slide-over sheet instead. Kept next to the
+// wrapper's breakpoint so the two can't quietly drift apart.
+const CONTACT_PANEL_MEDIA_QUERY = "(min-width: 80rem)";
 
 // `useSearchParams` (the `?c=<id>` deep link below) requires a Suspense
 // boundary or the production build bails to CSR and errors out. Thin
@@ -49,6 +53,7 @@ export default function InboxPage() {
 
 function InboxPageInner() {
   const t = useTranslations("Inbox.page");
+  const tThread = useTranslations("Inbox.messageThread");
   const router = useRouter();
   const searchParams = useSearchParams();
   /**
@@ -113,7 +118,21 @@ function InboxPageInner() {
     return () => mq.removeEventListener?.("change", apply);
   }, []);
 
+  /**
+   * Below `xl` the panel doesn't fit as a column, so the header toggle opens
+   * it as a sheet. Kept apart from `contactPanelOpen` (the persisted column
+   * preference) so a stored "open" never pops a sheet over the inbox on load.
+   */
+  const [panelSheetOpen, setPanelSheetOpen] = useState(false);
+  useEffect(() => {
+    if (panelFits) setPanelSheetOpen(false);
+  }, [panelFits]);
+
   const handleToggleContactPanel = useCallback(() => {
+    if (!panelFits) {
+      setPanelSheetOpen((prev) => !prev);
+      return;
+    }
     setContactPanelOpen((prev) => {
       const next = !prev;
       try {
@@ -123,7 +142,7 @@ function InboxPageInner() {
       }
       return next;
     });
-  }, []);
+  }, [panelFits]);
 
   // Fire the deep-link auto-select exactly once per URL — subsequent
   // list refreshes (realtime, manual refetch) must not snap the user
@@ -695,23 +714,34 @@ function InboxPageInner() {
             onBack={handleCloseConversation}
             resyncToken={resyncToken}
             onRefresh={handleManualRefresh}
-            contactPanelOpen={contactPanelOpen}
+            contactPanelOpen={panelFits ? contactPanelOpen : panelSheetOpen}
             onToggleContactPanel={handleToggleContactPanel}
             summaryInPanel={contactPanelOpen && panelFits}
           />
         </div>
 
-        {/* Right panel: Contact sidebar — desktop only, and only when the
-            agent hasn't collapsed it via the thread-header toggle (#258).
-            Below `lg` it isn't rendered at all (`panelFits`), so the
-            toggle — which is itself desktop-only — never affects it. */}
+        {/* Right panel: Contact sidebar — wide screens only (`xl`), and
+            only when the agent hasn't collapsed it via the thread-header
+            toggle (#258). Below `xl` it isn't rendered as a column at all
+            (`panelFits`); the toggle opens it as a sheet instead. */}
         {contactPanelOpen && panelFits && (
-          <div className="hidden lg:block">
+          <div className="hidden xl:block">
             <ContactSidebar
               contact={activeContact}
               conversationId={activeConversation?.id ?? null}
             />
           </div>
+        )}
+        {!panelFits && (
+          <Sheet open={panelSheetOpen} onOpenChange={setPanelSheetOpen}>
+            <SheetContent side="right" className="w-auto gap-0 p-0 sm:max-w-none">
+              <SheetTitle className="sr-only">{tThread("showContactPanel")}</SheetTitle>
+              <ContactSidebar
+                contact={activeContact}
+                conversationId={activeConversation?.id ?? null}
+              />
+            </SheetContent>
+          </Sheet>
         )}
       </div>
     </div>
