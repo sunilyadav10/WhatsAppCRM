@@ -549,7 +549,8 @@
       "saveName": "Save name",
       "cancelRename": "Cancel",
       "waName": "On WhatsApp: {name}",
-      "useWaName": "Use this"
+      "useWaName": "Use this",
+      "editDetails": "Edit details"
     },
     "aiAssist": {
       "summarize": "Summarise conversation",
@@ -642,7 +643,9 @@
         "email": "Email",
         "company": "Company",
         "tags": "Tags",
-        "createdAt": "Created"
+        "createdAt": "Created",
+        "country": "Country",
+        "actions": "Actions"
       },
       "loading": "Loading contacts...",
       "noContactsMatch": "No contacts match your filters.",
@@ -670,7 +673,8 @@
       "exportBtn": "Export CSV",
       "exportDone": "Exported {count, plural, one {# contact} other {# contacts}}",
       "exportTruncated": "Exported the first {count} contacts. Filter or split your list to export the rest.",
-      "exportFailed": "Couldn't export contacts. Try again."
+      "exportFailed": "Couldn't export contacts. Try again.",
+      "editContactNamed": "Edit {name}"
     },
     "form": {
       "addTitle": "Add Contact",
@@ -706,7 +710,10 @@
       "phoneRequired": "Phone number is required",
       "phoneNeedsCountryCode": "Include the country code — the number must start with + (e.g. +14155550123)",
       "notAuthenticated": "Not authenticated",
-      "notLinkedToAccount": "Your profile is not linked to an account."
+      "notLinkedToAccount": "Your profile is not linked to an account.",
+      "phoneLocked": "The phone number can't be changed. WhatsApp uses it to identify this contact.",
+      "countryLabel": "Country",
+      "countryHint": "Filled in from the phone number. Change it if the guest lives elsewhere."
     },
     "detailView": {
       "tabs": {
@@ -774,7 +781,9 @@
       "namePlaceholder": "Name your team will see",
       "waName": "WhatsApp name: {name}",
       "useWaName": "Use WhatsApp name",
-      "nameHint": "Set the real name here. WhatsApp will not overwrite it."
+      "nameHint": "Set the real name here. WhatsApp will not overwrite it.",
+      "country": "Country",
+      "phoneLocked": "The phone number can't be changed. WhatsApp uses it to identify this contact."
     },
     "importModal": {
       "title": "Import Contacts",
@@ -864,6 +873,13 @@
         "api": "set through the API",
         "import": "from an import"
       }
+    },
+    "country": {
+      "label": "Country",
+      "placeholder": "Select a country",
+      "search": "Search countries",
+      "fromPhone": "{country} (from phone number)",
+      "noMatch": "No country matches"
     }
   },
   "Pipelines": {

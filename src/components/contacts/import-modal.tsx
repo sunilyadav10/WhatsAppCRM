@@ -289,6 +289,8 @@ export function ImportModal({
           name: row.name || null,
           email: row.email || null,
           company: row.company || null,
+          // Empty: the database fills it from the phone number.
+          country: row.country || null,
         }));
 
         const { data, error } = await supabase

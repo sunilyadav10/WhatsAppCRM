@@ -11,6 +11,7 @@
 
 import { setContactConsent } from '@/lib/consent/apply';
 import { requireApiKey } from '@/lib/auth/api-context';
+import { normalizeCountry } from '@/lib/contacts/country';
 import { ok, fail, toApiErrorResponse } from '@/lib/api/v1/respond';
 import {
   getContactById,
@@ -66,6 +67,20 @@ export async function PATCH(
         updates[field] = value;
       } else {
         return fail('bad_request', `'${field}' must be a string or null`, 400);
+      }
+    }
+
+    if ('country' in body) {
+      if (body.country === null) {
+        // Cleared: the database fills it again from the phone number.
+        updates.country = null;
+      } else {
+        const country =
+          typeof body.country === 'string' ? normalizeCountry(body.country) : null;
+        if (!country) {
+          return fail('bad_request', "'country' must be a two-letter ISO code (e.g. 'GB') or null", 400);
+        }
+        updates.country = country;
       }
     }
 

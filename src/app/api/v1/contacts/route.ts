@@ -9,6 +9,7 @@
 // ============================================================
 
 import { requireApiKey } from '@/lib/auth/api-context';
+import { normalizeCountry } from '@/lib/contacts/country';
 import { ok, okList, fail, toApiErrorResponse } from '@/lib/api/v1/respond';
 import {
   parseListParams,
@@ -109,6 +110,14 @@ export async function POST(request: Request) {
       return fail('bad_request', "'phone' is required", 400);
     }
 
+    let country: string | null = null;
+    if (body.country !== undefined && body.country !== null) {
+      country = typeof body.country === 'string' ? normalizeCountry(body.country) : null;
+      if (!country) {
+        return fail('bad_request', "'country' must be a two-letter ISO code (e.g. 'GB') or null", 400);
+      }
+    }
+
     const auditUserId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
 
     const { id, created } = await findOrCreateContact(
@@ -120,6 +129,7 @@ export async function POST(request: Request) {
         name: typeof body.name === 'string' ? body.name : undefined,
         email: typeof body.email === 'string' ? body.email : undefined,
         company: typeof body.company === 'string' ? body.company : undefined,
+        country,
       }
     );
 

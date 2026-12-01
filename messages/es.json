@@ -549,7 +549,8 @@
       "saveName": "Guardar nombre",
       "cancelRename": "Cancelar",
       "waName": "En WhatsApp: {name}",
-      "useWaName": "Usar este"
+      "useWaName": "Usar este",
+      "editDetails": "Editar datos"
     },
     "aiAssist": {
       "summarize": "Resumir conversación",
@@ -642,7 +643,9 @@
         "email": "Correo",
         "company": "Empresa",
         "tags": "Etiquetas",
-        "createdAt": "Creado"
+        "createdAt": "Creado",
+        "country": "País",
+        "actions": "Acciones"
       },
       "loading": "Cargando contactos...",
       "noContactsMatch": "Ningún contacto coincide con tus filtros.",
@@ -670,7 +673,8 @@
       "exportBtn": "Exportar CSV",
       "exportDone": "{count, plural, one {# contacto exportado} other {# contactos exportados}}",
       "exportTruncated": "Se exportaron los primeros {count} contactos. Filtra o divide tu lista para exportar el resto.",
-      "exportFailed": "No se pudieron exportar los contactos. Inténtalo de nuevo."
+      "exportFailed": "No se pudieron exportar los contactos. Inténtalo de nuevo.",
+      "editContactNamed": "Editar {name}"
     },
     "form": {
       "addTitle": "Agregar contacto",
@@ -706,7 +710,10 @@
       "phoneRequired": "El número de teléfono es obligatorio",
       "phoneNeedsCountryCode": "Incluye el código de país — el número debe empezar con + (p. ej. +5215512345678)",
       "notAuthenticated": "No autenticado",
-      "notLinkedToAccount": "Tu perfil no está vinculado a una cuenta."
+      "notLinkedToAccount": "Tu perfil no está vinculado a una cuenta.",
+      "phoneLocked": "El número de teléfono no se puede cambiar. WhatsApp lo usa para identificar a este contacto.",
+      "countryLabel": "País",
+      "countryHint": "Se completa a partir del número de teléfono. Cámbialo si el contacto vive en otro lugar."
     },
     "detailView": {
       "tabs": {
@@ -774,7 +781,9 @@
       "namePlaceholder": "Nombre que verá tu equipo",
       "waName": "Nombre en WhatsApp: {name}",
       "useWaName": "Usar el nombre de WhatsApp",
-      "nameHint": "Escribe aquí el nombre real. WhatsApp no lo sobrescribirá."
+      "nameHint": "Escribe aquí el nombre real. WhatsApp no lo sobrescribirá.",
+      "country": "País",
+      "phoneLocked": "El número de teléfono no se puede cambiar. WhatsApp lo usa para identificar a este contacto."
     },
     "importModal": {
       "title": "Importar contactos",
@@ -864,6 +873,13 @@
         "api": "a través de la API",
         "import": "desde una importación"
       }
+    },
+    "country": {
+      "label": "País",
+      "placeholder": "Selecciona un país",
+      "search": "Buscar países",
+      "fromPhone": "{country} (según el teléfono)",
+      "noMatch": "Ningún país coincide"
     }
   },
   "Pipelines": {

@@ -13,6 +13,8 @@ import {
   type ExistingContact,
 } from '@/lib/contacts/dedupe';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
+import { countryFromPhone } from '@/lib/contacts/country';
+import { CountrySelect } from '@/components/contacts/country-select';
 import {
   Dialog,
   DialogContent,
@@ -24,7 +26,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Loader2, AlertTriangle } from 'lucide-react';
+import { Loader2, AlertTriangle, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ContactFormProps {
@@ -55,6 +57,9 @@ export function ContactForm({
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
+  // Country follows the phone number until the user picks one by hand.
+  const [country, setCountry] = useState<string | null>(null);
+  const [countryTouched, setCountryTouched] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // Duplicate-phone detection for NEW contacts. `exact` (same digits)
@@ -76,6 +81,8 @@ export function ContactForm({
       setPhone(contact?.phone ?? '');
       setEmail(contact?.email ?? '');
       setCompany(contact?.company ?? '');
+      setCountry(contact?.country ?? null);
+      setCountryTouched(!!contact?.country);
       setSelectedTagIds(contactTags.map((ct) => ct.tag_id));
       setDupMatch(null);
       fetchTags();
@@ -137,8 +144,9 @@ export function ContactForm({
     // when the number actually changed — contacts created by the inbound
     // webhook store Meta's digits-only form, and editing their name must
     // not be blocked by a phone the user never touched.
-    const phoneChanged = !isEdit || phone.trim() !== (contact?.phone ?? '');
-    if (phoneChanged && !parseInternationalPhone(phone)) {
+    // The phone number is locked once a contact exists (it is how
+    // WhatsApp identifies them), so only new contacts are checked.
+    if (!isEdit && !parseInternationalPhone(phone)) {
       toast.error(t('phoneNeedsCountryCode'));
       return;
     }
@@ -167,9 +175,9 @@ export function ContactForm({
           .from('contacts')
           .update({
             name: name.trim() || null,
-            phone: phone.trim(),
             email: email.trim() || null,
             company: company.trim() || null,
+            country,
             updated_at: new Date().toISOString(),
           })
           .eq('id', contactId);
@@ -184,6 +192,8 @@ export function ContactForm({
             phone: phone.trim(),
             email: email.trim() || null,
             company: company.trim() || null,
+            // Left empty, the database fills it from the phone number.
+            country,
           })
           .select('id')
           .single();
@@ -265,18 +275,31 @@ export function ContactForm({
             <Label htmlFor="cf-phone" className="text-muted-foreground">
               {t('phoneLabel')} <span className="text-red-400">*</span>
             </Label>
-            <Input
-              id="cf-phone"
-              value={phone}
-              onChange={(e) => {
-                setPhone(e.target.value);
-                if (dupMatch) setDupMatch(null);
-              }}
-              onBlur={checkDuplicate}
-              placeholder={t('phonePlaceholder')}
-              className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
-            />
-            {dupMatch ? (
+            <div className="relative">
+              <Input
+                id="cf-phone"
+                value={phone}
+                readOnly={isEdit}
+                aria-readonly={isEdit}
+                onChange={(e) => {
+                  if (isEdit) return;
+                  setPhone(e.target.value);
+                  if (dupMatch) setDupMatch(null);
+                  if (!countryTouched) setCountry(countryFromPhone(e.target.value));
+                }}
+                onBlur={checkDuplicate}
+                placeholder={t('phonePlaceholder')}
+                className={`bg-muted border-border text-foreground placeholder:text-muted-foreground ${
+                  isEdit ? 'cursor-not-allowed pr-9 text-muted-foreground' : ''
+                }`}
+              />
+              {isEdit && (
+                <Lock className="pointer-events-none absolute right-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              )}
+            </div>
+            {isEdit ? (
+              <p className="text-xs text-muted-foreground">{t('phoneLocked')}</p>
+            ) : dupMatch ? (
               <div
                 className={`flex items-start gap-2 rounded-md border px-2.5 py-2 text-xs ${
                   dupMatch.exact
@@ -334,6 +357,22 @@ export function ContactForm({
               placeholder={t('companyPlaceholder')}
               className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="cf-country" className="text-muted-foreground">
+              {t('countryLabel')}
+            </Label>
+            <CountrySelect
+              id="cf-country"
+              value={country}
+              suggested={countryFromPhone(phone)}
+              onChange={(code) => {
+                setCountry(code);
+                setCountryTouched(true);
+              }}
+            />
+            <p className="text-xs text-muted-foreground">{t('countryHint')}</p>
           </div>
 
           <div className="space-y-2">

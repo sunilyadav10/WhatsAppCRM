@@ -63,6 +63,8 @@ import {
   contactSearchPattern,
 } from '@/lib/contacts/search-filter';
 import { pageAfterRangeError, pageAfterShrink } from '@/lib/contacts/page-bounds';
+import { countryName } from '@/lib/contacts/country';
+import { CountryCode } from '@/components/contacts/country-select';
 
 const PAGE_SIZE = 25;
 
@@ -244,6 +246,42 @@ export default function ContactsPage() {
      
     fetchContacts();
   }, [fetchContacts]);
+
+  // Live updates: an edit made anywhere (another tab, the inbox panel,
+  // a teammate, or WhatsApp filling in a name) shows here at once.
+  // Edits patch the row in place; new or removed contacts reload the
+  // page so counts and paging stay right. Realtime respects row level
+  // security, so only this account's contacts arrive.
+  const fetchContactsRef = useRef(fetchContacts);
+  useEffect(() => {
+    fetchContactsRef.current = fetchContacts;
+  });
+  useEffect(() => {
+    const client = createClient();
+    let reloadTimer: ReturnType<typeof setTimeout> | null = null;
+    const channel = client
+      .channel('contacts-page-live')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'contacts' },
+        (payload) => {
+          if (payload.eventType === 'UPDATE') {
+            const next = payload.new as Contact;
+            setContacts((prev) =>
+              prev.map((c) => (c.id === next.id ? { ...c, ...next, tags: c.tags } : c)),
+            );
+            return;
+          }
+          if (reloadTimer) clearTimeout(reloadTimer);
+          reloadTimer = setTimeout(() => fetchContactsRef.current(), 400);
+        },
+      )
+      .subscribe();
+    return () => {
+      if (reloadTimer) clearTimeout(reloadTimer);
+      client.removeChannel(channel);
+    };
+  }, []);
 
   function openAddForm() {
     setEditContact(null);
@@ -606,15 +644,18 @@ export default function ContactsPage() {
               <TableHead className="text-muted-foreground">{t('tableColumns.phone')}</TableHead>
               <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.email')}</TableHead>
               <TableHead className="text-muted-foreground hidden lg:table-cell">{t('tableColumns.company')}</TableHead>
+              <TableHead className="text-muted-foreground hidden sm:table-cell">{t('tableColumns.country')}</TableHead>
               <TableHead className="text-muted-foreground hidden md:table-cell">{t('tableColumns.tags')}</TableHead>
               <TableHead className="text-muted-foreground hidden lg:table-cell">{t('tableColumns.createdAt')}</TableHead>
-              <TableHead className="text-muted-foreground w-12" />
+              <TableHead className="text-muted-foreground w-20">
+                <span className="sr-only">{t('tableColumns.actions')}</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               <TableRow className="border-border">
-                <TableCell colSpan={8} className="text-center py-12">
+                <TableCell colSpan={9} className="text-center py-12">
                   <div className="flex flex-col items-center gap-2">
                     <Loader2 className="size-6 animate-spin text-primary" />
                     <p className="text-sm text-muted-foreground">{t('loading')}</p>
@@ -623,7 +664,7 @@ export default function ContactsPage() {
               </TableRow>
             ) : contacts.length === 0 ? (
               <TableRow className="border-border">
-                <TableCell colSpan={8} className="text-center py-12">
+                <TableCell colSpan={9} className="text-center py-12">
                   <div className="flex flex-col items-center gap-2">
                     <Users className="size-8 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">
@@ -673,6 +714,16 @@ export default function ContactsPage() {
                   <TableCell className="text-muted-foreground hidden lg:table-cell text-sm">
                     {contact.company || <span className="text-muted-foreground">-</span>}
                   </TableCell>
+                  <TableCell className="text-muted-foreground hidden sm:table-cell text-sm">
+                    {contact.country ? (
+                      <span className="inline-flex items-center gap-1.5" title={countryName(contact.country, locale)}>
+                        <CountryCode code={contact.country} />
+                        <span className="truncate max-w-36">{countryName(contact.country, locale)}</span>
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground">-</span>
+                    )}
+                  </TableCell>
                   <TableCell className="hidden md:table-cell">
                     <div className="flex flex-wrap gap-1">
                       {contact.tags && contact.tags.length > 0 ? (
@@ -706,6 +757,22 @@ export default function ContactsPage() {
                     })}
                   </TableCell>
                   <TableCell>
+                    <div className="flex items-center justify-end gap-0.5">
+                    {canEdit && (
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-muted-foreground hover:text-foreground"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEditForm(contact);
+                        }}
+                        aria-label={t('editContactNamed', { name: contact.name || contact.phone })}
+                        title={t('editAction')}
+                      >
+                        <Pencil className="size-4" />
+                      </Button>
+                    )}
                     <DropdownMenu>
                       <DropdownMenuTrigger
                         render={
@@ -746,6 +813,7 @@ export default function ContactsPage() {
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))

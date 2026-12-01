@@ -1,7 +1,7 @@
 /**
- * Contact export to CSV. The first five columns match what the import
- * modal reads (name, phone, email, company, tags), so an exported file
- * can be imported again as is.
+ * Contact export to CSV. The first six columns match what the import
+ * modal reads (name, phone, email, company, tags, country), so an
+ * exported file can be imported again as is.
  */
 
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -20,6 +20,7 @@ export interface ExportContactRow {
   phone: string | null;
   email: string | null;
   company: string | null;
+  country: string | null;
   opted_out_at: string | null;
   created_at: string | null;
   tags: string[];
@@ -27,7 +28,7 @@ export interface ExportContactRow {
   custom: Record<string, string | null>;
 }
 
-const BASE_HEADERS = ['name', 'phone', 'email', 'company', 'tags', 'opted_out', 'opted_out_at', 'created_at'];
+const BASE_HEADERS = ['name', 'phone', 'email', 'company', 'tags', 'country', 'opted_out', 'opted_out_at', 'created_at'];
 
 const FORMULA_START = /^[=+\-@\t\r]/;
 /** Plain numbers and phone numbers such as "+44 20 7946 0958" or "-12.5". */
@@ -58,6 +59,7 @@ export function contactCsvLine(row: ExportContactRow, fields: ExportCustomField[
     row.email,
     row.company,
     row.tags.join('; '),
+    row.country,
     row.opted_out_at ? 'yes' : 'no',
     row.opted_out_at,
     row.created_at,
@@ -72,6 +74,7 @@ interface RawContact {
   phone: string | null;
   email: string | null;
   company: string | null;
+  country?: string | null;
   opted_out_at: string | null;
   created_at: string | null;
   contact_tags?: { tags: { name: string } | { name: string }[] | null }[] | null;
@@ -93,6 +96,7 @@ export function toExportRow(raw: RawContact): ExportContactRow {
     phone: raw.phone,
     email: raw.email,
     company: raw.company,
+    country: raw.country ?? null,
     opted_out_at: raw.opted_out_at,
     created_at: raw.created_at,
     tags,
@@ -124,7 +128,7 @@ export async function buildContactsCsv(
     const { data, error } = await db
       .from('contacts')
       .select(
-        'name, phone, email, company, opted_out_at, created_at, contact_tags(tags(name)), contact_custom_values(custom_field_id, value)',
+        'name, phone, email, company, country, opted_out_at, created_at, contact_tags(tags(name)), contact_custom_values(custom_field_id, value)',
       )
       .eq('account_id', accountId)
       .order('created_at', { ascending: true })

@@ -44,6 +44,7 @@ describe('serializeContact', () => {
       name: 'Jane',
       email: null,
       company: 'Acme',
+      country: null,
       avatar_url: null,
       opted_out: false,
       opted_out_at: null,

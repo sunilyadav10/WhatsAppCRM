@@ -3,11 +3,15 @@
  * tag-column handling stays aligned with phone/name/email/company.
  */
 
+import { normalizeCountry } from './country';
+
 export interface ParsedContactRow {
   phone: string;
   name?: string;
   email?: string;
   company?: string;
+  /** ISO code from a `country` column (code or English name). */
+  country?: string;
   /** Tag names from the optional `tags` column (comma/semicolon separated). */
   tagNames: string[];
 }
@@ -75,6 +79,7 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
   const emailIdx = headers.indexOf('email');
   const companyIdx = headers.indexOf('company');
   const tagsIdx = headers.indexOf('tags');
+  const countryIdx = headers.indexOf('country');
 
   const rows: ParsedContactRow[] = [];
 
@@ -104,6 +109,10 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
       company:
         companyIdx >= 0
           ? values[companyIdx]?.replace(/["']/g, '').trim() || undefined
+          : undefined,
+      country:
+        countryIdx >= 0
+          ? normalizeCountry(values[countryIdx]?.replace(/["']/g, '')) ?? undefined
           : undefined,
       tagNames:
         tagsIdx >= 0 ? parseTagCell(values[tagsIdx]?.replace(/["']/g, '')) : [],

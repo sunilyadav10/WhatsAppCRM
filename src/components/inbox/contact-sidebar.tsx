@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { canSendMessages } from "@/lib/auth/roles";
-import type { Contact, Deal, ContactNote, Tag } from "@/types";
+import type { Contact, ContactTag, Deal, ContactNote, Tag } from "@/types";
 import {
   Phone,
   Mail,
@@ -17,6 +17,9 @@ import {
   X,
   Pencil,
   Loader2,
+  Globe,
+  Building2,
+  UserPen,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -39,16 +42,27 @@ import { addContactTag, deleteContactTag } from "@/lib/contacts/tag-api";
 import { AiLabelSuggestions, AiSummaryPanel } from "./ai-assist";
 import { formatCurrency } from "@/lib/currency";
 import { ConsentControl } from "@/components/contacts/consent-control";
+import { ContactForm } from "@/components/contacts/contact-form";
+import { CountryCode } from "@/components/contacts/country-select";
+import { countryName } from "@/lib/contacts/country";
 
 interface ContactSidebarProps {
   contact: Contact | null;
   /** Open conversation, for the AI summary below Notes. */
   conversationId?: string | null;
+  /** Called with the saved row after an edit, so the inbox can show the
+   *  change straight away (realtime also delivers it). */
+  onContactUpdated?: (contact: Contact) => void;
 }
 
-export function ContactSidebar({ contact, conversationId = null }: ContactSidebarProps) {
+export function ContactSidebar({
+  contact,
+  conversationId = null,
+  onContactUpdated,
+}: ContactSidebarProps) {
+  const locale = useLocale();
   const tSidebar = useTranslations("Inbox.sidebar");
-  const dateLocale = getDateLocale(useLocale());
+  const dateLocale = getDateLocale(locale);
   const tThread = useTranslations("Inbox.messageThread");
 
   const { accountId, accountRole, defaultCurrency } = useAuth();
@@ -67,6 +81,20 @@ export function ContactSidebar({ contact, conversationId = null }: ContactSideba
   const [nameDraft, setNameDraft] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [nameOverride, setNameOverride] = useState<{ id: string; name: string | null } | null>(null);
+  // Full edit dialog (name, email, company, country, tags).
+  const [editOpen, setEditOpen] = useState(false);
+  const [editTags, setEditTags] = useState<ContactTag[]>([]);
+
+  const openEdit = useCallback(async () => {
+    if (!contact) return;
+    const { data } = await createClient()
+      .from("contact_tags")
+      .select("*")
+      .eq("contact_id", contact.id);
+    setEditTags((data ?? []) as ContactTag[]);
+    setEditOpen(true);
+  }, [contact]);
+
 
   const fetchContactData = useCallback(async () => {
     if (!contact) return;
@@ -105,6 +133,20 @@ export function ContactSidebar({ contact, conversationId = null }: ContactSideba
       setTags(mapped);
     }
   }, [contact]);
+
+  const handleEdited = useCallback(async () => {
+    if (!contact) return;
+    const { data } = await createClient()
+      .from("contacts")
+      .select("*")
+      .eq("id", contact.id)
+      .single();
+    if (data) {
+      setNameOverride(null);
+      onContactUpdated?.(data as Contact);
+    }
+    void fetchContactData();
+  }, [contact, onContactUpdated, fetchContactData]);
 
   // Load on contact change. setContactData/setTags run inside async
   // Supabase callbacks, not synchronously in the effect body.
@@ -295,8 +337,34 @@ export function ContactSidebar({ contact, conversationId = null }: ContactSideba
                 )}
               </p>
             )}
-            {contact.company && (
-              <p className="text-xs text-muted-foreground">{contact.company}</p>
+            {(contact.company || contact.country) && (
+              <div className="mt-1 flex max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                {contact.company && (
+                  <span className="flex min-w-0 items-center gap-1">
+                    <Building2 className="h-3 w-3 shrink-0" />
+                    <span className="truncate">{contact.company}</span>
+                  </span>
+                )}
+                {contact.country && (
+                  <span className="flex min-w-0 items-center gap-1">
+                    <Globe className="h-3 w-3 shrink-0" />
+                    <span className="truncate">{countryName(contact.country, locale)}</span>
+                    <CountryCode code={contact.country} />
+                  </span>
+                )}
+              </div>
+            )}
+            {canManageContactTags && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void openEdit()}
+                className="mt-3 h-7 gap-1.5 text-xs"
+              >
+                <UserPen className="h-3.5 w-3.5" />
+                {tSidebar("editDetails")}
+              </Button>
             )}
           </div>
 
@@ -526,6 +594,13 @@ export function ContactSidebar({ contact, conversationId = null }: ContactSideba
           <AiSummaryPanel conversationId={conversationId} />
         </div>
       </ScrollArea>
+      <ContactForm
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        contact={contact}
+        contactTags={editTags}
+        onSaved={() => void handleEdited()}
+      />
     </div>
   );
 }
