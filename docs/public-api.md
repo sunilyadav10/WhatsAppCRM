@@ -321,6 +321,11 @@ things happen in your account. **Migration required:** apply
 | `message.received`       | An inbound message arrives from a contact         |
 | `message.status_updated` | A message you sent changed delivery status        |
 | `conversation.created`   | A new conversation is opened for a contact (by an inbound message or `POST /api/v1/messages`) |
+| `contact.created`        | A new contact writes in on WhatsApp for the first time. Data: `contact_id`, `phone`, `name` |
+| `csat.answered`          | A customer rates the help (1 to 5) after a chat was closed. Data: `conversation_id`, `contact_id`, `survey_id`, `score` |
+| `form.submitted`         | A customer sends back a WhatsApp form. Data: `conversation_id`, `contact_id`, `answers` |
+
+Admins can also add, test, pause and remove endpoints in **Settings > API & integrations** without an API key. For Zapier, use a "Webhooks by Zapier" Catch Hook URL; for Make, a Custom webhook URL.
 
 ### Managing endpoints
 

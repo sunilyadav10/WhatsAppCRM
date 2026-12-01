@@ -2449,7 +2449,7 @@
       "deals": "딜 & 통화",
       "inbox": "인박스",
       "members": "팀원",
-      "api": "API 키",
+      "api": "API 및 연동",
       "activity": "활동 기록"
     },
     "groups": {
@@ -3135,6 +3135,81 @@
         "ai_tagged": "AI 어시스턴트가 {label}에게 {to} 태그를 붙였습니다",
         "ai_routed": "AI 어시스턴트가 {label}과의 채팅을 {to} 팀에 넘겼습니다",
         "ai_closed": "AI 어시스턴트가 {label}과의 채팅을 닫았습니다"
+      }
+    },
+    "integrations": {
+      "guideTitle": "Zapier, Make 등 다른 도구 연결",
+      "guideDescription": "코드 없이 Zapier나 Make로 StayLine을 Google Sheets, HubSpot, Shopify, Slack 같은 수천 개의 앱과 연결하세요.",
+      "outTitle": "StayLine 이벤트를 다른 앱으로 보내기",
+      "outStep1": "Zapier에서 Webhooks by Zapier > Catch Hook(Make에서는 Webhooks > Custom webhook)을 고르고 받은 URL을 복사하세요.",
+      "outStep2": "아래 웹훅 추가를 누르고 URL을 붙여 넣은 뒤 보낼 이벤트를 고르세요.",
+      "outStep3": "테스트 보내기를 누른 뒤 원하는 앱으로 Zap을 마무리하세요. 예: Google Sheets에 행 추가.",
+      "inTitle": "다른 앱이 StayLine에서 작업하게 하기",
+      "inStep1": "StayLine에서 메시지를 보내거나 단계를 실행하려면 들어오는 웹훅 트리거로 자동화를 만들고 URL을 복사하세요.",
+      "inStep2": "Zapier에서 Webhooks by Zapier > POST로 그 URL에 고객 전화번호와 필요한 필드를 보내세요.",
+      "inStep3": "모든 기능을 쓰려면 위에서 API 키를 만들고 StayLine API(연락처, 메시지, 브로드캐스트)를 호출하세요.",
+      "hooksTitle": "이벤트 웹훅",
+      "hooksDescription": "이벤트가 생기면 StayLine이 이 URL로 서명된 JSON 메시지를 보냅니다.",
+      "add": "웹훅 추가",
+      "adminsOnly": "관리자만 웹훅을 관리할 수 있습니다.",
+      "empty": "아직 웹훅이 없습니다. Zapier, Make 또는 자체 서버로 이벤트를 보내려면 하나 추가하세요.",
+      "statusActive": "사용 중",
+      "statusPaused": "일시 중지",
+      "statusFailing": "실패로 꺼짐",
+      "lastDelivery": "마지막 전송 {date}",
+      "noDelivery": "아직 전송된 것이 없습니다",
+      "failures": "{count, plural, other {연속 #회 전송 실패}}",
+      "test": "테스트 보내기",
+      "testOk": "테스트를 보냈습니다. Zap이나 서버에서 확인하세요.",
+      "testFailed": "테스트를 보내지 못했습니다",
+      "pause": "일시 중지",
+      "resume": "켜기",
+      "paused": "웹훅을 일시 중지했습니다",
+      "resumed": "웹훅을 켰습니다",
+      "remove": "삭제",
+      "removed": "웹훅을 삭제했습니다",
+      "removeTitle": "이 웹훅을 삭제할까요?",
+      "removeDescription": "StayLine이 {url}로 이벤트 보내기를 멈춥니다. 되돌릴 수 없습니다.",
+      "cancel": "취소",
+      "saveFailed": "변경 사항을 저장하지 못했습니다",
+      "signatureNote": "전송마다 웹훅 비밀값으로 만든 X-StayLine-Signature 헤더가 붙어 서버에서 StayLine이 보낸 것인지 확인할 수 있습니다. 연속 15회 실패한 웹훅은 꺼집니다.",
+      "addTitle": "웹훅 추가",
+      "addDescription": "Zapier, Make 또는 자체 서버의 URL을 붙여 넣고 보낼 이벤트를 고르세요.",
+      "urlLabel": "웹훅 URL",
+      "urlHint": "https://로 시작해야 합니다",
+      "eventsLabel": "보낼 이벤트",
+      "addSave": "웹훅 추가",
+      "added": "웹훅을 추가했습니다",
+      "secretTitle": "서명 비밀값 저장",
+      "secretDescription": "서버에서 서명을 확인한다면 지금 이 비밀값을 복사하세요. 보안을 위해 다시 표시되지 않습니다. Zapier와 Make에는 필요 없습니다.",
+      "copy": "비밀값 복사",
+      "copied": "비밀값을 복사했습니다",
+      "done": "완료",
+      "events": {
+        "message_received": {
+          "label": "메시지 수신",
+          "hint": "고객이 WhatsApp 메시지를 보냈습니다."
+        },
+        "message_status_updated": {
+          "label": "메시지 상태 변경",
+          "hint": "보낸 메시지가 전달, 읽음 또는 실패 상태가 되었습니다."
+        },
+        "conversation_created": {
+          "label": "새 대화",
+          "hint": "고객과 새 채팅이 열렸습니다."
+        },
+        "contact_created": {
+          "label": "새 연락처",
+          "hint": "누군가 WhatsApp으로 처음 연락했습니다."
+        },
+        "csat_answered": {
+          "label": "만족도 평가",
+          "hint": "채팅이 닫힌 뒤 고객이 1~5점으로 평가했습니다."
+        },
+        "form_submitted": {
+          "label": "양식 답변",
+          "hint": "고객이 WhatsApp 양식을 보냈습니다."
+        }
       }
     }
   },
@@ -3984,6 +4059,18 @@
       "windowClosed": "양식은 고객의 마지막 메시지 후 24시간 안에만 보낼 수 있습니다. 대신 템플릿을 보내세요.",
       "readFailed": "WhatsApp에서 양식의 첫 화면을 읽지 못했습니다. 양식이 게시되었는지 확인하세요.",
       "sendFailed": "WhatsApp이 양식을 받지 않았습니다: {message}"
+    },
+    "integrations": {
+      "loadFailed": "웹훅을 불러오지 못했습니다.",
+      "urlInvalid": "사용자 이름이나 비밀번호 없이 올바른 https:// URL을 입력하세요.",
+      "eventsRequired": "이벤트를 하나 이상 고르세요.",
+      "tooMany": "웹훅은 최대 {max}개까지 추가할 수 있습니다.",
+      "saveFailed": "웹훅을 저장하지 못했습니다.",
+      "notFound": "웹훅을 찾을 수 없습니다.",
+      "testBlocked": "이 URL은 사설 또는 로컬 주소를 가리켜 StayLine이 보내지 않습니다.",
+      "testBadSecret": "이 웹훅의 비밀값을 더 이상 읽을 수 없습니다. 삭제 후 다시 추가하세요.",
+      "testStatus": "서버가 상태 {status}로 응답했습니다.",
+      "testFailed": "서버에 연결하지 못했습니다."
     }
   },
   "Reports": {

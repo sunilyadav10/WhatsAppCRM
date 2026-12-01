@@ -2449,7 +2449,7 @@
       "deals": "Negocios y moneda",
       "inbox": "Bandeja de entrada",
       "members": "Miembros del equipo",
-      "api": "Claves de API",
+      "api": "API e integraciones",
       "activity": "Registro de actividad"
     },
     "groups": {
@@ -3135,6 +3135,81 @@
         "ai_tagged": "El asistente de IA etiquetó a {label} como {to}",
         "ai_routed": "El asistente de IA pasó el chat con {label} al equipo {to}",
         "ai_closed": "El asistente de IA cerró el chat con {label}"
+      }
+    },
+    "integrations": {
+      "guideTitle": "Conecta Zapier, Make y otras herramientas",
+      "guideDescription": "Une StayLine con miles de apps como Google Sheets, HubSpot, Shopify o Slack mediante Zapier o Make, sin código.",
+      "outTitle": "Enviar eventos de StayLine a otra app",
+      "outStep1": "En Zapier elige Webhooks by Zapier > Catch Hook (en Make: Webhooks > Custom webhook) y copia la URL que te da.",
+      "outStep2": "Pulsa Añadir webhook abajo, pega la URL y elige los eventos que quieres enviar.",
+      "outStep3": "Pulsa Enviar prueba y termina el Zap con la app que quieras, por ejemplo añadir una fila en Google Sheets.",
+      "inTitle": "Dejar que otra app actúe en StayLine",
+      "inStep1": "Para enviar un mensaje o lanzar un paso en StayLine, crea una automatización con el disparador Webhook entrante y copia su URL.",
+      "inStep2": "En Zapier añade Webhooks by Zapier > POST a esa URL con el teléfono del cliente y los campos que quieras.",
+      "inStep3": "Para control total, crea arriba una clave de API y llama a la API de StayLine (contactos, mensajes, difusiones).",
+      "hooksTitle": "Webhooks de eventos",
+      "hooksDescription": "StayLine envía un mensaje JSON firmado a estas URL cuando ocurre un evento.",
+      "add": "Añadir webhook",
+      "adminsOnly": "Solo los administradores pueden gestionar webhooks.",
+      "empty": "Aún no hay webhooks. Añade uno para enviar eventos a Zapier, Make o tu propio servidor.",
+      "statusActive": "Activo",
+      "statusPaused": "En pausa",
+      "statusFailing": "Desactivado tras fallos",
+      "lastDelivery": "Última entrega {date}",
+      "noDelivery": "Aún no se ha entregado nada",
+      "failures": "{count, plural, one {# entrega fallida seguida} other {# entregas fallidas seguidas}}",
+      "test": "Enviar prueba",
+      "testOk": "Prueba entregada. Revísala en tu Zap o servidor.",
+      "testFailed": "No se pudo entregar la prueba",
+      "pause": "Pausar",
+      "resume": "Activar",
+      "paused": "Webhook en pausa",
+      "resumed": "Webhook activado",
+      "remove": "Quitar",
+      "removed": "Webhook quitado",
+      "removeTitle": "¿Quitar este webhook?",
+      "removeDescription": "StayLine dejará de enviar eventos a {url}. No se puede deshacer.",
+      "cancel": "Cancelar",
+      "saveFailed": "No se pudo guardar el cambio",
+      "signatureNote": "Cada entrega lleva una cabecera X-StayLine-Signature hecha con el secreto del webhook, para que tu servidor compruebe que viene de StayLine. Un webhook que falla 15 veces seguidas se desactiva.",
+      "addTitle": "Añadir un webhook",
+      "addDescription": "Pega la URL de Zapier, Make o tu servidor y elige qué eventos enviar.",
+      "urlLabel": "URL del webhook",
+      "urlHint": "Debe empezar por https://",
+      "eventsLabel": "Eventos a enviar",
+      "addSave": "Añadir webhook",
+      "added": "Webhook añadido",
+      "secretTitle": "Guarda el secreto de firma",
+      "secretDescription": "Copia este secreto ahora si tu servidor comprueba firmas. Por seguridad no se volverá a mostrar. Zapier y Make no lo necesitan.",
+      "copy": "Copiar secreto",
+      "copied": "Secreto copiado",
+      "done": "Hecho",
+      "events": {
+        "message_received": {
+          "label": "Mensaje recibido",
+          "hint": "Un cliente envió un mensaje de WhatsApp."
+        },
+        "message_status_updated": {
+          "label": "Cambio de estado del mensaje",
+          "hint": "Un mensaje que enviaste se entregó, se leyó o falló."
+        },
+        "conversation_created": {
+          "label": "Nueva conversación",
+          "hint": "Se abrió un chat nuevo con un cliente."
+        },
+        "contact_created": {
+          "label": "Nuevo contacto",
+          "hint": "Alguien escribió por WhatsApp por primera vez."
+        },
+        "csat_answered": {
+          "label": "Valoración de satisfacción",
+          "hint": "Un cliente valoró la ayuda del 1 al 5 tras cerrarse un chat."
+        },
+        "form_submitted": {
+          "label": "Respuestas de formulario",
+          "hint": "Un cliente devolvió un formulario de WhatsApp."
+        }
       }
     }
   },
@@ -3984,6 +4059,18 @@
       "windowClosed": "Los formularios solo se pueden enviar dentro de las 24 horas siguientes al último mensaje del cliente. Envía una plantilla.",
       "readFailed": "No se pudo leer la primera pantalla del formulario en WhatsApp. Comprueba que está publicado.",
       "sendFailed": "WhatsApp no aceptó el formulario: {message}"
+    },
+    "integrations": {
+      "loadFailed": "No se pudieron cargar los webhooks.",
+      "urlInvalid": "Escribe una URL https:// válida sin usuario ni contraseña.",
+      "eventsRequired": "Elige al menos un evento.",
+      "tooMany": "Puedes añadir hasta {max} webhooks.",
+      "saveFailed": "No se pudo guardar el webhook.",
+      "notFound": "Webhook no encontrado.",
+      "testBlocked": "Esta URL apunta a una dirección privada o local, así que StayLine no enviará a ella.",
+      "testBadSecret": "El secreto de este webhook ya no se puede leer. Quítalo y añádelo de nuevo.",
+      "testStatus": "El servidor respondió con el estado {status}.",
+      "testFailed": "No se pudo contactar con el servidor."
     }
   },
   "Reports": {

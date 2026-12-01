@@ -682,6 +682,13 @@ async function processMessage(
   // the reaction short-circuit below — so a conversation first opened by
   // a reaction still fires the event, and a subscriber always sees the
   // thread open before its first message.received.
+  if (contactOutcome.wasCreated) {
+    await dispatchWebhookEvent(supabaseAdmin(), accountId, 'contact.created', {
+      contact_id: contactRecord.id,
+      phone: contactRecord.phone || null,
+      name: contactRecord.name || null,
+    })
+  }
   if (convResult.created) {
     await dispatchWebhookEvent(supabaseAdmin(), accountId, 'conversation.created', {
       conversation_id: conversation.id,
@@ -869,13 +876,30 @@ async function processMessage(
       ? parseFormReply(message.interactive.nfm_reply?.response_json)
       : null
   if (formReply) {
-    await recordFormReply(supabaseAdmin(), {
+    const stored = await recordFormReply(supabaseAdmin(), {
       accountId,
       contactId: contactRecord.id,
       token: formReply.token,
       answers: formReply.answers,
     }).catch((err) => {
       console.error('[webhook] storing form answers failed:', err)
+      return false
+    })
+    if (stored) {
+      await dispatchWebhookEvent(supabaseAdmin(), accountId, 'form.submitted', {
+        conversation_id: conversation.id,
+        contact_id: contactRecord.id,
+        answers: formReply.answers,
+      })
+    }
+  }
+
+  if (csatHandled && csatReply) {
+    await dispatchWebhookEvent(supabaseAdmin(), accountId, 'csat.answered', {
+      conversation_id: conversation.id,
+      contact_id: contactRecord.id,
+      survey_id: csatReply.surveyId,
+      score: csatReply.score,
     })
   }
 

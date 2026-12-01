@@ -156,3 +156,59 @@ async function recordFailure(db: SupabaseClient, row: EndpointRow): Promise<void
     console.error('[webhooks] record_webhook_failure failed for', row.id, error);
   }
 }
+
+export type TestDeliveryResult =
+  | { ok: true; status: number }
+  | { ok: false; reason: 'not_found' | 'blocked_url' | 'bad_secret' | 'failed'; status?: number; message?: string };
+
+/**
+ * Send one signed `test` event to a single endpoint so an admin can
+ * check a Zapier / Make / own-server hook from Settings. Uses the same
+ * SSRF guard, signature and no-redirect rule as real deliveries, and
+ * does not touch the endpoint's failure streak.
+ */
+export async function sendTestDelivery(
+  db: SupabaseClient,
+  accountId: string,
+  endpointId: string
+): Promise<TestDeliveryResult> {
+  const { data: row } = await db
+    .from('webhook_endpoints')
+    .select('id, url, secret')
+    .eq('id', endpointId)
+    .eq('account_id', accountId)
+    .maybeSingle();
+  if (!row) return { ok: false, reason: 'not_found' };
+  const endpoint = row as EndpointRow;
+  if (!(await isDeliverableUrl(endpoint.url))) return { ok: false, reason: 'blocked_url' };
+  let secret: string;
+  try {
+    secret = decrypt(endpoint.secret);
+  } catch {
+    return { ok: false, reason: 'bad_secret' };
+  }
+  const payload = JSON.stringify({
+    id: randomUUID(),
+    event: 'test',
+    occurred_at: new Date().toISOString(),
+    account_id: accountId,
+    data: { message: 'Test delivery from StayLine. Your endpoint is connected.' },
+  });
+  try {
+    const res = await fetch(endpoint.url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-StayLine-Event': 'test',
+        'X-StayLine-Webhook-Id': endpoint.id,
+        'X-StayLine-Signature': buildSignatureHeader(payload, secret, Math.floor(Date.now() / 1000)),
+      },
+      body: payload,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(DELIVERY_TIMEOUT_MS),
+    });
+    return res.ok ? { ok: true, status: res.status } : { ok: false, reason: 'failed', status: res.status };
+  } catch (err) {
+    return { ok: false, reason: 'failed', message: err instanceof Error ? err.message : String(err) };
+  }
+}
