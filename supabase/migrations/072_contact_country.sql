@@ -48,7 +48,6 @@ as $$
   ),
   codes(prefix, country) as (
     values
-npm warn exec The following package was not found and will be installed: tsx@4.23.15
       ('1','US'), ('1204','CA'), ('1226','CA'), ('1236','CA'), ('1249','CA'), ('1250','CA'), ('1257','CA'), ('1263','CA'),
       ('1289','CA'), ('1306','CA'), ('1343','CA'), ('1354','CA'), ('1365','CA'), ('1367','CA'), ('1368','CA'), ('1382','CA'),
       ('1403','CA'), ('1416','CA'), ('1418','CA'), ('1428','CA'), ('1431','CA'), ('1437','CA'), ('1438','CA'), ('1450','CA'),
