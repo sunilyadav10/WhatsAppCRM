@@ -386,6 +386,45 @@ function InboxPageInner() {
   // reconnect resync: realtime is best-effort and events sent while the
   // WS was disconnected (laptop sleep, network blip, background-tab
   // throttle) are simply lost. We need a way to catch up.
+  /**
+   * Apply a saved contact everywhere the inbox shows it: the open
+   * contact panel, the thread header and the conversation list. Fed by
+   * the contact panel after an edit and by realtime for edits made
+   * elsewhere (another tab, a teammate, the Contacts page).
+   */
+  const patchContact = useCallback((next: Partial<Contact> & { id: string }) => {
+    setActiveContact((prev) => (prev && prev.id === next.id ? { ...prev, ...next } : prev));
+    setActiveConversation((prev) =>
+      prev?.contact && prev.contact.id === next.id
+        ? { ...prev, contact: { ...prev.contact, ...next } }
+        : prev,
+    );
+    setConversations((prev) => {
+      let changed = false;
+      const out = prev.map((c) => {
+        if (c.contact?.id !== next.id) return c;
+        changed = true;
+        return { ...c, contact: { ...c.contact, ...next, tags: c.contact.tags } };
+      });
+      return changed ? out : prev;
+    });
+  }, []);
+
+  useEffect(() => {
+    const client = createClient();
+    const channel = client
+      .channel("inbox-contacts-live")
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "contacts" },
+        (payload) => patchContact(payload.new as Contact),
+      )
+      .subscribe();
+    return () => {
+      client.removeChannel(channel);
+    };
+  }, [patchContact]);
+
   const { isConnected } = useRealtime({
     channelName: "inbox-realtime",
     onMessageEvent: handleMessageEvent,
@@ -728,6 +767,7 @@ function InboxPageInner() {
             <ContactSidebar
               contact={activeContact}
               conversationId={activeConversation?.id ?? null}
+              onContactUpdated={patchContact}
             />
           </div>
         )}
@@ -738,6 +778,7 @@ function InboxPageInner() {
               <ContactSidebar
                 contact={activeContact}
                 conversationId={activeConversation?.id ?? null}
+                onContactUpdated={patchContact}
               />
             </SheetContent>
           </Sheet>

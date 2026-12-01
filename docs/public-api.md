@@ -185,7 +185,7 @@ or phone) and `?tag=<tagId>`.
   "data": [
     {
       "id": "…", "phone": "+14155550123", "name": "Jane Doe",
-      "email": null, "company": "Acme", "avatar_url": null,
+      "email": null, "company": "Acme", "country": "US", "avatar_url": null,
       "opted_out": false, "opted_out_at": null,
       "tags": [{ "id": "…", "name": "vip", "color": "#3b82f6" }],
       "created_at": "…", "updated_at": "…"
@@ -199,8 +199,9 @@ or phone) and `?tag=<tagId>`.
 
 Create a contact. Scope: `contacts:write`. `phone` (E.164, leading `+`
 and country code required — same rule as `POST /api/v1/messages`) is
-required; `name`, `email`, `company`, and `tags` (an array of tag names,
-created if missing) are optional. **Find-or-create by phone:** an existing
+required; `name`, `email`, `company`, `country` (two-letter ISO code such
+as `GB`; filled from the phone's calling code when omitted) and `tags`
+(an array of tag names, created if missing) are optional. **Find-or-create by phone:** an existing
 match returns `200` with the existing contact; a new contact returns
 `201`. For an existing contact, `name`, `email` and `company` are left
 unchanged and `tags` are **added** to the tags it already has (none are
@@ -210,7 +211,9 @@ list rows above).
 ### `GET` / `PATCH /api/v1/contacts/{id}`
 
 Read or update one contact. Scopes: `contacts:read` / `contacts:write`.
-`PATCH` updates only the fields you send (`name`, `email`, `company`);
+`PATCH` updates only the fields you send (`name`, `email`, `company`,
+`country`; `country: null` resets it to the phone's country). The phone
+number cannot be changed;
 pass `tags` (an array of tag names) to replace the contact's tags, and
 `opted_out` (`true` / `false`) to record that the customer opted out of,
 or back into, marketing broadcasts. A contact in another account

@@ -128,6 +128,9 @@ export interface Contact {
   wa_profile_name?: string | null;
   email?: string;
   company?: string;
+  /** ISO 3166-1 alpha-2 code (migration 072). Filled from the phone's
+   *  calling code when left empty; editable. */
+  country?: string | null;
   avatar_url?: string;
   created_at: string;
   updated_at: string;

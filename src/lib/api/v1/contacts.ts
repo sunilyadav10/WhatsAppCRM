@@ -23,6 +23,8 @@ export interface ApiContact {
   name: string | null;
   email: string | null;
   company: string | null;
+  /** ISO 3166-1 alpha-2 code, filled from the phone when not set. */
+  country: string | null;
   avatar_url: string | null;
   /** True while the contact has opted out of marketing broadcasts. */
   opted_out: boolean;
@@ -53,6 +55,7 @@ export function serializeContact(row: Record<string, unknown>): ApiContact {
     name: (row.name as string | null) ?? null,
     email: (row.email as string | null) ?? null,
     company: (row.company as string | null) ?? null,
+    country: (row.country as string | null) ?? null,
     avatar_url: (row.avatar_url as string | null) ?? null,
     opted_out: Boolean(row.opted_out_at),
     opted_out_at: (row.opted_out_at as string | null) ?? null,
@@ -104,6 +107,8 @@ export interface ContactInput {
   name?: string | null;
   email?: string | null;
   company?: string | null;
+  /** Already-normalized ISO code; null lets the database derive it. */
+  country?: string | null;
 }
 
 /**
@@ -142,6 +147,7 @@ export async function findOrCreateContact(
       name: input.name ?? sanitized,
       email: input.email ?? null,
       company: input.company ?? null,
+      country: input.country ?? null,
     })
     .select('id')
     .single();

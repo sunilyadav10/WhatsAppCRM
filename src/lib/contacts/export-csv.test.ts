@@ -41,7 +41,7 @@ describe('rows', () => {
 
   it('starts with the columns the importer reads, then custom fields', () => {
     expect(contactsCsvHeader(fields)).toBe(
-      'name,phone,email,company,tags,opted_out,opted_out_at,created_at,Room type,VIP',
+      'name,phone,email,company,tags,country,opted_out,opted_out_at,created_at,Room type,VIP',
     );
   });
 
@@ -51,6 +51,7 @@ describe('rows', () => {
       phone: '+351912345678',
       email: null,
       company: 'Hotel',
+      country: 'PT',
       opted_out_at: '2026-11-01T10:00:00Z',
       created_at: '2026-10-01T10:00:00Z',
       contact_tags: [{ tags: { name: 'vip' } }, { tags: [{ name: 'repeat' }] }, { tags: null }],
@@ -58,7 +59,7 @@ describe('rows', () => {
     });
     expect(row.tags).toEqual(['vip', 'repeat']);
     expect(contactCsvLine(row, fields)).toBe(
-      'Ana,+351912345678,,Hotel,vip; repeat,yes,2026-11-01T10:00:00Z,2026-10-01T10:00:00Z,Suite,',
+      'Ana,+351912345678,,Hotel,vip; repeat,PT,yes,2026-11-01T10:00:00Z,2026-10-01T10:00:00Z,Suite,',
     );
   });
 });

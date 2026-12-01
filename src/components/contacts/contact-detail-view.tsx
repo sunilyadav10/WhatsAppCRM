@@ -36,11 +36,14 @@ import {
   Save,
   DollarSign,
   LayoutTemplate,
+  Globe,
+  Lock,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { planCustomValueWrites } from '@/lib/contacts/custom-value-writes';
 import { contactHandle } from '@/lib/whatsapp/wa-identity';
-import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
+import { countryFromPhone, countryName } from '@/lib/contacts/country';
+import { CountrySelect } from '@/components/contacts/country-select';
 import { canSendMessages } from '@/lib/auth/roles';
 import { ConsentControl } from './consent-control';
 
@@ -74,9 +77,9 @@ export function ContactDetailView({
 
   // Details tab
   const [editName, setEditName] = useState('');
-  const [editPhone, setEditPhone] = useState('');
   const [editEmail, setEditEmail] = useState('');
   const [editCompany, setEditCompany] = useState('');
+  const [editCountry, setEditCountry] = useState<string | null>(null);
   const [savingDetails, setSavingDetails] = useState(false);
 
   // Tags tab
@@ -113,9 +116,9 @@ export function ContactDetailView({
     if (data) {
       setContact(data);
       setEditName(data.name ?? '');
-      setEditPhone(data.phone);
       setEditEmail(data.email ?? '');
       setEditCompany(data.company ?? '');
+      setEditCountry(data.country ?? null);
     }
     setLoading(false);
   }, [contactId, supabase]);
@@ -201,29 +204,19 @@ export function ContactDetailView({
   }
 
   async function saveDetails() {
-    if (!contactId || !editPhone.trim()) {
-      toast.error(t('toastPhoneRequired'));
-      return;
-    }
+    if (!contactId) return;
 
-    // Same rule as the create form: a changed number must start with `+`
-    // and a country code (issue #586). Unchanged numbers — including the
-    // digits-only form the inbound webhook stores — are left alone so a
-    // name/email edit is never blocked by the phone field.
-    const phoneChanged = editPhone.trim() !== (contact?.phone ?? '');
-    if (phoneChanged && !parseInternationalPhone(editPhone)) {
-      toast.error(t('toastPhoneNeedsCountryCode'));
-      return;
-    }
-
+    // The phone number is not editable here: it is how WhatsApp
+    // identifies the contact, so changing it would split the history.
     setSavingDetails(true);
     const { error } = await supabase
       .from('contacts')
       .update({
         name: editName.trim() || null,
-        phone: editPhone.trim(),
         email: editEmail.trim() || null,
         company: editCompany.trim() || null,
+        // Empty means "use the phone's country"; the database fills it.
+        country: editCountry,
         updated_at: new Date().toISOString(),
       })
       .eq('id', contactId);
@@ -442,6 +435,12 @@ export function ContactDetailView({
                         {contact.company}
                       </span>
                     )}
+                    {contact.country && (
+                      <span className="flex items-center gap-1">
+                        <Globe className="size-3" />
+                        {countryName(contact.country, locale)}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -536,11 +535,16 @@ export function ContactDetailView({
                     <Label className="text-muted-foreground text-xs">
                       {t('phone')} <span className="text-red-400">*</span>
                     </Label>
-                    <Input
-                      value={editPhone}
-                      onChange={(e) => setEditPhone(e.target.value)}
-                      className="bg-muted border-border text-foreground h-8 text-sm"
-                    />
+                    <div className="relative">
+                      <Input
+                        value={contact.phone}
+                        readOnly
+                        aria-readonly
+                        className="bg-muted border-border text-muted-foreground h-8 cursor-not-allowed pr-8 text-sm"
+                      />
+                      <Lock className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                    </div>
+                    <p className="text-xs text-muted-foreground">{t('phoneLocked')}</p>
                   </div>
                   <div className="space-y-1.5">
                     <Label className="text-muted-foreground text-xs">{t('email')}</Label>
@@ -556,6 +560,15 @@ export function ContactDetailView({
                       value={editCompany}
                       onChange={(e) => setEditCompany(e.target.value)}
                       className="bg-muted border-border text-foreground h-8 text-sm"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-muted-foreground text-xs">{t('country')}</Label>
+                    <CountrySelect
+                      value={editCountry}
+                      suggested={countryFromPhone(contact.phone)}
+                      onChange={setEditCountry}
+                      className="h-8"
                     />
                   </div>
                   <Button

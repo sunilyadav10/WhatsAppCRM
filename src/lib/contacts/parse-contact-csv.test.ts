@@ -88,4 +88,13 @@ describe('parseContactCsv', () => {
       ],
     });
   });
+
+  it('reads an optional country column as an ISO code', () => {
+    const csv = `phone,name,country
++447700900123,Ana,United Kingdom
++919900000000,Ravi,in
++15551234567,Sam,Atlantis`;
+    const { rows } = parseContactCsv(csv);
+    expect(rows.map((r) => r.country)).toEqual(['GB', 'IN', undefined]);
+  });
 });
