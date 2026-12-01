@@ -782,7 +782,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
             <DialogTitle>{t("leave.title")}</DialogTitle>
             <DialogDescription>{t("leave.desc")}</DialogDescription>
           </DialogHeader>
-          <DialogFooter>
+          <DialogFooter className="sm:flex-col-reverse sm:justify-start">
             <Button variant="ghost" onClick={() => router.push("/automations")}>
               {t("leave.discard")}
             </Button>

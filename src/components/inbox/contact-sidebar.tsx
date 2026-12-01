@@ -37,6 +37,7 @@ import { getDateLocale } from "@/i18n/date-locale";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
 import { addContactTag, deleteContactTag } from "@/lib/contacts/tag-api";
 import { AiLabelSuggestions, AiSummaryPanel } from "./ai-assist";
+import { formatCurrency } from "@/lib/currency";
 import { ConsentControl } from "@/components/contacts/consent-control";
 
 interface ContactSidebarProps {
@@ -50,7 +51,7 @@ export function ContactSidebar({ contact, conversationId = null }: ContactSideba
   const dateLocale = getDateLocale(useLocale());
   const tThread = useTranslations("Inbox.messageThread");
 
-  const { accountId, accountRole } = useAuth();
+  const { accountId, accountRole, defaultCurrency } = useAuth();
   const canManageContactTags = accountRole ? canSendMessages(accountRole) : false;
   const [copied, setCopied] = useState(false);
   const [deals, setDeals] = useState<Deal[]>([]);
@@ -453,8 +454,10 @@ export function ContactSidebar({ contact, conversationId = null }: ContactSideba
                     </p>
                     <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
                       <span>
-                        {deal.currency ?? "$"}
-                        {deal.value.toLocaleString()}
+                        {formatCurrency(
+                          Number(deal.value) || 0,
+                          deal.currency || defaultCurrency,
+                        )}
                       </span>
                       {deal.stage && (
                         <span
