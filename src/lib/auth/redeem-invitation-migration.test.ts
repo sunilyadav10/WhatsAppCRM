@@ -33,6 +33,8 @@ const tablesWithoutDomainData = new Set([
   "activity_log",
   // Survey answers; every row belongs to a conversation, which is checked.
   "csat_surveys",
+  // Forms sent from the inbox; every row belongs to a conversation.
+  "whatsapp_form_sends",
 ]);
 
 function accountScopedTables(): Set<string> {

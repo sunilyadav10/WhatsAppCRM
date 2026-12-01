@@ -45,7 +45,8 @@
     "navGroupFrontDesk": "Conversaciones",
     "navGroupGrowth": "Ventas y difusión",
     "navGroupAutomation": "Automatización",
-    "reports": "Informe del equipo"
+    "reports": "Informe del equipo",
+    "menuInstall": "Instalar la app"
   },
   "Header": {
     "dashboard": "Panel",
@@ -461,7 +462,8 @@
       "translateDraft": "Traducir al idioma del cliente",
       "translatedTo": "Traducido a {language}. Revísalo antes de enviar.",
       "alreadyInLanguage": "Ya está en el idioma del cliente ({language}).",
-      "alreadyInLanguageUnknown": "Ya está en el idioma del cliente."
+      "alreadyInLanguageUnknown": "Ya está en el idioma del cliente.",
+      "whatsappForm": "Formulario de WhatsApp"
     },
     "bubble": {
       "photo": "Foto",
@@ -681,6 +683,25 @@
       "tabReply": "Responder",
       "tabNote": "Nota interna",
       "formerTeammate": "Antiguo compañero"
+    },
+    "forms": {
+      "title": "Enviar un formulario de WhatsApp",
+      "description": "Elige un formulario publicado en WhatsApp Manager. El cliente lo rellena dentro de WhatsApp y las respuestas llegan a este chat.",
+      "loading": "Cargando tus formularios publicados",
+      "retry": "Reintentar",
+      "none": "Aún no hay formularios publicados. Crea uno en WhatsApp Manager, en Flows, publícalo y vuelve aquí.",
+      "openManager": "Abrir WhatsApp Manager",
+      "pick": "Formulario",
+      "bodyLabel": "Mensaje",
+      "ctaLabel": "Texto del botón",
+      "ctaHint": "Aparece en el botón que abre el formulario. Hasta {max} caracteres.",
+      "cancel": "Cancelar",
+      "send": "Enviar formulario",
+      "sent": "Formulario \"{name}\" enviado",
+      "sendFailed": "No se pudo enviar el formulario",
+      "loadFailed": "No se pudieron cargar tus formularios",
+      "defaultBody": "Rellena este breve formulario para que podamos ayudarte más rápido.",
+      "defaultCta": "Abrir formulario"
     }
   },
   "Contacts": {
@@ -2794,7 +2815,32 @@
       "providerOpenAiCompatible": "API compatible con OpenAI",
       "baseUrl": "URL base",
       "baseUrlHint": "URL base de la API compatible con OpenAI, por ejemplo https://api.groq.com/openai/v1. /chat/completions se añade automáticamente, salvo que incluyas esa ruta.",
-      "missingBaseUrl": "Introduce la URL base de la API compatible con OpenAI."
+      "missingBaseUrl": "Introduce la URL base de la API compatible con OpenAI.",
+      "actions": {
+        "title": "Qué puede hacer el asistente",
+        "description": "Además de responder, el asistente automático puede actuar como un agente. Cada interruptor se guarda al momento.",
+        "needsAutoReply": "Solo se aplican mientras las respuestas automáticas estén activadas.",
+        "logged": "Cada acción del asistente queda registrada en Ajustes > Registro de actividad.",
+        "saveFailed": "No se pudo guardar el cambio",
+        "turnedOn": "{action}: activado",
+        "turnedOff": "{action}: desactivado",
+        "contact_details": {
+          "title": "Leer la ficha del cliente",
+          "hint": "Usa el nombre, correo, empresa, país, etiquetas, campos personalizados y oportunidades abiertas del cliente para responder."
+        },
+        "add_tag": {
+          "title": "Etiquetar clientes",
+          "hint": "Añade una de tus etiquetas existentes cuando el chat muestra claramente que aplica, por ejemplo \"VIP\" o \"Interesado\". Nunca crea etiquetas nuevas."
+        },
+        "route_team": {
+          "title": "Pasar chats a un equipo",
+          "hint": "Mueve el chat a la cola de un equipo, lo asigna al siguiente miembro y detiene las respuestas automáticas en ese chat."
+        },
+        "close_chat": {
+          "title": "Cerrar chats terminados",
+          "hint": "Cierra el chat cuando el cliente ha terminado claramente, por ejemplo tras dar las gracias y despedirse."
+        }
+      }
     },
     "aiKnowledge": {
       "loadFailed": "Error al cargar la base de conocimiento",
@@ -3085,7 +3131,10 @@
         "whatsapp_connected": "{actor} conectó el número de WhatsApp {label}",
         "whatsapp_updated": "{actor} actualizó la conexión de WhatsApp",
         "unknown": "{actor}: {action} {label}",
-        "member_two_step_reset": "{actor} restableció la verificación en dos pasos de {label}"
+        "member_two_step_reset": "{actor} restableció la verificación en dos pasos de {label}",
+        "ai_tagged": "El asistente de IA etiquetó a {label} como {to}",
+        "ai_routed": "El asistente de IA pasó el chat con {label} al equipo {to}",
+        "ai_closed": "El asistente de IA cerró el chat con {label}"
       }
     }
   },
@@ -3804,7 +3853,8 @@
       "textTooLong": "El texto es demasiado largo. Mantenlo por debajo de {max} caracteres.",
       "languageUnknown": "Aún no se puede saber en qué idioma escribe el cliente.",
       "briefTooShort": "Describe el mensaje con al menos {min} caracteres.",
-      "tagsLoadFailed": "No se pudieron cargar tus etiquetas."
+      "tagsLoadFailed": "No se pudieron cargar tus etiquetas.",
+      "agentActionsNeedSetup": "Configura primero el asistente de IA y luego elige qué puede hacer."
     },
     "automations": {
       "copyName": "{name} (Copia)",
@@ -3922,6 +3972,18 @@
     },
     "assign": {
       "invalidAgent": "agent_id debe ser un id de usuario o null"
+    },
+    "forms": {
+      "notConnected": "Conecta WhatsApp en Ajustes primero.",
+      "noBusinessAccount": "Añade el ID de tu cuenta de WhatsApp Business en Ajustes > WhatsApp para usar formularios.",
+      "loadFailed": "WhatsApp no devolvió tus formularios: {message}",
+      "pickForm": "Elige un formulario para enviar.",
+      "bodyInvalid": "Escribe un mensaje de hasta {max} caracteres.",
+      "ctaInvalid": "Escribe un texto de botón de hasta {max} caracteres.",
+      "headerInvalid": "El encabezado puede tener hasta {max} caracteres.",
+      "windowClosed": "Los formularios solo se pueden enviar dentro de las 24 horas siguientes al último mensaje del cliente. Envía una plantilla.",
+      "readFailed": "No se pudo leer la primera pantalla del formulario en WhatsApp. Comprueba que está publicado.",
+      "sendFailed": "WhatsApp no aceptó el formulario: {message}"
     }
   },
   "Reports": {

@@ -29,6 +29,8 @@ import { handleInboundConsent } from '@/lib/consent/apply'
 import { maybeAutoAssign } from '@/lib/inbox/auto-assign'
 import { parseCsatReplyId } from '@/lib/csat'
 import { recordCsatAnswer } from '@/lib/csat-send'
+import { parseFormReply } from '@/lib/whatsapp/forms'
+import { recordFormReply } from '@/lib/whatsapp/form-store'
 import { engineSendText } from '@/lib/flows/meta-send'
 import {
   applyBroadcastRecipientStatus,
@@ -90,9 +92,11 @@ interface WhatsAppMessage {
    * to advance the per-contact run.
    */
   interactive?: {
-    type: 'button_reply' | 'list_reply'
+    type: 'button_reply' | 'list_reply' | 'nfm_reply'
     button_reply?: { id: string; title: string }
     list_reply?: { id: string; title: string; description?: string }
+    /** Answers to a WhatsApp form (Meta WhatsApp Flows) we sent. */
+    nfm_reply?: { name?: string; body?: string; response_json?: string }
   }
   /**
    * Set when the customer taps a QUICK_REPLY button on a *template*
@@ -858,6 +862,23 @@ async function processMessage(
       })
     : false
 
+  // Answers to a form sent from the inbox are kept on that send. The
+  // message itself already reads as the answers in the chat.
+  const formReply =
+    message.type === 'interactive' && message.interactive?.type === 'nfm_reply'
+      ? parseFormReply(message.interactive.nfm_reply?.response_json)
+      : null
+  if (formReply) {
+    await recordFormReply(supabaseAdmin(), {
+      accountId,
+      contactId: contactRecord.id,
+      token: formReply.token,
+      answers: formReply.answers,
+    }).catch((err) => {
+      console.error('[webhook] storing form answers failed:', err)
+    })
+  }
+
   // A customer writing again re-opens the thread (issue #409). Kept as a
   // separate conditional statement rather than a `status` field on the
   // update above so the write can be gated on the row's CURRENT status in
@@ -921,7 +942,9 @@ async function processMessage(
         })
       : null
 
-  const flowResult = consentAction || csatHandled
+  // A form submission is an answer, not a new question: no flow, keyword
+  // automation or AI reply should answer it.
+  const flowResult = consentAction || csatHandled || formReply
     ? { consumed: true }
     : await dispatchInboundToFlows({
     accountId,
@@ -1271,6 +1294,14 @@ async function parseMessageContent(
       // Use the human-readable title as contentText so the inbox bubble
       // renders the tap legibly ("Existing customer"), and stash the
       // stable id separately so the Flows engine can route on it.
+      // A submitted WhatsApp form: show the answers as readable lines.
+      // They are stored on the form send further down.
+      if (message.interactive?.type === 'nfm_reply') {
+        return {
+          ...empty,
+          contentText: parseFormReply(message.interactive.nfm_reply?.response_json).text,
+        }
+      }
       const reply =
         message.interactive?.button_reply ?? message.interactive?.list_reply
       if (reply?.id) {

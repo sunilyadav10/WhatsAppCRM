@@ -14,6 +14,7 @@ import {
   GitBranch,
   LayoutDashboard,
   LogOut,
+  MonitorSmartphone,
   MessageSquare,
   Radio,
   Settings,
@@ -138,9 +139,11 @@ interface SidebarProps {
 }
 
 import { useTranslations } from "next-intl";
+import { useInstallApp } from "@/hooks/use-install-app";
 
 export function Sidebar({ open = false, onClose }: SidebarProps) {
   const t = useTranslations("Sidebar");
+  const { canInstall, install } = useInstallApp();
   const pathname = usePathname();
   const { profile, profileLoading, account, accountRole, signOut } = useAuth();
   const totalUnread = useTotalUnread();
@@ -429,6 +432,15 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                 <Settings className="size-4" />
                 {t("menuSettings")}
               </DropdownMenuItem>
+              {canInstall && (
+                <DropdownMenuItem
+                  onClick={() => void install()}
+                  className="text-popover-foreground focus:bg-accent focus:text-accent-foreground"
+                >
+                  <MonitorSmartphone className="size-4" />
+                  {t("menuInstall")}
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator className="bg-border" />
               <DropdownMenuItem
                 onClick={signOut}

@@ -59,8 +59,11 @@ export function buildSystemPrompt(args: {
   /** The conversation the reply is for. Used to pin the reply language
    *  to the guest's; omitted, the prompt asks the model to match them. */
   transcript?: ChatMessage[]
+  /** Auto-reply only: customer record and the actions the assistant may
+   *  take (see `agentActionsPrompt`). */
+  agent?: string | null
 }): string {
-  const { userPrompt, mode, knowledge, transcript } = args
+  const { userPrompt, mode, knowledge, transcript, agent } = args
   const parts: string[] = [
     'You are a customer-messaging assistant for a business that uses a WhatsApp CRM. ' +
       'You are shown the recent WhatsApp conversation between the business (assistant) and a customer (user). ' +
@@ -93,6 +96,10 @@ export function buildSystemPrompt(args: {
           .map((k, i) => `[${i + 1}] ${k}`)
           .join('\n\n---\n\n')}`,
     )
+  }
+
+  if (mode === 'auto_reply' && agent && agent.trim()) {
+    parts.push(agent.trim())
   }
 
   // Last, so it outranks a business context or knowledge base written

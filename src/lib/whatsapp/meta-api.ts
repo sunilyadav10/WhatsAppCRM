@@ -376,7 +376,7 @@ export async function getSubscribedApps(
  * The two are never ambiguous: a sanitized phone number is digits only,
  * and a BSUID always carries a two-letter prefix and a dot.
  */
-function recipientFields(to: string): Record<string, unknown> {
+export function recipientFields(to: string): Record<string, unknown> {
   return isBusinessScopedUserId(to)
     ? { recipient: to.trim() }
     : { recipient_type: 'individual', to }
