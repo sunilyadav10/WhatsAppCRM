@@ -47,7 +47,7 @@ export function SendFormDialog({
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    fetch("/api/whatsapp/forms")
+    fetch(`/api/whatsapp/forms?conversation_id=${encodeURIComponent(conversationId)}`)
       .then(async (res) => {
         const data = (await res.json().catch(() => ({}))) as { forms?: PublishedForm[]; error?: string };
         if (cancelled) return;
@@ -59,7 +59,7 @@ export function SendFormDialog({
     return () => {
       cancelled = true;
     };
-  }, [open, reloadKey, t]);
+  }, [open, reloadKey, t, conversationId]);
 
   function choose(form: PublishedForm) {
     setPicked(form);

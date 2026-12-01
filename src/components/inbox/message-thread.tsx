@@ -24,6 +24,7 @@ import {
   UserPlus,
   Check,
   Clock,
+  Smartphone,
   ArrowLeft,
   RefreshCw,
   PanelRightOpen,
@@ -32,6 +33,7 @@ import {
   StickyNote,
 } from "lucide-react";
 import { useTeams } from "@/hooks/use-teams";
+import { numberName, useAccountNumbers } from "@/hooks/use-account-numbers";
 import { SnoozeMenu, SnoozedBanner, TeamMenu } from "./thread-queue-controls";
 import { NoteBubble, NoteComposer, useConversationNotes } from "./conversation-notes";
 import { format, isToday, isYesterday, differenceInHours } from "date-fns";
@@ -233,6 +235,7 @@ export function MessageThread({
   const { user, accountId, canSendMessages } = useAuth();
   const { getPresence, getRow, now } = usePresence();
   const { teams } = useTeams();
+  const accountNumbers = useAccountNumbers();
   const tNotes = useTranslations("Inbox.notes");
   const [composerMode, setComposerMode] = useState<{ id: string | undefined; mode: "reply" | "note" }>({
     id: undefined,
@@ -1054,6 +1057,13 @@ export function MessageThread({
   }
 
   const displayName = contact.name || contactHandle(contact);
+  // Which of our numbers this chat runs on; shown only with 2+ numbers.
+  const chatNumber =
+    accountNumbers.length > 1
+      ? accountNumbers.find((n) => n.id === conversation?.whatsapp_config_id) ??
+        accountNumbers.find((n) => n.is_primary) ??
+        null
+      : null;
   const messageGroups = groupTimelineByDate(messages, notes, hasOlderMessages);
   const memberNames = profiles.map((p) => p.full_name ?? "").filter(Boolean);
   const nameOf = (id: string | null) =>
@@ -1102,6 +1112,12 @@ export function MessageThread({
             <h2 className="truncate text-sm font-semibold text-foreground">{displayName}</h2>
             <p className="truncate text-xs text-muted-foreground">
               {contactHandle(contact)}
+              {chatNumber && (
+                <span className="ml-1.5 inline-flex items-center gap-1 align-middle">
+                  <Smartphone className="h-3 w-3" aria-hidden />
+                  {t("viaNumber", { name: numberName(chatNumber) })}
+                </span>
+              )}
             </p>
           </div>
           {/* Session timer badge — hidden on the narrowest phones so

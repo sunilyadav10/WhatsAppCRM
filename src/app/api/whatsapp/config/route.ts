@@ -135,6 +135,7 @@ export async function GET() {
       .from('whatsapp_config')
       .select('phone_number_id, waba_id, access_token, status')
       .eq('account_id', accountId)
+      .eq('is_primary', true)
       .maybeSingle()
 
     if (configError) {
@@ -393,6 +394,7 @@ export async function POST(request: Request) {
       .from('whatsapp_config')
       .select('id, registered_at, phone_number_id, verify_token')
       .eq('account_id', accountId)
+      .eq('is_primary', true)
       .maybeSingle()
 
     // Encrypt sensitive tokens before storing
@@ -499,6 +501,8 @@ export async function POST(request: Request) {
     const baseRow = {
       phone_number_id,
       waba_id: waba_id || null,
+      display_phone:
+        typeof phoneInfo?.display_phone_number === 'string' ? phoneInfo.display_phone_number : null,
       access_token: encryptedAccessToken,
       verify_token: encryptedVerifyToken,
       status: registrationError ? 'disconnected' : 'connected',
@@ -514,6 +518,7 @@ export async function POST(request: Request) {
         .from('whatsapp_config')
         .update(baseRow)
         .eq('account_id', accountId)
+        .eq('is_primary', true)
 
       if (updateError) {
         console.error('Error updating whatsapp_config:', updateError)
@@ -594,6 +599,7 @@ export async function DELETE() {
       .from('whatsapp_config')
       .delete()
       .eq('account_id', accountId)
+      .eq('is_primary', true)
 
     if (deleteError) {
       console.error('Error deleting whatsapp_config:', deleteError)
@@ -601,6 +607,20 @@ export async function DELETE() {
         { error: t('whatsappConfig.deleteFailed') },
         { status: 500 }
       )
+    }
+
+    // With more than one number, the oldest remaining one becomes the
+    // main number so sending keeps working.
+    const { data: rest } = await supabase
+      .from('whatsapp_config')
+      .select('id')
+      .eq('account_id', accountId)
+      .order('created_at', { ascending: true })
+      .limit(1)
+    const next = (rest as { id: string }[] | null)?.[0]
+    if (next) {
+      const { error: promoteError } = await supabase.rpc('make_primary_whatsapp_number', { p_id: next.id })
+      if (promoteError) console.error('Promoting next WhatsApp number failed:', promoteError.message)
     }
 
     return NextResponse.json({ success: true })

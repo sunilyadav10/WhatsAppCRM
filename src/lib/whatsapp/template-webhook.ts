@@ -323,7 +323,11 @@ async function createStubForUnknownTemplate(p: StubParams): Promise<void> {
     )
     return
   }
-  const rows = (configs ?? []) as { account_id: string; user_id: string }[]
+  // One account may run several numbers on the same WABA: count accounts,
+  // not numbers.
+  const rows = ((configs ?? []) as { account_id: string; user_id: string }[]).filter(
+    (r, i, all) => all.findIndex((o) => o.account_id === r.account_id) === i,
+  )
   if (rows.length !== 1) {
     console.warn(
       `[template-webhook] ${kind} for unknown template ${where} — ${rows.length === 0 ? 'no' : rows.length} whatsapp_config rows match that WABA id; not creating a stub. Run "Sync from Meta" for the owning account.`,

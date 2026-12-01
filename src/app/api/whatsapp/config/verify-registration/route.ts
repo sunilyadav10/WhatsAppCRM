@@ -73,6 +73,7 @@ export async function GET() {
     .from('whatsapp_config')
     .select('*')
     .eq('account_id', accountId)
+    .eq('is_primary', true)
     .maybeSingle()
 
   if (!config) {
@@ -190,6 +191,7 @@ export async function GET() {
       last_check_detail: { checks, errors },
     })
     .eq('account_id', accountId)
+    .eq('is_primary', true)
   if (saveError) {
     console.warn('[verify-registration] Could not store the check result:', saveError.message)
   }

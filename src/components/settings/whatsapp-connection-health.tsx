@@ -139,6 +139,7 @@ export function WhatsAppConnectionHealth({ config, accountId, credentialsOk, cre
         .from('whatsapp_config')
         .select('last_inbound_at, last_check_at, last_check_status, last_check_detail')
         .eq('account_id', accountId)
+        .eq('is_primary', true)
         .maybeSingle();
       if (!data) return;
       setLastInbound(data.last_inbound_at ?? null);

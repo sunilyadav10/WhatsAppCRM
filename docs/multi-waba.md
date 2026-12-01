@@ -11,7 +11,7 @@ app secrets. This page walks through the three setups.
 
 | Value | Lives in | Scope |
 | --- | --- | --- |
-| Phone Number ID, WABA ID, access token, verify token, two-step PIN | `whatsapp_config` (one row per StayLine account, token encrypted) | per account |
+| Phone Number ID, WABA ID, access token, verify token, two-step PIN | `whatsapp_config` (one row per number; an account may have up to 10, one of them the main number; token encrypted) | per account |
 | Webhook callback URL | your Meta App → WhatsApp → Configuration | per Meta App |
 | `META_APP_SECRET` | server environment | per deployment — **may list several** |
 | `META_APP_ID` | server environment | per deployment — single value |

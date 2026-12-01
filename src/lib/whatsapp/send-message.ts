@@ -43,6 +43,7 @@ import {
 import { resolveContactSendTarget } from '@/lib/whatsapp/wa-identity';
 import { applyPendingMessageStatuses } from '@/lib/whatsapp/message-status-sync';
 import type { MessageTemplate } from '@/types';
+import { loadSendingNumber } from '@/lib/whatsapp/numbers';
 import {
   resolveTemplateRow,
   templateBodyParams,
@@ -258,12 +259,13 @@ export async function sendMessageToConversation(
   const hasValidPhone = resolvedTarget.isPhone;
   const sanitizedPhone = hasValidPhone ? sendTarget : '';
 
-  // WhatsApp config, account-scoped.
-  const { data: config, error: configError } = await db
-    .from('whatsapp_config')
-    .select('*')
-    .eq('account_id', accountId)
-    .single();
+  // The number this chat runs on (the one the customer last wrote to),
+  // else the account's main number.
+  const { data: config, error: configError } = await loadSendingNumber<
+    Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+  >(db, accountId, {
+    configId: (conversation as { whatsapp_config_id?: string | null } | null)?.whatsapp_config_id ?? null,
+  });
 
   if (configError || !config) {
     throw new SendMessageError(

@@ -13,6 +13,7 @@ import {
 } from '@/lib/whatsapp/forms'
 import type { InteractiveButtonsPayload } from '@/lib/whatsapp/interactive'
 import { getT } from '@/lib/i18n/translate'
+import { loadSendingNumber } from '@/lib/whatsapp/numbers'
 
 const t = getT('Api')
 
@@ -22,12 +23,13 @@ function bad(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status })
 }
 
-async function loadCredentials(accountId: string) {
-  const { data } = await supabaseAdmin()
-    .from('whatsapp_config')
-    .select('phone_number_id, access_token, waba_id')
-    .eq('account_id', accountId)
-    .maybeSingle()
+/** Credentials of the number the chat runs on, else the main number. */
+async function loadCredentials(accountId: string, conversationId?: string | null) {
+  const { data } = await loadSendingNumber<{
+    phone_number_id: string | null
+    access_token: string | null
+    waba_id: string | null
+  }>(supabaseAdmin(), accountId, { conversationId: conversationId || null }, 'phone_number_id, access_token, waba_id')
   if (!data?.phone_number_id || !data.access_token) return null
   return {
     phoneNumberId: data.phone_number_id as string,
@@ -41,13 +43,15 @@ async function loadCredentials(accountId: string) {
  * Published WhatsApp forms (Meta WhatsApp Flows) on the account's
  * WhatsApp Business Account.
  */
-export async function GET() {
+export async function GET(request?: Request) {
   try {
     const { accountId, userId } = await requireRole('agent')
     const limit = checkRateLimit(`forms-list:${userId}`, RATE_LIMITS.send)
     if (!limit.success) return rateLimitResponse(limit)
 
-    const creds = await loadCredentials(accountId)
+    const conversationParam = request ? new URL(request.url).searchParams.get('conversation_id') : null
+    const conversationId = conversationParam && /^[0-9a-f-]{36}$/i.test(conversationParam) ? conversationParam : null
+    const creds = await loadCredentials(accountId, conversationId)
     if (!creds) return bad(t('forms.notConnected'), 409)
     if (!creds.wabaId) return bad(t('forms.noBusinessAccount'), 409)
     try {
@@ -111,7 +115,7 @@ export async function POST(request: Request) {
     const target = resolveContactSendTarget(contact)
     if (!contact || !target) return bad(t('send.contactNotFound'), 404)
 
-    const creds = await loadCredentials(accountId)
+    const creds = await loadCredentials(accountId, conversationId)
     if (!creds) return bad(t('forms.notConnected'), 409)
 
     let start

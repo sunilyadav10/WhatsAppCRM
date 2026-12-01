@@ -406,7 +406,8 @@
       "assigneeNoLongerMember": "That teammate is no longer a member of this account",
       "networkError": "network error",
       "documentFallback": "Document",
-      "you": "You"
+      "you": "You",
+      "viaNumber": "via {name}"
     },
     "sessionTimer": {
       "expired": "Expired",
@@ -3212,6 +3213,57 @@
           "hint": "A customer sent back a WhatsApp form."
         }
       }
+    },
+    "numbers": {
+      "title": "WhatsApp numbers",
+      "description": "Every number connected to this workspace. The main number sends broadcasts and new chats.",
+      "loading": "Loading numbers…",
+      "empty": "No number connected yet. Connect your first number above, or add one here.",
+      "mainName": "Main number",
+      "extraName": "Number {n}",
+      "main": "Main",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "idLine": "ID {id}",
+      "rename": "Rename",
+      "makePrimary": "Make main",
+      "remove": "Remove",
+      "howReplies": "Each chat replies from the number the customer wrote to. Broadcasts and chats you start go out from the main number.",
+      "oneClick": "Connect with Facebook",
+      "add": "Add a number",
+      "limit": "You can connect up to {max} numbers.",
+      "adminOnlyHint": "Only admins can add or change numbers.",
+      "saveFailed": "Could not save. Please try again.",
+      "madePrimary": "Main number changed",
+      "removed": "Number removed",
+      "removeTitle": "Remove this number?",
+      "removeBody": "StayLine stops sending and receiving on it. Chats that ran on it continue from the main number. The number itself stays in your WhatsApp account.",
+      "cancel": "Cancel",
+      "removeConfirm": "Remove number",
+      "added": "Number connected",
+      "addTitle": "Add a WhatsApp number",
+      "addBody": "Copy these from WhatsApp Manager in Meta Business Suite. The number must already be added to your WhatsApp Business account.",
+      "label": "Name (optional)",
+      "labelPlaceholder": "For example Front desk",
+      "phoneId": "Phone number ID",
+      "wabaId": "WhatsApp Business account ID",
+      "token": "Access token",
+      "tokenHint": "A permanent system user token with WhatsApp messaging and management permission.",
+      "pin": "Two-step PIN (optional)",
+      "pinHint": "Six digits. Needed to register a production number so messages reach StayLine.",
+      "addConfirm": "Connect number",
+      "oneClickTitle": "Connect with Facebook",
+      "oneClickBody": "Sign in with Facebook, pick or create your WhatsApp Business account and number, and StayLine connects it for you.",
+      "pinRequired": "Two-step PIN",
+      "pinChooseHint": "Choose six digits. They become the number's two-step verification PIN; keep them safe.",
+      "oneClickStart": "Continue with Facebook",
+      "oneClickCancelled": "Facebook sign-in was closed before finishing.",
+      "oneClickNoNumber": "Facebook did not return a number. Please try again and pick a number at the end.",
+      "oneClickSdkFailed": "Could not open Facebook sign-in. Check that pop-ups are allowed and try again.",
+      "renamed": "Name saved",
+      "renameTitle": "Rename number",
+      "renameBody": "The name shows in the inbox so your team knows which number a chat is on.",
+      "save": "Save"
     }
   },
   "SignupPage": {
@@ -4072,6 +4124,21 @@
       "testBadSecret": "This webhook's secret can no longer be read. Remove it and add it again.",
       "testStatus": "The endpoint answered with status {status}.",
       "testFailed": "The endpoint could not be reached."
+    },
+    "numbers": {
+      "loadFailed": "Could not load your WhatsApp numbers.",
+      "invalid_ids": "Phone number ID and WhatsApp Business account ID must be digits, and the access token is required.",
+      "invalid_pin": "The PIN must be exactly 6 digits.",
+      "limit": "You can connect up to {max} numbers.",
+      "already_added": "This number is already connected to this workspace.",
+      "linked_elsewhere": "This number is connected to another StayLine workspace.",
+      "not_in_waba": "That phone number is not part of this WhatsApp Business account.",
+      "meta": "Meta refused the request.",
+      "save_failed": "Could not save the number. Please try again.",
+      "notFound": "Number not found.",
+      "primaryLocked": "This is the main number. Make another number the main one first, or reset the main connection above.",
+      "signupOff": "One-click connection is not set up on this server.",
+      "signupExchangeFailed": "Facebook sign-in could not be completed. Please try again."
     }
   },
   "Reports": {
