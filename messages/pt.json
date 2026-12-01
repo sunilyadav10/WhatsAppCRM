@@ -13,7 +13,7 @@
     "signIn": "Entrar",
     "noAccount": "Não tem uma conta?",
     "createAccount": "Criar conta",
-    "linkExpired": "Esse link expirou. Para redefinir a senha, use “Esqueceu a senha?” para pedir um novo; se estava confirmando seu e-mail, cadastre-se novamente.",
+    "linkExpired": "Esse link expirou. Para redefinir a senha, use “Esqueceu a senha?” e peça um novo. Se você estava confirmando seu e-mail, entre abaixo e ofereceremos enviar um novo link.",
     "linkInvalid": "Não foi possível entrar com esse link. Se estava confirmando seu e-mail, ele já pode estar verificado — basta entrar abaixo. Para redefinir a senha, peça um novo link e abra-o no mesmo navegador em que o solicitou."
   },
   "Sidebar": {
@@ -540,7 +540,16 @@
       "removeTag": "Remover {tag}",
       "tagUpdateFailed": "Não foi possível atualizar as tags do contato.",
       "noDeals": "Sem negócios",
-      "addNotePlaceholder": "Adicionar uma nota..."
+      "addNotePlaceholder": "Adicionar uma nota...",
+      "rename": "Renomear contato",
+      "renamed": "Contato renomeado",
+      "renameFailed": "Não foi possível renomear o contato",
+      "namePlaceholder": "Nome que sua equipe verá",
+      "nameLabel": "Nome do contato",
+      "saveName": "Salvar nome",
+      "cancelRename": "Cancelar",
+      "waName": "No WhatsApp: {name}",
+      "useWaName": "Usar este"
     },
     "aiAssist": {
       "summarize": "Resumir conversa",
@@ -761,7 +770,11 @@
       "toastCustomFieldsFailed": "Falha ao salvar os campos personalizados",
       "toastTemplateSent": "Modelo \"{name}\" enviado",
       "toastTemplateFailed": "Falha ao enviar o modelo: {reason}",
-      "networkError": "erro de rede"
+      "networkError": "erro de rede",
+      "namePlaceholder": "Nome que sua equipe verá",
+      "waName": "Nome no WhatsApp: {name}",
+      "useWaName": "Usar o nome do WhatsApp",
+      "nameHint": "Defina o nome real aqui. O WhatsApp não vai substituí-lo."
     },
     "importModal": {
       "title": "Importar contatos",
@@ -885,7 +898,13 @@
     },
     "board": {
       "dropDealHere": "Solte um negócio aqui",
-      "addDeal": "Adicionar negócio"
+      "addDeal": "Adicionar negócio",
+      "dndDeal": "negócio",
+      "dndPicked": "Você pegou {deal}.",
+      "dndOver": "{deal} está sobre {stage}.",
+      "dndDropped": "{deal} movido para {stage}.",
+      "dndCancelled": "Parou de mover {deal}.",
+      "dndInstructions": "Para mover um negócio, pressione Espaço para pegá-lo, use as setas para escolher uma etapa e pressione Espaço de novo para soltar. Pressione Esc para cancelar."
     },
     "card": {
       "noContact": "Sem contato",
@@ -933,7 +952,10 @@
       "toastMarkedLost": "Marcado como perdido",
       "toastReopened": "Negócio reaberto",
       "toastFailedDelete": "Falha ao excluir o negócio",
-      "toastDeleted": "Negócio excluído"
+      "toastDeleted": "Negócio excluído",
+      "needTitle": "Adicione um título para salvar.",
+      "needContact": "Escolha um contato para salvar.",
+      "needTitleAndContact": "Adicione um título e escolha um contato para salvar."
     },
     "settings": {
       "managePipeline": "Gerenciar pipeline",
@@ -1130,7 +1152,8 @@
         "calculating": "Calculando…",
         "estimatedRecipients": "destinatários estimados",
         "selectTypeForEstimate": "Selecione um tipo de público para ver a estimativa.",
-        "optedOutSkipped": "{count, plural, one {# descadastrado, será ignorado} other {# descadastrados, serão ignorados}}"
+        "optedOutSkipped": "{count, plural, one {# descadastrado, será ignorado} other {# descadastrados, serão ignorados}}",
+        "noCustomFields": "Ainda não há campos personalizados. Um administrador pode adicioná-los em Configurações, Campos e tags."
       },
       "personalize": {
         "title": "Personalizar variáveis",
@@ -1159,7 +1182,7 @@
         "enterValue": "Informe o valor...",
         "loadingFields": "Carregando…",
         "noCustomFields": "Nenhum campo personalizado",
-        "unmappedWarning": "Associe todas as variáveis antes de continuar — ainda faltam <mono>{keys}</mono>. Caso contrário, essas variáveis serão enviadas à Meta como strings vazias.",
+        "unmappedWarning": "Preencha todos os marcadores antes de continuar. Faltam: <mono>{keys}</mono>. Marcadores vazios chegariam em branco na mensagem.",
         "fieldMap": {
           "name": "Nome",
           "phone": "Telefone",
@@ -1376,7 +1399,9 @@
       "tags": {
         "select": "Selecione uma tag…",
         "placeholder": "ID da tag",
-        "unknown": "{id} (tag desconhecida)"
+        "unknown": "{id} (tag desconhecida)",
+        "none": "Ainda não há tags.",
+        "createOne": "Crie uma em Configurações"
       },
       "fields": {
         "name": "Nome",
@@ -1508,7 +1533,14 @@
       },
       "scheduleUnsupported": "Automações agendadas não são suportadas. Para enviar mensagens em um horário definido, use uma transmissão agendada. Troque o gatilho para ativá-la.",
       "testRun": "Testar",
-      "testSaveFirst": "Salve as alterações primeiro. O teste usa a versão salva."
+      "testSaveFirst": "Salve as alterações primeiro. O teste usa a versão salva.",
+      "leave": {
+        "title": "Sair sem salvar?",
+        "desc": "Você tem alterações não salvas. Salve agora ou saia e perca-as.",
+        "discard": "Sair sem salvar",
+        "stay": "Continuar editando",
+        "save": "Salvar e sair"
+      }
     },
     "test": {
       "title": "Teste",
@@ -1753,7 +1785,8 @@
     "validation": {
       "noIssues": "Nenhum problema. Pronto para ativar.",
       "summary": "{errorCount} {errorCount, plural, =1 {erro} other {erros}}, {warningCount} {warningCount, plural, =1 {aviso} other {avisos}}",
-      "jumpToNode": "Ir para o nó {key}"
+      "jumpToNode": "Ir para o nó {key}",
+      "openTrigger": "Editar na visualização de lista"
     },
     "editorState": {
       "saved": "Salvo.",
@@ -2211,7 +2244,8 @@
         "toastBroken": "O WhatsApp não está funcionando. Veja as verificações com falha.",
         "toastUnreachable": "Não foi possível rodar a verificação. Tente novamente em instantes."
       },
-      "adminOnlyHint": "Apenas administradores podem alterar a conexão do WhatsApp."
+      "adminOnlyHint": "Apenas administradores podem alterar a conexão do WhatsApp.",
+      "webhookLocalHint": "Este é um endereço local, então a Meta não consegue acessá-lo. Use seu endereço HTTPS público (por exemplo sua URL do ngrok) no painel da Meta, ou defina NEXT_PUBLIC_SITE_URL para que apareça aqui."
     },
     "sections": {
       "overview": "Visão geral",
@@ -2357,7 +2391,7 @@
     },
     "apiKeys": {
       "title": "Chaves de API",
-      "description": "As chaves autenticam a API REST pública (<apiCode>/api/v1</apiCode>) para que você crie suas próprias automações. Envie-as como <headerCode>Authorization: Bearer &lt;key&gt;</headerCode>.",
+      "description": "As chaves autenticam a API REST pública (<apiCode>/api/v1</apiCode>) para que você crie suas próprias automações. Envie-as como <headerCode>Authorization: Bearer YOUR_API_KEY</headerCode>.",
       "newApiKey": "Nova chave de API",
       "noApiKeys": "Nenhuma chave de API ainda.",
       "createOneHint": "Clique em <bold>Nova chave de API</bold> para criar uma.",
@@ -2657,7 +2691,19 @@
       "remove": "Remover remetente",
       "removeUseDefault": "Remover e usar o padrão",
       "removed": "Remetente removido",
-      "removeFailed": "Não foi possível remover o remetente"
+      "removeFailed": "Não foi possível remover o remetente",
+      "ownDescPrefilled": "Opcional. O formulário mostra o remetente padrão ({provider}) para você ver e ajustar. Adicione um segredo do cliente ou uma chave de API para salvá-lo como seu.",
+      "detailsTitle": "Configuração atual",
+      "detailsSourceEnv": "Definida no servidor (arquivo de ambiente)",
+      "detailsSourceOwn": "Salva no StayLine, segredos criptografados",
+      "detail_provider": "Provedor",
+      "notSet": "Não definido",
+      "secretHidden": "Oculto por segurança. Apenas os últimos quatro caracteres são exibidos.",
+      "secretSaved": "Salvo {value}",
+      "secretDefault": "Padrão {value}",
+      "secretKeepPlaceholder": "Deixe vazio para manter o segredo salvo",
+      "secretOwnPlaceholder": "O segredo padrão fica no servidor. Cole um para salvar seu próprio remetente",
+      "missingToSave": "Para salvar, adicione: {fields}"
     },
     "share": {
       "title": "Compartilhe seu número",
@@ -2745,26 +2791,33 @@
   },
   "SignupPage": {
     "passwordsMismatch": "As senhas não coincidem",
-    "passwordTooShort": "A senha deve ter pelo menos 6 caracteres",
+    "passwordTooShort": "A senha deve ter pelo menos 8 caracteres",
     "checkEmailTitle": "Verifique seu e-mail",
-    "checkEmailDesc": "Enviamos um link de confirmação para <strong>{email}</strong>. Verifique sua caixa de entrada e clique no link para confirmar sua conta.",
+    "checkEmailDesc": "Enviamos um link de confirmação para <strong>{email}</strong>. Abra-o para ativar sua conta.",
     "backToSignIn": "Voltar ao login",
     "titleJoin": "Criar conta e entrar na equipe",
     "title": "Criar conta",
     "descJoin": "Confirme seu e-mail e depois aceite o convite para entrar na sua equipe.",
     "desc": "Comece com o StayLine",
     "fullNameLabel": "Nome completo",
-    "fullNamePlaceholder": "João Silva",
+    "fullNamePlaceholder": "Seu nome completo",
     "emailLabel": "E-mail",
     "emailPlaceholder": "voce@exemplo.com",
     "passwordLabel": "Senha",
-    "passwordPlaceholder": "Pelo menos 6 caracteres",
+    "passwordPlaceholder": "Pelo menos 8 caracteres",
     "confirmPasswordLabel": "Confirmar senha",
     "confirmPasswordPlaceholder": "Repita sua senha",
     "creating": "Criando conta...",
     "submit": "Criar conta",
     "haveAccount": "Já tem uma conta?",
-    "signIn": "Entrar"
+    "signIn": "Entrar",
+    "descJoinTeam": "Crie seu acesso para entrar em <strong>{team}</strong> como <strong>{role}</strong>. Primeiro você confirmará seu e-mail.",
+    "checkStep1": "O e-mail vem do StayLine e costuma chegar em até um minuto.",
+    "checkStep2": "Não está na caixa de entrada? Veja em spam ou promoções, ou reenvie abaixo.",
+    "checkStep3Join": "Depois de confirmar, você irá direto para o seu convite.",
+    "wrongEmail": "Usar outro e-mail",
+    "alreadyRegistered": "Este e-mail já tem uma conta.",
+    "signInInstead": "Entrar"
   },
   "ForgotPasswordPage": {
     "checkEmailTitle": "Verifique seu e-mail",
@@ -3651,6 +3704,23 @@
       "example1": "Quando alguém escrever \"reservar\", peça nome, data e número de pessoas e passe para a equipe com um resumo.",
       "example2": "Pergunte aos clientes novos o que precisam com botões Vendas, Suporte e Outro. Colete uma breve descrição e passe para a equipe.",
       "example3": "Quando alguém escrever \"ajuda\", a IA responde e depois pergunta se resolveu com botões Sim e Não. Se Não, passe para a equipe."
+    }
+  },
+  "AuthEmail": {
+    "resend": "Reenviar e-mail de confirmação",
+    "resendIn": "Reenvio disponível em {seconds}s",
+    "resent": "Enviado novamente para {email}. Pode levar um minuto para chegar.",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
+    "errors": {
+      "invalidCredentials": "E-mail e senha não conferem. Verifique e tente novamente, ou redefina sua senha.",
+      "emailNotConfirmed": "Confirme seu e-mail primeiro. Abra o link que enviamos ou peça um novo abaixo.",
+      "rateLimited": "Muitas tentativas em pouco tempo. Aguarde um minuto e tente novamente.",
+      "weakPassword": "Escolha uma senha mais forte: pelo menos 8 caracteres, com letras e números.",
+      "emailInvalid": "Esse endereço de e-mail não parece correto. Verifique e tente novamente.",
+      "userExists": "Este e-mail já tem uma conta. Entre em vez disso.",
+      "signupDisabled": "Novos cadastros estão desativados. Peça um convite ao seu administrador.",
+      "network": "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente."
     }
   }
 }

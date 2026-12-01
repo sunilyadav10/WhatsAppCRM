@@ -16,6 +16,8 @@ const tablesWithoutDomainData = new Set([
   "pending_message_statuses",
   // Sender settings only (no customer data); cascades with the account.
   "email_provider_configs",
+  // Last test result of the default sender; cascades with the account.
+  "email_default_checks",
   // Assignment log; every row belongs to a conversation, which is checked.
   "conversation_assignments",
 ]);

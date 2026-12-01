@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { credentialHints, maskSecret, mergeCredentials, parseProviderInput } from './settings';
+import { credentialHints, describeDefaultSender, maskSecret, mergeCredentials, parseProviderInput } from './settings';
 
 const MS = {
   tenantId: '11111111-2222-3333-4444-555555555555',
@@ -56,5 +56,37 @@ describe('hints', () => {
     expect(maskSecret('re_abcdefgh123')).toBe('••••h123');
     expect(maskSecret('abc')).toBe('••••');
     expect(credentialHints('ms365', MS)).toEqual({ tenantId: MS.tenantId, clientId: MS.clientId, clientSecret: '••••alue' });
+  });
+});
+
+describe('describeDefaultSender', () => {
+  it('shows addresses and IDs but masks the secret', () => {
+    const d = describeDefaultSender({
+      kind: 'ms365',
+      fromEmail: 'hello@a.co',
+      fromName: 'Support',
+      replyTo: null,
+      credentials: MS,
+    });
+    expect(d).toEqual({
+      provider: 'ms365',
+      providerLabel: 'Microsoft 365',
+      fromEmail: 'hello@a.co',
+      fromName: 'Support',
+      replyTo: null,
+      credentials: { tenantId: MS.tenantId, clientId: MS.clientId, clientSecret: '••••alue' },
+    });
+    expect(JSON.stringify(d)).not.toContain(MS.clientSecret);
+  });
+
+  it('masks a Resend key', () => {
+    const d = describeDefaultSender({
+      kind: 'resend',
+      fromEmail: 'hello@a.co',
+      fromName: 'Support',
+      replyTo: 'r@a.co',
+      credentials: { apiKey: 're_abcdefgh1234' },
+    });
+    expect(d.credentials).toEqual({ apiKey: '••••1234' });
   });
 });

@@ -3,8 +3,9 @@
 //
 // Sends a test email to the signed-in admin through whichever
 // provider is active for the account, and stores the result on the
-// account's own provider row (when that is the one in use) so the card
-// can show Working / Not working on the next visit.
+// account's own provider row, or in email_default_checks when the
+// deployment default is in use, so the card can show Working / Not
+// working and when it was last tested on the next visit.
 // ============================================================
 
 import { NextResponse } from 'next/server';
@@ -50,7 +51,19 @@ export async function POST(request: Request) {
     const error = result.status === 'failed' ? result.error : result.status === 'skipped' ? result.reason : null;
     const checkedAt = new Date().toISOString();
 
-    if (own) {
+    if (!own) {
+      const { error: saveErr } = await ctx.supabase.from('email_default_checks').upsert(
+        {
+          account_id: ctx.accountId,
+          from_email: provider.sender.fromEmail,
+          last_check_at: checkedAt,
+          last_check_status: ok ? 'working' : 'broken',
+          last_check_error: ok ? null : (error ?? '').slice(0, 500),
+        },
+        { onConflict: 'account_id' },
+      );
+      if (saveErr) console.error('[email test] could not store result', saveErr.message);
+    } else {
       await ctx.supabase
         .from('email_provider_configs')
         .update({

@@ -40,7 +40,8 @@ export const AUTH_TEMPLATES: readonly AuthTemplate[] = [
       preheader: `One click to finish creating your ${BRAND.name} account.`,
       heading: 'Confirm your email',
       paragraphs: [
-        `Thanks for signing up to ${BRAND.name}. Confirm this is your email address and your account will be ready to use.`,
+        `Thanks for signing up to ${BRAND.name}. Confirm that {{ .Email }} is your email address and your account will be ready to use.`,
+        'If a teammate invited you, you will go straight to the invitation once your email is confirmed. The link works once.',
       ],
       button: { label: 'Confirm email', url: '{{ .ConfirmationURL }}' },
       footnote: IGNORE,

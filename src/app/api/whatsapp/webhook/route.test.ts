@@ -933,6 +933,43 @@ describe('inbound webhook: contact name backfill (#519 regression guard)', () =>
 
     expect(h.state.contactUpdates[0]).toMatchObject({ name: 'ada' })
   })
+
+  it('keeps a hand-set name and records the WhatsApp name separately', async () => {
+    mockFindExistingContact.mockResolvedValue({
+      id: 'contact-1',
+      name: 'Ada Lovelace',
+      wa_profile_name: 'ada :)',
+      phone: '15551230000',
+    })
+
+    await runWebhook(TEXT_MESSAGE, [
+      { wa_id: '15551230000', profile: { name: 'Ada L.' } },
+    ])
+
+    expect(h.state.contactUpdates).toHaveLength(1)
+    expect(h.state.contactUpdates[0]).toEqual(
+      expect.objectContaining({ wa_profile_name: 'Ada L.' }),
+    )
+    expect(h.state.contactUpdates[0]).not.toHaveProperty('name')
+  })
+
+  it('follows WhatsApp while the name was never customised', async () => {
+    mockFindExistingContact.mockResolvedValue({
+      id: 'contact-1',
+      name: 'ada :)',
+      wa_profile_name: 'ada :)',
+      phone: '15551230000',
+    })
+
+    await runWebhook(TEXT_MESSAGE, [
+      { wa_id: '15551230000', profile: { name: 'Ada L.' } },
+    ])
+
+    expect(h.state.contactUpdates[0]).toMatchObject({
+      name: 'Ada L.',
+      wa_profile_name: 'Ada L.',
+    })
+  })
 })
 
 describe('template-lifecycle webhooks: WABA id is threaded to the handler (#534)', () => {

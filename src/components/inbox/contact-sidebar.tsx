@@ -15,6 +15,8 @@ import {
   StickyNote,
   Plus,
   X,
+  Pencil,
+  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
 import { format } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { getDateLocale } from "@/i18n/date-locale";
@@ -57,6 +60,12 @@ export function ContactSidebar({ contact, conversationId = null }: ContactSideba
   const [savingTags, setSavingTags] = useState(false);
   const [newNote, setNewNote] = useState("");
   const [addingNote, setAddingNote] = useState(false);
+  // Inline rename. `nameOverride` holds the saved name for this contact
+  // until the parent list refreshes its copy.
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+  const [savingName, setSavingName] = useState(false);
+  const [nameOverride, setNameOverride] = useState<{ id: string; name: string | null } | null>(null);
 
   const fetchContactData = useCallback(async () => {
     if (!contact) return;
@@ -171,7 +180,37 @@ export function ContactSidebar({ contact, conversationId = null }: ContactSideba
     );
   }
 
-  const displayName = contact.name || contactHandle(contact);
+  const currentName =
+    nameOverride && nameOverride.id === contact.id ? nameOverride.name : contact.name ?? null;
+  const displayName = currentName || contactHandle(contact);
+  const waName = contact.wa_profile_name?.trim() || null;
+  const showWaName = !!waName && waName !== currentName;
+
+  const startRename = () => {
+    setNameDraft(currentName ?? "");
+    setEditingName(true);
+  };
+
+  const saveName = async (value: string) => {
+    const next = value.trim() || null;
+    if (next === (currentName ?? null)) {
+      setEditingName(false);
+      return;
+    }
+    setSavingName(true);
+    const { error } = await createClient()
+      .from("contacts")
+      .update({ name: next, updated_at: new Date().toISOString() })
+      .eq("id", contact.id);
+    setSavingName(false);
+    if (error) {
+      toast.error(tSidebar("renameFailed"));
+      return;
+    }
+    setNameOverride({ id: contact.id, name: next });
+    setEditingName(false);
+    toast.success(tSidebar("renamed"));
+  };
   const initials = displayName.charAt(0).toUpperCase();
 
   return (
@@ -192,9 +231,69 @@ export function ContactSidebar({ contact, conversationId = null }: ContactSideba
                 initials
               )}
             </div>
-            <h3 className="mt-3 text-sm font-semibold text-foreground">
-              {displayName}
-            </h3>
+            {editingName ? (
+              <form
+                className="mt-3 flex w-full items-center gap-1.5"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void saveName(nameDraft);
+                }}
+              >
+                <Input
+                  autoFocus
+                  value={nameDraft}
+                  maxLength={120}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setEditingName(false);
+                  }}
+                  placeholder={tSidebar("namePlaceholder")}
+                  aria-label={tSidebar("nameLabel")}
+                  className="h-8 text-sm"
+                />
+                <Button type="submit" size="icon-sm" disabled={savingName} aria-label={tSidebar("saveName")}>
+                  {savingName ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                </Button>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="ghost"
+                  onClick={() => setEditingName(false)}
+                  aria-label={tSidebar("cancelRename")}
+                >
+                  <X className="h-3.5 w-3.5" />
+                </Button>
+              </form>
+            ) : (
+              <div className="group mt-3 flex max-w-full items-center gap-1">
+                <h3 className="truncate text-sm font-semibold text-foreground">{displayName}</h3>
+                {canManageContactTags && (
+                  <button
+                    type="button"
+                    onClick={startRename}
+                    className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    aria-label={tSidebar("rename")}
+                    title={tSidebar("rename")}
+                  >
+                    <Pencil className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            )}
+            {showWaName && (
+              <p className="mt-0.5 flex max-w-full items-center gap-1 text-xs text-muted-foreground">
+                <span className="truncate">{tSidebar("waName", { name: waName })}</span>
+                {canManageContactTags && !editingName && (
+                  <button
+                    type="button"
+                    onClick={() => void saveName(waName)}
+                    className="shrink-0 text-primary hover:underline"
+                  >
+                    {tSidebar("useWaName")}
+                  </button>
+                )}
+              </p>
+            )}
             {contact.company && (
               <p className="text-xs text-muted-foreground">{contact.company}</p>
             )}

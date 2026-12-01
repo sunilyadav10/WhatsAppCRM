@@ -330,7 +330,15 @@ export function Step3Personalize({
                       }
                     >
                       <SelectTrigger className="w-full border-border bg-muted text-foreground">
-                        <SelectValue />
+                        <SelectValue>
+                          {(v: string) =>
+                            v === 'field'
+                              ? t('personalize.typeContact')
+                              : v === 'custom_field'
+                                ? t('personalize.typeCustom')
+                                : t('personalize.typeStatic')
+                          }
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent className="border-border bg-popover">
                         <SelectItem value="static">{t('personalize.typeStatic')}</SelectItem>
@@ -344,7 +352,11 @@ export function Step3Personalize({
 
                   <div>
                     <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                      {mapping.type === 'static' ? t('personalize.staticValue') : t('personalize.contactField')}
+                      {mapping.type === 'static'
+                        ? t('personalize.staticValue')
+                        : mapping.type === 'field'
+                          ? t('personalize.contactField')
+                          : t('personalize.typeCustom')}
                     </label>
                     {mapping.type === 'static' ? (
                       <Input
@@ -357,13 +369,20 @@ export function Step3Personalize({
                       />
                     ) : mapping.type === 'field' ? (
                       <Select
-                        value={mapping.value || undefined}
+                        value={mapping.value || null}
                         onValueChange={(val) =>
                           updateVariable(key, { value: val || '' })
                         }
                       >
                         <SelectTrigger className="w-full border-border bg-muted text-foreground">
-                          <SelectValue placeholder={t('personalize.selectContactField')} />
+                          <SelectValue>
+                            {(v: string | null) => {
+                              const f = contactFields.find((x) => x.value === v);
+                              return f
+                                ? t(`personalize.fieldMap.${f.labelKey}`)
+                                : t('personalize.selectContactField');
+                            }}
+                          </SelectValue>
                         </SelectTrigger>
                         <SelectContent className="border-border bg-popover">
                           {contactFields.map((field) => (
@@ -375,21 +394,22 @@ export function Step3Personalize({
                       </Select>
                     ) : (
                       <Select
-                        value={mapping.value || undefined}
+                        value={mapping.value || null}
                         onValueChange={(val) =>
                           updateVariable(key, { value: val || '' })
                         }
                       >
                         <SelectTrigger className="w-full border-border bg-muted text-foreground">
-                          <SelectValue
-                            placeholder={
-                              loadingFields
+                          <SelectValue>
+                            {(v: string | null) =>
+                              customFields.find((f) => f.id === v)?.field_name ??
+                              (loadingFields
                                 ? t('personalize.loadingFields')
                                 : customFields.length === 0
                                   ? t('personalize.noCustomFields')
-                                  : t('personalize.selectCustomField')
+                                  : t('personalize.selectCustomField'))
                             }
-                          />
+                          </SelectValue>
                         </SelectTrigger>
                         <SelectContent className="border-border bg-popover">
                           {customFields.map((f) => (
@@ -419,9 +439,9 @@ export function Step3Personalize({
             <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
           )}
         </div>
-        <div className="rounded-lg bg-[#0e1a12] p-3">
-          <div className="ml-auto max-w-[85%] rounded-lg bg-primary/30 px-3 py-2 shadow-sm">
-            <p className="whitespace-pre-wrap text-sm text-primary">
+        <div className="rounded-lg bg-[var(--chat-wall)] p-3">
+          <div className="ml-auto max-w-[85%] rounded-lg bg-[var(--chat-out)] px-3 py-2 shadow-sm">
+            <p className="whitespace-pre-wrap text-sm text-[var(--chat-out-foreground)]">
               {previewText}
             </p>
           </div>
@@ -429,7 +449,7 @@ export function Step3Personalize({
       </div>
 
       {unmappedKeys.length > 0 && (
-        <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
+        <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-foreground">
           {t.rich('personalize.unmappedWarning', {
             keys: unmappedKeys.join(', '),
             mono: (chunks) => <span className="font-mono font-semibold">{chunks}</span>,

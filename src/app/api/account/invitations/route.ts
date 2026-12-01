@@ -295,6 +295,7 @@ export async function POST(request: Request) {
           role,
           expiresInDays: expiryDays,
           baseUrl,
+          recipientEmail: email,
         }),
         { db: ctx.supabase, accountId: ctx.accountId },
       );

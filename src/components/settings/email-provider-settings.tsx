@@ -18,6 +18,7 @@ import {
   Clock,
   KeyRound,
   Loader2,
+  Lock,
   Mail,
   MailCheck,
   PlugZap,
@@ -35,6 +36,8 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { SettingsPanelHead } from '@/components/settings/settings-panel-head';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/hooks/use-auth';
+import { hasMinRole } from '@/lib/auth/roles';
 
 type Kind = 'ms365' | 'resend';
 
@@ -56,6 +59,11 @@ interface Fallback {
   providerLabel: string;
   fromEmail: string;
   fromName: string | null;
+  replyTo: string | null;
+  lastCheckAt: string | null;
+  lastCheckStatus: 'working' | 'broken' | null;
+  lastCheckError: string | null;
+  credentials: Record<string, string | null>;
 }
 
 interface Settings {
@@ -88,9 +96,23 @@ const SECRET_FIELDS: Record<Kind, { key: string; secret: boolean }[]> = {
   resend: [{ key: 'apiKey', secret: true }],
 };
 
+/** The non-secret credential values (IDs) the API shows in full. */
+function visibleIds(kind: Kind, creds: Record<string, string | null>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const { key, secret } of SECRET_FIELDS[kind]) {
+    const v = creds[key];
+    if (!secret && v) out[key] = v;
+  }
+  return out;
+}
+
 export function EmailProviderSettings() {
   const t = useTranslations('Settings.email');
   const locale = useLocale();
+  const { accountRole } = useAuth();
+  // Email settings are admin-only; skip the request (and its 403) for
+  // anyone else once the role is known.
+  const isAdmin = accountRole ? hasMinRole(accountRole, 'admin') : null;
 
   const [loading, setLoading] = useState(true);
   const [forbidden, setForbidden] = useState(false);
@@ -117,16 +139,20 @@ export function EmailProviderSettings() {
       if (!res.ok) throw new Error();
       const data = (await res.json()) as Settings;
       setSettings(data);
-      if (data.own) {
-        setKind(data.own.provider);
-        setFromEmail(data.own.fromEmail);
-        setFromName(data.own.fromName ?? '');
-        setReplyTo(data.own.replyTo ?? '');
-        setEnabled(data.own.enabled);
-      } else if (data.fallback) {
-        setKind(data.fallback.provider);
+      // Fill the form with what is in use now, so the current setup is
+      // visible and editable. Secrets are never sent to the browser: only
+      // the IDs are filled in, the secret field shows its masked hint.
+      const source = data.own ?? data.fallback;
+      if (source) {
+        setKind(source.provider);
+        setFromEmail(source.fromEmail);
+        setFromName(source.fromName ?? '');
+        setReplyTo(source.replyTo ?? '');
+        setSecrets(visibleIds(source.provider, source.credentials));
+      } else {
+        setSecrets({});
       }
-      setSecrets({});
+      if (data.own) setEnabled(data.own.enabled);
     } catch {
       toast.error(t('loadFailed'));
     } finally {
@@ -135,26 +161,31 @@ export function EmailProviderSettings() {
   }, [t]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (isAdmin) void load();
+  }, [load, isAdmin]);
 
   const own = settings?.own ?? null;
   const fallback = settings?.fallback ?? null;
 
   const health: Health = useMemo(() => {
     if (!settings?.active) return 'not_configured';
+    const activeCfg = settings.active === 'own' ? own : fallback;
     const latest =
-      test && test.source === settings.active
-        ? test.status
-        : settings.active === 'own'
-          ? own?.lastCheckStatus ?? null
-          : null;
+      test && test.source === settings.active ? test.status : activeCfg?.lastCheckStatus ?? null;
     if (latest) return latest;
     return settings.active === 'fallback' ? 'fallback' : 'unchecked';
-  }, [settings, test, own]);
+  }, [settings, test, own, fallback]);
 
-  const lastCheckedAt = test?.checkedAt ?? own?.lastCheckAt ?? null;
-  const lastError = test?.status === 'broken' ? test.error : own?.lastCheckStatus === 'broken' ? own.lastCheckError : null;
+  const activeCfg = settings?.active === 'own' ? own : settings?.active === 'fallback' ? fallback : null;
+  const freshTest = test && test.source === settings?.active ? test : null;
+  const lastCheckedAt = freshTest?.checkedAt ?? activeCfg?.lastCheckAt ?? null;
+  const lastError = freshTest
+    ? freshTest.status === 'broken'
+      ? freshTest.error
+      : null
+    : activeCfg?.lastCheckStatus === 'broken'
+      ? activeCfg.lastCheckError
+      : null;
 
   const tone =
     health === 'working'
@@ -245,9 +276,6 @@ export function EmailProviderSettings() {
       }
       toast.success(t('removed'));
       setTest(null);
-      setFromEmail('');
-      setFromName('');
-      setReplyTo('');
       await load();
     } catch {
       toast.error(t('networkError'));
@@ -267,7 +295,7 @@ export function EmailProviderSettings() {
     return rtf.format(Math.round(diff / 86400), 'day');
   };
 
-  if (loading) {
+  if (loading && isAdmin !== false) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" /> {t('loading')}
@@ -275,7 +303,7 @@ export function EmailProviderSettings() {
     );
   }
 
-  if (forbidden) {
+  if (forbidden || isAdmin === false) {
     return (
       <>
         <SettingsPanelHead title={t('title')} description={t('desc')} />
@@ -285,6 +313,29 @@ export function EmailProviderSettings() {
   }
 
   const sameProviderSaved = own?.provider === kind;
+  const fallbackSameKind = !own && fallback?.provider === kind;
+  // A secret is needed unless one is already saved for this provider.
+  const missing = SECRET_FIELDS[kind]
+    .filter(({ key, secret }) => {
+      if ((secrets[key] ?? '').trim()) return false;
+      return !(secret && sameProviderSaved && own?.credentials[key]);
+    })
+    .map(({ key }) => t(`field_${key}`));
+  if (!fromEmail.trim()) missing.unshift(t('fromEmail'));
+  const details = activeCfg
+    ? [
+        { label: t('detail_provider'), value: activeCfg.providerLabel },
+        { label: t('fromEmail'), value: activeCfg.fromEmail },
+        { label: t('fromName'), value: activeCfg.fromName },
+        { label: t('replyTo'), value: activeCfg.replyTo },
+        ...SECRET_FIELDS[activeCfg.provider].map(({ key, secret }) => ({
+          label: t(`field_${key}`),
+          value: activeCfg.credentials[key],
+          secret,
+          mono: true,
+        })),
+      ]
+    : [];
 
   return (
     <>
@@ -343,6 +394,34 @@ export function EmailProviderSettings() {
           </dl>
         )}
 
+        {activeCfg && (
+          <div className="mt-3 rounded-lg bg-background/60 px-3 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-foreground">{t('detailsTitle')}</p>
+              <p className="text-[11px] text-muted-foreground">
+                {settings?.active === 'own' ? t('detailsSourceOwn') : t('detailsSourceEnv')}
+              </p>
+            </div>
+            <dl className="mt-2 grid gap-x-6 gap-y-1.5 text-xs sm:grid-cols-2">
+              {details.map((d) => (
+                <div key={d.label} className="flex min-w-0 items-baseline gap-2">
+                  <dt className="shrink-0 text-muted-foreground">{d.label}</dt>
+                  <dd
+                    className={cn(
+                      'ml-auto flex min-w-0 items-center gap-1 truncate text-right font-medium text-foreground',
+                      'mono' in d && d.mono && 'font-mono text-[11px]',
+                    )}
+                    title={'secret' in d && d.secret ? t('secretHidden') : d.value ?? undefined}
+                  >
+                    {'secret' in d && d.secret && d.value && <Lock className="size-3 shrink-0 text-muted-foreground" aria-hidden />}
+                    <span className="truncate">{d.value || <span className="font-sans font-normal text-muted-foreground">{t('notSet')}</span>}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+
         {health === 'broken' && lastError && (
           <p className="mt-3 flex gap-2 rounded-lg bg-background/70 px-3 py-2 text-xs text-foreground">
             <XCircle className="mt-0.5 size-3.5 shrink-0 text-[var(--wa-bad)]" aria-hidden />
@@ -355,7 +434,7 @@ export function EmailProviderSettings() {
         <div>
           <h3 className="text-sm font-semibold text-foreground">{own ? t('ownTitleSaved') : t('ownTitle')}</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            {fallback && !own ? t('ownDescFallback', { provider: fallback.providerLabel }) : t('ownDesc')}
+            {fallback && !own ? t('ownDescPrefilled', { provider: fallback.providerLabel }) : t('ownDesc')}
           </p>
         </div>
 
@@ -426,10 +505,19 @@ export function EmailProviderSettings() {
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
             {SECRET_FIELDS[kind].map(({ key, secret }) => {
-              const saved = sameProviderSaved ? own?.credentials[key] : null;
+              const saved = secret && sameProviderSaved ? own?.credentials[key] : null;
+              const fromDefault = secret && fallbackSameKind ? fallback?.credentials[key] : null;
               return (
                 <div key={key} className={cn('space-y-2', key === 'apiKey' || key === 'clientSecret' ? 'sm:col-span-2' : '')}>
-                  <Label htmlFor={`email-${key}`}>{t(`field_${key}`)}</Label>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Label htmlFor={`email-${key}`}>{t(`field_${key}`)}</Label>
+                    {(saved || fromDefault) && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                        <Lock className="size-3" aria-hidden />
+                        {saved ? t('secretSaved', { value: saved }) : t('secretDefault', { value: fromDefault ?? '' })}
+                      </span>
+                    )}
+                  </div>
                   <Input
                     id={`email-${key}`}
                     type={secret ? 'password' : 'text'}
@@ -437,7 +525,9 @@ export function EmailProviderSettings() {
                     spellCheck={false}
                     value={secrets[key] ?? ''}
                     onChange={(e) => setSecrets((s) => ({ ...s, [key]: e.target.value }))}
-                    placeholder={saved ? t('savedKeep', { value: saved }) : t(`field_${key}_placeholder`)}
+                    placeholder={
+                      saved ? t('secretKeepPlaceholder') : fromDefault ? t('secretOwnPlaceholder') : t(`field_${key}_placeholder`)
+                    }
                     className="bg-muted font-mono text-xs"
                   />
                 </div>
@@ -471,10 +561,17 @@ export function EmailProviderSettings() {
           ) : (
             <span />
           )}
-          <Button onClick={() => void save()} disabled={saving || !fromEmail.trim()}>
-            {saving ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
-            {saving ? t('saving') : own ? t('saveChanges') : t('connect')}
-          </Button>
+          <div className="flex flex-col items-stretch gap-1.5 sm:items-end">
+            <Button onClick={() => void save()} disabled={saving || missing.length > 0}>
+              {saving ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}
+              {saving ? t('saving') : own ? t('saveChanges') : t('connect')}
+            </Button>
+            {missing.length > 0 && (
+              <p className="text-xs text-muted-foreground" aria-live="polite">
+                {t('missingToSave', { fields: missing.join(', ') })}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </>

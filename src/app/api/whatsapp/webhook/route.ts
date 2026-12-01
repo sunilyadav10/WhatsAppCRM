@@ -1346,8 +1346,27 @@ function contactIdentityPatch(
   // for a brand-new row but would clobber an agent's hand-edited name
   // on every inbound message from a contact with no WhatsApp profile
   // name.
+  //
+  // The WhatsApp label always lands in `wa_profile_name`. `name` is the
+  // name the team sees and may have been set by hand (WhatsApp profile
+  // names are often a nickname or an emoji), so it only follows
+  // WhatsApp while nobody has customised it: it is blank, still the
+  // phone / handle placeholder, or equal to the last WhatsApp name.
   const name = identity.name || identity.waUsername
-  if (name && name !== existing.name) patch.name = name
+  if (name) {
+    const hasProfileColumn = 'wa_profile_name' in existing
+    if (hasProfileColumn && name !== existing.wa_profile_name) {
+      patch.wa_profile_name = name
+    }
+    const current = (existing.name ?? '').trim()
+    const notCustomised =
+      !current ||
+      current === existing.phone ||
+      current === existing.wa_user_id ||
+      current === existing.wa_username ||
+      (hasProfileColumn ? current === (existing.wa_profile_name ?? '') : true)
+    if (notCustomised && name !== existing.name) patch.name = name
+  }
 
   if (identity.waUserId && identity.waUserId !== existing.wa_user_id) {
     patch.wa_user_id = identity.waUserId
@@ -1435,6 +1454,7 @@ async function findOrCreateContact(
       user_id: configOwnerUserId,
       phone: identity.phone,
       name: identityDisplayName(identity),
+      wa_profile_name: identity.name || identity.waUsername || null,
       wa_user_id: identity.waUserId,
       wa_parent_user_id: identity.waParentUserId,
       wa_username: identity.waUsername,

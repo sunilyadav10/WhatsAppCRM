@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -15,7 +15,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { MessageSquare, CheckCircle, UsersRound } from "lucide-react";
+import { MessageSquare, MailCheck, UsersRound } from "lucide-react";
+import { PasswordInput } from "@/components/auth/password-input";
+import { ResendConfirmation } from "@/components/auth/resend-confirmation";
+import { authErrorKey } from "@/lib/auth/auth-errors";
+import { toPeekResult, type PeekOk } from "@/lib/auth/peek-result";
+
+const MIN_PASSWORD = 8;
 
 // `useSearchParams` opts the component out of static prerendering
 // unless wrapped in Suspense — same pattern as /login.
@@ -36,6 +42,12 @@ function SignupPageInner() {
   // redeem step instead of being dropped on /dashboard.
   const inviteToken = searchParams.get("invite");
   const t = useTranslations("SignupPage");
+  const tAuth = useTranslations("AuthEmail");
+  const tRoles = useTranslations("Settings.roles");
+  // Which team and role the invite is for, so the visitor knows what
+  // they are signing up to before they confirm their email.
+  const [invite, setInvite] = useState<PeekOk | null>(null);
+  const [existing, setExisting] = useState(false);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -46,16 +58,34 @@ function SignupPageInner() {
   const [success, setSuccess] = useState(false);
   const supabase = createClient();
 
+  useEffect(() => {
+    if (!inviteToken) return;
+    let cancelled = false;
+    fetch(`/api/invitations/${encodeURIComponent(inviteToken)}/peek`, { cache: "no-store" })
+      .then(async (res) => toPeekResult(res.status, await res.json().catch(() => null)))
+      .then((peek) => {
+        if (!cancelled && peek.ok) setInvite(peek);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [inviteToken]);
+
+  const next = inviteToken ? `/join/${encodeURIComponent(inviteToken)}` : "/dashboard";
+  const loginHref = inviteToken ? `/login?invite=${encodeURIComponent(inviteToken)}` : "/login";
+
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setExisting(false);
 
     if (password !== confirmPassword) {
       setError(t("passwordsMismatch"));
       return;
     }
 
-    if (password.length < 6) {
+    if (password.length < MIN_PASSWORD) {
       setError(t("passwordTooShort"));
       return;
     }
@@ -72,24 +102,34 @@ function SignupPageInner() {
     // for a session and forwards to `next` (issue #592). Supabase still
     // has to allow this origin under Authentication → URL Configuration
     // → Redirect URLs; see docs/auth-emails.md.
-    const next = inviteToken
-      ? `/join/${encodeURIComponent(inviteToken)}`
-      : "/dashboard";
     const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
-    const { error } = await supabase.auth.signUp({
-      email,
+    const cleanEmail = email.trim().toLowerCase();
+    setEmail(cleanEmail);
+    const { data, error } = await supabase.auth.signUp({
+      email: cleanEmail,
       password,
       options: {
         data: {
-          full_name: fullName,
+          full_name: fullName.trim(),
         },
         emailRedirectTo,
       },
     });
 
     if (error) {
-      setError(error.message);
+      const key = authErrorKey(error);
+      if (key === "userExists") setExisting(true);
+      else setError(key ? tAuth(`errors.${key}`) : error.message);
+      setLoading(false);
+      return;
+    }
+
+    // With email confirmation on, Supabase does not reveal whether an
+    // address is taken: it answers with a user that has no identities
+    // and sends nothing. Say so instead of promising an email.
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setExisting(true);
       setLoading(false);
       return;
     }
@@ -104,7 +144,7 @@ function SignupPageInner() {
         <Card className="w-full max-w-md border-border bg-card">
           <CardHeader className="items-center text-center">
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-              <CheckCircle className="h-6 w-6 text-primary" />
+              <MailCheck className="h-6 w-6 text-primary" />
             </div>
             <CardTitle className="text-xl text-foreground">
               {t("checkEmailTitle")}
@@ -118,21 +158,32 @@ function SignupPageInner() {
               })}
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <Link
-              href={
-                inviteToken
-                  ? `/login?invite=${encodeURIComponent(inviteToken)}`
-                  : "/login"
-              }
-            >
+          <CardContent className="space-y-4">
+            <ul className="space-y-1.5 rounded-lg bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
+              <li>{t("checkStep1")}</li>
+              <li>{t("checkStep2")}</li>
+              {inviteToken && <li>{t("checkStep3Join")}</li>}
+            </ul>
+            <ResendConfirmation email={email} next={next} startWithCooldown />
+            <div className="flex flex-col gap-2 sm:flex-row">
               <Button
-                variant="outline"
-                className="w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                type="button"
+                variant="ghost"
+                className="flex-1 text-muted-foreground"
+                onClick={() => {
+                  setSuccess(false);
+                  setPassword("");
+                  setConfirmPassword("");
+                }}
               >
-                {t("backToSignIn")}
+                {t("wrongEmail")}
               </Button>
-            </Link>
+              <Link href={loginHref} className="flex-1">
+                <Button variant="outline" className="w-full">
+                  {t("backToSignIn")}
+                </Button>
+              </Link>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -154,14 +205,30 @@ function SignupPageInner() {
             {inviteToken ? t("titleJoin") : t("title")}
           </CardTitle>
           <CardDescription className="text-muted-foreground">
-            {inviteToken ? t("descJoin") : t("desc")}
+            {invite
+              ? t.rich("descJoinTeam", {
+                  team: invite.account_name,
+                  role: tRoles(invite.role),
+                  strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+                })
+              : inviteToken
+                ? t("descJoin")
+                : t("desc")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSignup} className="flex flex-col gap-4">
             {error && (
-              <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+              <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                 {error}
+              </div>
+            )}
+            {existing && (
+              <div role="alert" className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-foreground">
+                {t("alreadyRegistered")}{" "}
+                <Link href={loginHref} className="font-medium text-primary hover:underline">
+                  {t("signInInstead")}
+                </Link>
               </div>
             )}
 
@@ -173,6 +240,7 @@ function SignupPageInner() {
                 id="fullName"
                 type="text"
                 placeholder={t("fullNamePlaceholder")}
+                autoComplete="name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required
@@ -188,6 +256,7 @@ function SignupPageInner() {
                 id="email"
                 type="email"
                 placeholder={t("emailPlaceholder")}
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -199,9 +268,10 @@ function SignupPageInner() {
               <Label htmlFor="password" className="text-muted-foreground">
                 {t("passwordLabel")}
               </Label>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
+                autoComplete="new-password"
+                minLength={MIN_PASSWORD}
                 placeholder={t("passwordPlaceholder")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -214,9 +284,9 @@ function SignupPageInner() {
               <Label htmlFor="confirmPassword" className="text-muted-foreground">
                 {t("confirmPasswordLabel")}
               </Label>
-              <Input
+              <PasswordInput
                 id="confirmPassword"
-                type="password"
+                autoComplete="new-password"
                 placeholder={t("confirmPasswordPlaceholder")}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -236,14 +306,7 @@ function SignupPageInner() {
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             {t("haveAccount")}{" "}
-            <Link
-              href={
-                inviteToken
-                  ? `/login?invite=${encodeURIComponent(inviteToken)}`
-                  : "/login"
-              }
-              className="text-primary hover:text-primary/80"
-            >
+            <Link href={loginHref} className="text-primary hover:text-primary/80">
               {t("signIn")}
             </Link>
           </p>

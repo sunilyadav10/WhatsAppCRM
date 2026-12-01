@@ -1,8 +1,9 @@
 // ============================================================
 // /api/settings/email-provider  (admin+)
 //
-//   GET    the account's own provider (secrets masked), the deployment
-//          default (no secrets) and which one is active.
+//   GET    the account's own provider and the deployment default
+//          (addresses and IDs shown, secrets masked) and which one is
+//          active.
 //   PUT    save or replace the account's own provider. Empty secret
 //          fields keep the saved value, so an admin can change the
 //          sender name without re-entering the key.
@@ -16,6 +17,7 @@ import { envProviderConfig } from '@/lib/email/config';
 import {
   PROVIDER_LABELS,
   credentialHints,
+  describeDefaultSender,
   mergeCredentials,
   parseProviderInput,
 } from '@/lib/email/settings';
@@ -50,6 +52,16 @@ export async function GET() {
     }
 
     const fallback = envProviderConfig();
+    // Last test of the default sender, when it is the one in use. A
+    // result for a different address (env changed since) is ignored.
+    const { data: defaultCheck } = fallback
+      ? await ctx.supabase
+          .from('email_default_checks')
+          .select('from_email, last_check_at, last_check_status, last_check_error')
+          .eq('account_id', ctx.accountId)
+          .maybeSingle()
+      : { data: null };
+    const check = defaultCheck && defaultCheck.from_email === fallback?.fromEmail ? defaultCheck : null;
     const own = data
       ? {
           provider: data.provider,
@@ -70,10 +82,10 @@ export async function GET() {
       own,
       fallback: fallback
         ? {
-            provider: fallback.kind,
-            providerLabel: PROVIDER_LABELS[fallback.kind],
-            fromEmail: fallback.fromEmail,
-            fromName: fallback.fromName,
+            ...describeDefaultSender(fallback),
+            lastCheckAt: check?.last_check_at ?? null,
+            lastCheckStatus: check?.last_check_status ?? null,
+            lastCheckError: check?.last_check_error ?? null,
           }
         : null,
       active: own?.enabled ? 'own' : fallback ? 'fallback' : null,
@@ -99,10 +111,11 @@ export async function PUT(request: Request) {
       .eq('account_id', ctx.accountId)
       .maybeSingle();
 
+    const savedSecrets = existing ? readSecrets(existing.credentials_encrypted) : {};
     const merged = mergeCredentials(
       input.provider,
       input.credentials,
-      existing ? { provider: existing.provider, credentials: readSecrets(existing.credentials_encrypted) } : null,
+      existing ? { provider: existing.provider, credentials: savedSecrets } : null,
     );
     if (!merged.ok) return NextResponse.json({ error: merged.error }, { status: 400 });
 
@@ -112,7 +125,8 @@ export async function PUT(request: Request) {
       !existing ||
       existing.provider !== input.provider ||
       existing.from_email !== input.fromEmail ||
-      Object.keys(input.credentials).length > 0;
+      // The form sends the IDs back unchanged; only a real change counts.
+      Object.entries(input.credentials).some(([k, val]) => savedSecrets[k] !== val);
 
     const row: Record<string, unknown> = {
       account_id: ctx.accountId,

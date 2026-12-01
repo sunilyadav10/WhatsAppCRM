@@ -13,6 +13,7 @@ import {
   closestCorners,
   type DragEndEvent,
   type DragStartEvent,
+  type Announcements,
 } from "@dnd-kit/core";
 import type { Deal, PipelineStage } from "@/types";
 import { DealCard } from "./deal-card";
@@ -38,6 +39,7 @@ export function PipelineBoard({
   onEditDeal,
 }: PipelineBoardProps) {
   const { defaultCurrency } = useAuth();
+  const tDnd = useTranslations("Pipelines.board");
   const [activeDealId, setActiveDealId] = useState<string | null>(null);
 
   const sortedStages = useMemo(
@@ -66,6 +68,22 @@ export function PipelineBoard({
   const activeDeal = activeDealId
     ? deals.find((d) => d.id === activeDealId) ?? null
     : null;
+
+  // Screen-reader announcements in words, not raw ids.
+  const dealName = (id: string | number) =>
+    deals.find((d) => d.id === String(id))?.title || tDnd("dndDeal");
+  const stageName = (id: string | number | undefined) =>
+    (id !== undefined && sortedStages.find((s) => s.id === String(id))?.name) || "";
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => tDnd("dndPicked", { deal: dealName(active.id) }),
+    onDragOver: ({ active, over }) =>
+      over ? tDnd("dndOver", { deal: dealName(active.id), stage: stageName(over.id) }) : undefined,
+    onDragEnd: ({ active, over }) =>
+      over
+        ? tDnd("dndDropped", { deal: dealName(active.id), stage: stageName(over.id) })
+        : tDnd("dndCancelled", { deal: dealName(active.id) }),
+    onDragCancel: ({ active }) => tDnd("dndCancelled", { deal: dealName(active.id) }),
+  };
 
   function handleDragStart(event: DragStartEvent) {
     setActiveDealId(String(event.active.id));
@@ -96,6 +114,10 @@ export function PipelineBoard({
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
+      accessibility={{
+        announcements,
+        screenReaderInstructions: { draggable: tDnd("dndInstructions") },
+      }}
     >
       {/* snap-x + snap-mandatory on mobile so swipes land the next
           stage cleanly at the viewport edge instead of mid-column.

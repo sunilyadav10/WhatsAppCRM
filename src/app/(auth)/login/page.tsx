@@ -16,6 +16,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { MessageSquare, UsersRound } from "lucide-react";
+import { PasswordInput } from "@/components/auth/password-input";
+import { ResendConfirmation } from "@/components/auth/resend-confirmation";
+import { authErrorKey } from "@/lib/auth/auth-errors";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless it sits under a Suspense boundary. We split the form into
@@ -37,6 +40,7 @@ function LoginPageInner() {
   // page to accept rather than to /dashboard.
   const inviteToken = searchParams.get("invite");
   const t = useTranslations("LoginPage");
+  const tAuth = useTranslations("AuthEmail");
   // Set by /auth/callback when an emailed link (confirmation, password
   // reset) could not be turned into a session — see src/lib/auth/callback.ts.
   const linkError = searchParams.get("error");
@@ -51,20 +55,26 @@ function LoginPageInner() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Set when sign-in failed only because the email is not confirmed
+  // yet, so the page can offer a fresh confirmation email.
+  const [unconfirmed, setUnconfirmed] = useState(false);
   const supabase = createClient();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setUnconfirmed(false);
     setLoading(true);
 
     const { error } = await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim(),
       password,
     });
 
     if (error) {
-      setError(error.message);
+      const key = authErrorKey(error);
+      setUnconfirmed(key === "emailNotConfirmed");
+      setError(key ? tAuth(`errors.${key}`) : error.message);
       setLoading(false);
       return;
     }
@@ -106,14 +116,20 @@ function LoginPageInner() {
         <CardContent>
           <form onSubmit={handleLogin} className="flex flex-col gap-4">
             {linkErrorMessage && !error && (
-              <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
+              <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-foreground">
                 {linkErrorMessage}
               </div>
             )}
             {error && (
-              <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+              <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
                 {error}
               </div>
+            )}
+            {unconfirmed && (
+              <ResendConfirmation
+                email={email.trim()}
+                next={inviteToken ? `/join/${encodeURIComponent(inviteToken)}` : "/dashboard"}
+              />
             )}
 
             <div className="flex flex-col gap-2">
@@ -123,6 +139,7 @@ function LoginPageInner() {
               <Input
                 id="email"
                 type="email"
+                autoComplete="email"
                 placeholder={t('emailPlaceholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -135,9 +152,9 @@ function LoginPageInner() {
               <Label htmlFor="password" className="text-muted-foreground">
                 {t('passwordLabel')}
               </Label>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
+                autoComplete="current-password"
                 placeholder={t('passwordPlaceholder')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

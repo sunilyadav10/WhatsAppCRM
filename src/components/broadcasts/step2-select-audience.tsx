@@ -94,6 +94,7 @@ export function Step2SelectAudience({
   const [customFields, setCustomFields] = useState<CustomField[]>([]);
   const [loadingTags, setLoadingTags] = useState(false);
   const [loadingFields, setLoadingFields] = useState(false);
+  const [fieldsError, setFieldsError] = useState(false);
   const [estimatedCount, setEstimatedCount] = useState<number | null>(null);
   const [optedOutCount, setOptedOutCount] = useState(0);
   const [loadingCount, setLoadingCount] = useState(false);
@@ -129,13 +130,17 @@ export function Step2SelectAudience({
     if (audience.type !== 'custom_field') return;
     async function fetchFields() {
       setLoadingFields(true);
+      setFieldsError(false);
       try {
         const supabase = createClient();
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from('custom_fields')
           .select('*')
           .order('field_name');
+        if (error) setFieldsError(true);
         setCustomFields(data ?? []);
+      } catch {
+        setFieldsError(true);
       } finally {
         setLoadingFields(false);
       }
@@ -347,10 +352,10 @@ export function Step2SelectAudience({
           <p className="text-sm font-medium text-foreground">{t('selectAudience.method.customField')}</p>
           {loadingFields ? (
             <Loader2 className="h-5 w-5 animate-spin text-primary" />
+          ) : fieldsError ? (
+            <p className="text-xs text-destructive">{t('selectAudience.errorLoadFields')}</p>
           ) : customFields.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              {t('selectAudience.errorLoadFields')}
-            </p>
+            <p className="text-xs text-muted-foreground">{t('selectAudience.noCustomFields')}</p>
           ) : (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)]">
               <select

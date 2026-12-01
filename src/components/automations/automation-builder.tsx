@@ -43,6 +43,15 @@ import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { TestRunDialog } from "./test-run-dialog"
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import Link from "next/link"
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -359,12 +368,12 @@ function TagSelect({
   const { tags } = useResources()
   if (tags.length === 0) {
     return (
-      <Input
-        placeholder={t("tags.placeholder")}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="bg-muted text-foreground"
-      />
+      <p className="rounded-md border border-dashed border-border px-3 py-2 text-xs text-muted-foreground">
+        {t("tags.none")}{" "}
+        <Link href="/settings?tab=fields" className="font-medium text-primary hover:underline">
+          {t("tags.createOne")}
+        </Link>
+      </p>
     )
   }
   const selected = tags.find((t) => t.id === value)
@@ -672,6 +681,17 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
   // canvas has changes.
   const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initial))
   const dirty = JSON.stringify(state) !== savedSnapshot
+  const [leaveOpen, setLeaveOpen] = useState(false)
+
+  // Warn before a reload or tab close drops unsaved changes.
+  useEffect(() => {
+    if (!dirty) return
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+    }
+    window.addEventListener("beforeunload", onBeforeUnload)
+    return () => window.removeEventListener("beforeunload", onBeforeUnload)
+  }, [dirty])
 
   function patchTop<K extends keyof BuilderInitial>(key: K, value: BuilderInitial[K]) {
     setState((s) => ({ ...s, [key]: value }))
@@ -703,7 +723,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
     setState((s) => ({ ...s, steps: moveAt(s.steps, path, direction) }))
   }
 
-  async function save() {
+  async function save(): Promise<boolean> {
     setSaving(true)
     try {
       const payload = {
@@ -741,13 +761,14 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         } else {
           toast.error(body?.error ?? t("toasts.saveFailed"))
         }
-        return
+        return false
       }
       setSavedSnapshot(JSON.stringify(state))
       toast.success(isEditing ? t("toasts.saved") : t("toasts.created"))
       if (!isEditing && body?.automation?.id) {
         router.replace(`/automations/${body.automation.id}/edit`)
       }
+      return true
     } finally {
       setSaving(false)
     }
@@ -755,13 +776,39 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
 
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-background">
+      <Dialog open={leaveOpen} onOpenChange={setLeaveOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{t("leave.title")}</DialogTitle>
+            <DialogDescription>{t("leave.desc")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => router.push("/automations")}>
+              {t("leave.discard")}
+            </Button>
+            <Button variant="outline" onClick={() => setLeaveOpen(false)}>
+              {t("leave.stay")}
+            </Button>
+            <Button
+              disabled={saving}
+              onClick={async () => {
+                const ok = await save()
+                setLeaveOpen(false)
+                if (ok) router.push("/automations")
+              }}
+            >
+              {t("leave.save")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {/* Top bar. At sub-sm widths the "Active" label is hidden and the
           switch moves to the right of the save button, so the name input
           gets maximum width. */}
       <header className="flex flex-shrink-0 items-center gap-2 border-b border-border bg-card/80 px-3 py-3 sm:gap-3 sm:px-4">
         <button
           type="button"
-          onClick={() => router.push("/automations")}
+          onClick={() => (dirty ? setLeaveOpen(true) : router.push("/automations"))}
           className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label={t("backToAutomations")}
         >
@@ -792,7 +839,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
           </Button>
         )}
         <Button
-          onClick={save}
+          onClick={() => void save()}
           disabled={saving}
           className="bg-primary text-primary-foreground hover:bg-primary/90"
         >
