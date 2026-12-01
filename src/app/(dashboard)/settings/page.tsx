@@ -12,6 +12,7 @@ import { ProfileForm } from '@/components/settings/profile-form';
 import { SecurityPanel } from '@/components/settings/security-panel';
 import { AppearancePanel } from '@/components/settings/appearance-panel';
 import { WhatsAppConfig } from '@/components/settings/whatsapp-config';
+import { WhatsAppNumbersCard } from '@/components/settings/whatsapp-numbers-card';
 import { ShareNumberCard } from '@/components/settings/share-number-card';
 import { BusinessProfileCard } from '@/components/settings/business-profile-card';
 import { EmailProviderSettings } from '@/components/settings/email-provider-settings';
@@ -83,6 +84,7 @@ function SettingsPageInner() {
     whatsapp: (
       <>
         <WhatsAppConfig />
+        <WhatsAppNumbersCard />
         <BusinessProfileCard />
         <ShareNumberCard />
       </>

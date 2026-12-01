@@ -68,7 +68,7 @@ const SECURITY_HEADERS = [
       // Next.js needs 'unsafe-inline' for its inline hydration script
       // and 'unsafe-eval' in dev + some production optimisations.
       // Nonce-based CSP is a later project.
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net",
       // Tailwind + inline style attributes on lots of components.
       "style-src 'self' 'unsafe-inline'",
       // Supabase public-bucket avatars, contact avatars (arbitrary
@@ -79,9 +79,12 @@ const SECURITY_HEADERS = [
       // and Supabase public-bucket audio/video the inbox renders.
       `media-src 'self' blob: ${SUPABASE.https.join(" ")}`,
       "font-src 'self' data:",
-      // Supabase REST + realtime (WSS). All Meta API calls happen
-      // server-side, so graph.facebook.com does not belong here.
-      `connect-src 'self' ${[...SUPABASE.https, ...SUPABASE.wss].join(" ")}`,
+      // Supabase REST + realtime (WSS). Meta API calls happen server-side;
+      // the only browser-side Meta code is the Facebook SDK that runs the
+      // one-click WhatsApp connection (Embedded Signup) in Settings, which
+      // needs the SDK script, its graph calls and its login frames.
+      `connect-src 'self' ${[...SUPABASE.https, ...SUPABASE.wss].join(" ")} https://graph.facebook.com https://connect.facebook.net`,
+      "frame-src 'self' https://www.facebook.com https://web.facebook.com https://connect.facebook.net",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

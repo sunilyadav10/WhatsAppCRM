@@ -10,6 +10,7 @@ export async function loadConnectedNumber(
     .from('whatsapp_config')
     .select('phone_number_id, access_token, status')
     .eq('account_id', accountId)
+    .eq('is_primary', true)
     .maybeSingle()
   if (!config || config.status !== 'connected' || !config.phone_number_id) return null
   return { phoneNumberId: config.phone_number_id, accessToken: decrypt(config.access_token) }

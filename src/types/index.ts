@@ -219,6 +219,8 @@ export interface Conversation {
   snoozed_by?: string | null;
   /** Team queue the chat sits in (migration 073). */
   team_id?: string | null;
+  /** WhatsApp number the customer last wrote to (migration 078). */
+  whatsapp_config_id?: string | null;
 }
 
 // ============================================================

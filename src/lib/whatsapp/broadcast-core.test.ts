@@ -66,15 +66,15 @@ function makeDb(rpcResult: { data: unknown; error: unknown }, optedOut: string[]
     from(table: string) {
       if (table === 'whatsapp_config') {
         return {
-          select: () => ({
-            eq: () => ({
-              single: () =>
-                Promise.resolve({
-                  data: { phone_number_id: 'pn-1', access_token: 'enc' },
-                  error: null,
-                }),
-            }),
-          }),
+          select: () => {
+            const single = () =>
+              Promise.resolve({
+                data: { phone_number_id: 'pn-1', access_token: 'enc' },
+                error: null,
+              });
+            // account_id, then is_primary (the main number)
+            return { eq: () => ({ eq: () => ({ single }), single }) };
+          },
         };
       }
       if (table === 'message_templates') {

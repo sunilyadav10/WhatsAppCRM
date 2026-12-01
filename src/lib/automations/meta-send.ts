@@ -18,6 +18,7 @@ import {
 } from '@/lib/whatsapp/template-body'
 import { supabaseAdmin } from './admin-client'
 import { getT } from '@/lib/i18n/translate'
+import { loadSendingNumber } from '@/lib/whatsapp/numbers'
 
 const t = getT('LibErrors')
 
@@ -148,11 +149,10 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
   }
   const sanitized = sendTarget.target
 
-  const { data: config, error: configErr } = await db
-    .from('whatsapp_config')
-    .select('*')
-    .eq('account_id', input.accountId)
-    .single()
+  // The number this chat runs on, else the account's main number.
+  const { data: config, error: configErr } = await loadSendingNumber<
+    Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+  >(db, input.accountId, { conversationId: input.conversationId })
   if (configErr || !config) {
     throw new Error(t('send.notConfigured'))
   }
