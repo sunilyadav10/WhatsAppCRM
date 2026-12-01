@@ -2770,7 +2770,8 @@
         "save": "Save",
         "saved": "Survey settings saved",
         "saveFailed": "Could not save the survey settings.",
-        "loadFailed": "Could not load the survey settings."
+        "loadFailed": "Could not load the survey settings.",
+        "adminOnlyHint": "Only admins can change the satisfaction survey."
       }
     },
     "aiConfig": {

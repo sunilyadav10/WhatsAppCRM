@@ -192,6 +192,9 @@ export function CsatSettingsCard() {
             </div>
 
             <p className="text-xs text-muted-foreground">{t("rules")}</p>
+            {!canEditSettings && !profileLoading && (
+              <p className="text-xs text-muted-foreground">{t("adminOnlyHint")}</p>
+            )}
 
             {!readOnly && (
               <div className="flex justify-end">
