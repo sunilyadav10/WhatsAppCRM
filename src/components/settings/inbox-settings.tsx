@@ -21,6 +21,7 @@ import {
 import { SettingsPanelHead } from "./settings-panel-head";
 import { ConsentSettingsCard } from "./consent-settings-card";
 import { BusinessHoursCard } from "./business-hours-card";
+import { TeamsCard } from "@/components/settings/teams-card";
 import { AutoAssignCard } from "./auto-assign-card";
 
 export function InboxSettings() {
@@ -128,6 +129,7 @@ export function InboxSettings() {
         </CardContent>
       </Card>
       <AutoAssignCard />
+      <TeamsCard />
       <BusinessHoursCard />
       <ConsentSettingsCard />
     </section>

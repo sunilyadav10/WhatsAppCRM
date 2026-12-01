@@ -1,6 +1,10 @@
 import { timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
-import { runDueAutomationSteps, sendDueScheduledBroadcasts } from '@/lib/scheduler/jobs'
+import {
+  runDueAutomationSteps,
+  sendDueScheduledBroadcasts,
+  wakeSnoozedConversations,
+} from '@/lib/scheduler/jobs'
 
 /**
  * Drain due `automation_pending_executions` rows. Meant to be hit
@@ -35,6 +39,7 @@ export async function GET(request: Request) {
   // Scheduled broadcasts share this endpoint so an external scheduler
   // only needs to call one URL for time-based work.
   const broadcasts = await sendDueScheduledBroadcasts()
+  const snoozes = await wakeSnoozedConversations()
 
-  return NextResponse.json({ processed, expired, requeued, broadcasts })
+  return NextResponse.json({ processed, expired, requeued, broadcasts, snoozes: snoozes.woken })
 }

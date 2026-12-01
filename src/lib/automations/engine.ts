@@ -998,7 +998,28 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
       const cfg = step.step_config as AssignConversationStepConfig
       if (!args.contactId) throw new Error(tErr('needsContact', { step: 'assign_conversation' }))
       let agentId = cfg.agent_id
-      if (cfg.mode === 'round_robin') {
+      if (cfg.mode === 'team') {
+        // Move the chat into the team's queue, then (by default) hand it
+        // to the next member of that team.
+        if (!cfg.team_id) return 'no team chosen'
+        const { data: team } = await db
+          .from('teams')
+          .select('id')
+          .eq('id', cfg.team_id)
+          .eq('account_id', args.automation.account_id)
+          .maybeSingle()
+        if (!team) return 'team not found'
+        await db
+          .from('conversations')
+          .update({ team_id: cfg.team_id })
+          .eq('account_id', args.automation.account_id)
+          .eq('contact_id', args.contactId)
+        if (cfg.team_assign === false) return `moved to team ${cfg.team_id}`
+        const pool = await teamMemberIds(db, args.automation.account_id, cfg.team_id)
+        if (pool.length === 0) return `moved to team ${cfg.team_id}; team has no members`
+        agentId = (await resolveRoundRobinAssignee(db, args.automation.account_id, { pool })) ?? undefined
+        if (!agentId) return `moved to team ${cfg.team_id}; nobody available`
+      } else if (cfg.mode === 'round_robin') {
         agentId = (await resolveRoundRobinAssignee(db, args.automation.account_id)) ?? undefined
       }
       if (!agentId) return 'no agent resolved'
@@ -1438,6 +1459,23 @@ async function markPending(id: string, status: 'done' | 'failed' | 'expired') {
     .eq('id', id)
 }
 
+
+/** User ids in a team, scoped to the account. Empty on any error. */
+export async function teamMemberIds(
+  db: SupabaseClient,
+  accountId: string,
+  teamId: string,
+): Promise<string[]> {
+  const { data, error } = await db
+    .from('team_members')
+    .select('user_id')
+    .eq('account_id', accountId)
+    .eq('team_id', teamId)
+  if (error || !Array.isArray(data)) return []
+  return data
+    .map((r) => (r as { user_id?: unknown }).user_id)
+    .filter((id): id is string => typeof id === 'string')
+}
 
 /**
  * Load the account's team and pick the next assignee: online first,

@@ -9,6 +9,7 @@ import {
 } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
+import { useTeams } from "@/hooks/use-teams"
 import { toast } from "sonner"
 import {
   ArrowLeft,
@@ -485,6 +486,34 @@ function AgentSelect({
       {value && !selected && (
         <option value={value}>{t("agents.unknown", { id: value })}</option>
       )}
+    </select>
+  )
+}
+
+/** Team queue picker for the Assign step's "team" mode. */
+function TeamSelect({
+  value,
+  onChange,
+  t,
+}: {
+  value: string
+  onChange: (v: string) => void
+  t: ReturnType<typeof useTranslations>
+}) {
+  const { teams, loaded } = useTeams()
+  if (loaded && teams.length === 0) {
+    return <p className="text-xs text-muted-foreground">{t("config.noTeams")}</p>
+  }
+  const selected = teams.find((tm) => tm.id === value)
+  return (
+    <select value={value} onChange={(e) => onChange(e.target.value)} className={SELECT_CLASS}>
+      <option value="">{t("config.selectTeam")}</option>
+      {teams.map((tm) => (
+        <option key={tm.id} value={tm.id}>
+          {tm.name}
+        </option>
+      ))}
+      {value && loaded && !selected && <option value={value}>{t("config.unknownTeam")}</option>}
     </select>
   )
 }
@@ -1617,8 +1646,29 @@ function StepEditor({
             >
               <option value="round_robin">{t("config.modes.round_robin")}</option>
               <option value="specific">{t("config.modes.specific")}</option>
+              <option value="team">{t("config.modes.team")}</option>
             </select>
           </FieldBlock>
+          {cfg.mode === "team" && (
+            <>
+              <FieldBlock label={t("config.teamLabel")}>
+                <TeamSelect
+                  value={(cfg.team_id as string) ?? ""}
+                  onChange={(v) => set({ team_id: v })}
+                  t={t}
+                />
+              </FieldBlock>
+              <label className="flex items-center gap-2 text-sm text-foreground">
+                <input
+                  type="checkbox"
+                  checked={cfg.team_assign !== false}
+                  onChange={(e) => set({ team_assign: e.target.checked })}
+                  className="h-4 w-4 accent-primary"
+                />
+                {t("config.teamAssign")}
+              </label>
+            </>
+          )}
           {cfg.mode === "specific" && (
             <FieldBlock label={t("config.agentLabel")}>
               <AgentSelect

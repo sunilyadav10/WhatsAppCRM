@@ -13,7 +13,12 @@
 // an external scheduler already calls those endpoints.
 // ============================================================
 
-import { runDueAutomationSteps, sendDueScheduledBroadcasts, sweepTimedOutFlowRuns } from './jobs'
+import {
+  runDueAutomationSteps,
+  sendDueScheduledBroadcasts,
+  sweepTimedOutFlowRuns,
+  wakeSnoozedConversations,
+} from './jobs'
 
 export const TICK_INTERVAL_MS = 60_000
 /** The flow sweep is cheap but needn't run every minute. */
@@ -45,6 +50,7 @@ export async function runSchedulerTick(tick: number): Promise<void> {
   const jobs: Array<[string, () => Promise<unknown>]> = [
     ['automation steps', runDueAutomationSteps],
     ['scheduled broadcasts', () => sendDueScheduledBroadcasts()],
+    ['snoozed chats', () => wakeSnoozedConversations()],
   ]
   if (tick % FLOW_SWEEP_EVERY_TICKS === 0) {
     jobs.push(['flow timeouts', () => sweepTimedOutFlowRuns()])

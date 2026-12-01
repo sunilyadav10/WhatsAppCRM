@@ -7,6 +7,18 @@ export function notificationText(
   names: { actor?: string | null; contact?: string | null },
   t: Translate
 ): { title: string; body: string | undefined } {
+  if (notification.type === 'mention') {
+    return {
+      title: t('mentionTitle', { actor: names.actor || t('unknownActor') }),
+      body: notification.body ?? undefined,
+    };
+  }
+  if (notification.type === 'snooze_ended') {
+    return {
+      title: t('snoozeEndedTitle'),
+      body: t('snoozeEndedBody', { contact: names.contact || notification.body || t('unknownContact') }),
+    };
+  }
   if (notification.type !== 'conversation_assigned') {
     return { title: notification.title, body: notification.body };
   }

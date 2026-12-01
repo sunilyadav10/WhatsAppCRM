@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const resolveMock = vi.fn()
 const dispatchMock = vi.fn()
+const teamMock = vi.fn()
 vi.mock('@/lib/automations/engine', () => ({
   resolveRoundRobinAssignee: (...a: unknown[]) => resolveMock(...a),
   dispatchConversationAssigned: (...a: unknown[]) => dispatchMock(...a),
+  teamMemberIds: (...a: unknown[]) => teamMock(...a),
 }))
 
 import { maybeAutoAssign } from './auto-assign'
@@ -58,6 +60,25 @@ describe('maybeAutoAssign', () => {
   beforeEach(() => {
     resolveMock.mockReset().mockResolvedValue('agent-1')
     dispatchMock.mockReset().mockResolvedValue(undefined)
+    teamMock.mockReset().mockResolvedValue([])
+  })
+
+  it('picks only from the team when the chat sits in a team queue', async () => {
+    const s = base()
+    s.account = { auto_assign_enabled: true, auto_assign_pool: ['a', 'b'], auto_assign_online_only: false }
+    s.conv = { status: 'open', assigned_agent_id: null, team_id: 'team-1' }
+    teamMock.mockResolvedValue(['t1', 't2'])
+    await run(s)
+    expect(teamMock).toHaveBeenCalledWith(expect.anything(), 'acc', 'team-1')
+    expect(resolveMock).toHaveBeenCalledWith(expect.anything(), 'acc', { pool: ['t1', 't2'], onlineOnly: false })
+  })
+
+  it('falls back to the account pool when the team has no members', async () => {
+    const s = base()
+    s.account = { auto_assign_enabled: true, auto_assign_pool: ['a'], auto_assign_online_only: false }
+    s.conv = { status: 'open', assigned_agent_id: null, team_id: 'empty' }
+    await run(s)
+    expect(resolveMock).toHaveBeenCalledWith(expect.anything(), 'acc', { pool: ['a'], onlineOnly: false })
   })
 
   it('does nothing when the setting is off', async () => {

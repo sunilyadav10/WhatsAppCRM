@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Conversation } from "@/types";
 import {
   applyInboxFilter,
+  applyTeamFilter,
   isAwaitingReply,
   isWindowClosing,
   parseInboxFilter,
@@ -91,5 +92,34 @@ describe("applyInboxFilter", () => {
     const before = list.map((c) => c.id);
     applyInboxFilter(list, "waiting", NOW);
     expect(list.map((c) => c.id)).toEqual(before);
+  });
+});
+
+describe("snooze, overdue and team filters", () => {
+  const future = new Date(NOW + 60 * 60_000).toISOString();
+  const past = new Date(NOW - 60_000).toISOString();
+
+  it("hides snoozed chats everywhere except the Snoozed view", () => {
+    const list = [conv("a", { snoozed_until: future }), conv("b", { snoozed_until: past }), conv("c")];
+    expect(applyInboxFilter(list, "all", NOW).map((c) => c.id)).toEqual(["b", "c"]);
+    expect(applyInboxFilter(list, "snoozed", NOW).map((c) => c.id)).toEqual(["a"]);
+  });
+
+  it("lists chats past the reply target, longest wait first", () => {
+    const list = [
+      conv("late", { last_inbound_at: ago(30) }),
+      conv("later", { last_inbound_at: ago(90) }),
+      conv("fresh", { last_inbound_at: ago(2) }),
+      conv("answered", { last_inbound_at: ago(90), last_reply_at: ago(1) }),
+    ];
+    expect(applyInboxFilter(list, "overdue", NOW, 15).map((c) => c.id)).toEqual(["later", "late"]);
+  });
+
+  it("filters by team queue", () => {
+    const list = [conv("s", { team_id: "sales" }), conv("p", { team_id: "support" }), conv("n")];
+    expect(applyTeamFilter(list, "all", []).length).toBe(3);
+    expect(applyTeamFilter(list, "none", []).map((c) => c.id)).toEqual(["n"]);
+    expect(applyTeamFilter(list, "mine", ["support"]).map((c) => c.id)).toEqual(["p"]);
+    expect(applyTeamFilter(list, "sales", []).map((c) => c.id)).toEqual(["s"]);
   });
 });

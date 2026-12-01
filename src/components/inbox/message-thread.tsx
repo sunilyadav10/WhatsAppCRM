@@ -16,6 +16,7 @@ import type {
   MessageTemplate,
   Profile,
   InteractiveMessagePayload,
+  ConversationNote,
 } from "@/types";
 import {
   MessageSquare,
@@ -27,7 +28,12 @@ import {
   RefreshCw,
   PanelRightOpen,
   PanelRightClose,
+  MessageCircle,
+  StickyNote,
 } from "lucide-react";
+import { useTeams } from "@/hooks/use-teams";
+import { SnoozeMenu, SnoozedBanner, TeamMenu } from "./thread-queue-controls";
+import { NoteBubble, NoteComposer, useConversationNotes } from "./conversation-notes";
 import { format, isToday, isYesterday, differenceInHours } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
@@ -95,6 +101,8 @@ interface MessageThreadProps {
     conversationId: string,
     assignedAgentId: string | null,
   ) => void;
+  /** Snooze and team-queue changes made from the header. */
+  onConversationPatch?: (conversationId: string, patch: Partial<Conversation>) => void;
   /**
    * On mobile, the thread is shown full-screen with the conversation list
    * hidden. This callback lets the page deselect the active conversation
@@ -141,20 +149,43 @@ function formatDateSeparator(dateStr: string, t: ReturnType<typeof useTranslatio
   return date.toLocaleDateString(locale, { month: "long", day: "numeric", year: "numeric" });
 }
 
-function groupMessagesByDate(messages: Message[]) {
-  const groups: { date: string; messages: Message[] }[] = [];
-  let currentDate = "";
+type TimelineItem =
+  | { kind: "message"; message: Message }
+  | { kind: "note"; note: ConversationNote };
 
-  for (const msg of messages) {
-    const day = format(new Date(msg.created_at), "yyyy-MM-dd");
-    if (day !== currentDate) {
-      currentDate = day;
-      groups.push({ date: msg.created_at, messages: [msg] });
-    } else {
-      groups[groups.length - 1].messages.push(msg);
-    }
+function itemTime(item: TimelineItem): string {
+  return item.kind === "message" ? item.message.created_at : item.note.created_at;
+}
+
+/**
+ * Messages and internal notes in one time order, split by day. Notes
+ * older than the oldest loaded message wait until that page is loaded,
+ * so they never pile up at the top of a partial history.
+ */
+function groupTimelineByDate(messages: Message[], notes: ConversationNote[], hasOlder: boolean) {
+  const oldest = messages[0]?.created_at ?? null;
+  const visibleNotes = hasOlder && oldest ? notes.filter((n) => n.created_at >= oldest) : notes;
+  const items: TimelineItem[] = [
+    ...messages.map((m) => ({ kind: "message" as const, message: m })),
+    ...visibleNotes.map((n) => ({ kind: "note" as const, note: n })),
+  ];
+  if (visibleNotes.length > 0) {
+    // Stable: messages keep their order; a note sorts by its own time.
+    items.sort((a, b) => itemTime(a).localeCompare(itemTime(b)));
   }
 
+  const groups: { date: string; items: TimelineItem[] }[] = [];
+  let currentDate = "";
+  for (const item of items) {
+    const at = itemTime(item);
+    const day = format(new Date(at), "yyyy-MM-dd");
+    if (day !== currentDate) {
+      currentDate = day;
+      groups.push({ date: at, items: [item] });
+    } else {
+      groups[groups.length - 1].items.push(item);
+    }
+  }
   return groups;
 }
 
@@ -186,6 +217,7 @@ export function MessageThread({
   onUpdateMessage,
   onStatusChange,
   onAssignChange,
+  onConversationPatch,
   onBack,
   resyncToken = 0,
   onRefresh,
@@ -198,8 +230,14 @@ export function MessageThread({
   const tTimer = useTranslations("Inbox.sessionTimer");
   const tQuote = useTranslations("Inbox.replyQuote");
 
-  const { user } = useAuth();
+  const { user, accountId, canSendMessages } = useAuth();
   const { getPresence, getRow, now } = usePresence();
+  const { teams } = useTeams();
+  const tNotes = useTranslations("Inbox.notes");
+  const [composerMode, setComposerMode] = useState<{ id: string | undefined; mode: "reply" | "note" }>({
+    id: undefined,
+    mode: "reply",
+  });
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollAnchorRef = useRef<{ scrollHeight: number; scrollTop: number } | null>(null);
@@ -343,6 +381,12 @@ export function MessageThread({
   });
 
   const conversationId = conversation?.id;
+  const { notes, addLocal: addNoteLocal, removeLocal: removeNoteLocal } = useConversationNotes(
+    conversationId,
+    resyncToken,
+  );
+  // The note tab resets when another chat opens.
+  const noteMode = composerMode.id === conversationId && composerMode.mode === "note";
   const hasUnread = (conversation?.unread_count ?? 0) > 0;
   const hasOlderMessages =
     !!olderPages && olderPages.conversationId === conversationId && olderPages.hasOlder;
@@ -584,7 +628,8 @@ export function MessageThread({
       return;
     }
     el.scrollTop = el.scrollHeight;
-  }, [messages]);
+    // A new note scrolls into view like a new message.
+  }, [messages, notes.length]);
 
   const handleSend = useCallback(
     async (text: string, replyToId?: string) => {
@@ -1009,7 +1054,12 @@ export function MessageThread({
   }
 
   const displayName = contact.name || contactHandle(contact);
-  const messageGroups = groupMessagesByDate(messages);
+  const messageGroups = groupTimelineByDate(messages, notes, hasOlderMessages);
+  const memberNames = profiles.map((p) => p.full_name ?? "").filter(Boolean);
+  const nameOf = (id: string | null) =>
+    profiles.find((p) => p.user_id === id)?.full_name || tNotes("formerTeammate");
+  const patchConversation = (patch: Partial<Conversation>) =>
+    onConversationPatch?.(conversation.id, patch);
   const currentStatus = STATUS_OPTIONS.find(
     (s) => s.value === conversation.status
   );
@@ -1118,6 +1168,16 @@ export function MessageThread({
             </button>
           )}
 
+          {canSendMessages && (
+            <SnoozeMenu conversation={conversation} userId={user?.id} now={now} onPatch={patchConversation} />
+          )}
+          <TeamMenu
+            conversation={conversation}
+            teams={teams}
+            onPatch={patchConversation}
+            disabled={!canSendMessages}
+          />
+
           {/* Status dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger className={cn(
@@ -1218,13 +1278,20 @@ export function MessageThread({
         showText={!summaryInPanel}
       />
 
+      <SnoozedBanner
+        conversation={conversation}
+        now={now}
+        onPatch={patchConversation}
+        canEdit={canSendMessages}
+      />
+
       {/* Messages Area */}
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4">
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           </div>
-        ) : messages.length === 0 ? (
+        ) : messages.length === 0 && notes.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12">
             <p className="text-sm text-muted-foreground">{t("noMessagesYet")}</p>
             <p className="text-xs text-muted-foreground">
@@ -1255,12 +1322,28 @@ export function MessageThread({
                 </div>
                 {/* Messages */}
                 <div>
-                  {group.messages.map((msg, index) => {
+                  {group.items.map((item, index) => {
+                    if (item.kind === "note") {
+                      const note = item.note;
+                      return (
+                        <NoteBubble
+                          key={`note-${note.id}`}
+                          note={note}
+                          authorName={nameOf(note.author_id)}
+                          memberNames={memberNames}
+                          canDelete={canSendMessages && note.author_id === user?.id}
+                          onDeleted={removeNoteLocal}
+                        />
+                      );
+                    }
+                    const msg = item.message;
                     // Consecutive messages from the same side sit close
-                    // together and only the first carries the tail.
+                    // together and only the first carries the tail. A
+                    // note in between starts a new run.
                     const side = (m: Message) =>
                       m.sender_type === "customer" ? "in" : "out";
-                    const prev = index > 0 ? group.messages[index - 1] : null;
+                    const prevItem = index > 0 ? group.items[index - 1] : null;
+                    const prev = prevItem && prevItem.kind === "message" ? prevItem.message : null;
                     const startsRun = !prev || side(prev) !== side(msg);
                     const parent = msg.reply_to_message_id
                       ? messagesById.get(msg.reply_to_message_id)
@@ -1330,7 +1413,49 @@ export function MessageThread({
         }}
       />
 
-      {/* Composer */}
+      {/* Reply to the customer, or leave a note only teammates see. */}
+      {canSendMessages && (
+        <div
+          role="tablist"
+          aria-label={tNotes("composerTabs")}
+          className="flex items-center gap-1 border-t border-border bg-card px-3 pt-1.5"
+        >
+          {(["reply", "note"] as const).map((mode) => {
+            const active = mode === "note" ? noteMode : !noteMode;
+            const Icon = mode === "note" ? StickyNote : MessageCircle;
+            return (
+              <button
+                key={mode}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setComposerMode({ id: conversationId, mode })}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-t-md border-b-2 px-2.5 py-1 text-xs font-medium transition-colors",
+                  active
+                    ? mode === "note"
+                      ? "border-amber-500 text-amber-700 dark:text-amber-300"
+                      : "border-primary text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {mode === "note" ? tNotes("tabNote") : tNotes("tabReply")}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {noteMode ? (
+        <NoteComposer
+          conversationId={conversation.id}
+          accountId={accountId}
+          userId={user?.id}
+          members={profiles.map((p) => ({ user_id: p.user_id, full_name: p.full_name ?? null }))}
+          onPosted={addNoteLocal}
+        />
+      ) : (
       <MessageComposer
         conversationId={conversation.id}
         sessionExpired={sessionInfo.expired}
@@ -1341,6 +1466,7 @@ export function MessageThread({
         replyTo={replyTo}
         onClearReply={() => setReplyTo(null)}
       />
+      )}
 
       <TemplatePicker
         open={templateModalOpen}

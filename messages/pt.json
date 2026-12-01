@@ -356,7 +356,18 @@
       "clearAll": "Limpar tudo",
       "noConversations": "Nenhuma conversa encontrada",
       "noMessagesYet": "Nenhuma mensagem ainda",
-      "unknown": "Desconhecido"
+      "unknown": "Desconhecido",
+      "filterOverdue": "Acima da meta de resposta",
+      "filterSnoozed": "Adiados",
+      "teamAll": "Todas as equipes",
+      "teamMine": "Minhas equipes",
+      "teamNone": "Sem equipe",
+      "noSnoozed": "Nenhum chat adiado",
+      "noOverdue": "Ninguém está esperando além da sua meta de resposta",
+      "snoozedUntil": "Adiado até {time}",
+      "waitOverdue": "Esperando mais que a meta de {target} min",
+      "waitWithin": "Aguardando resposta (meta {target} min)",
+      "inTeam": "Na fila de {team}"
     },
     "messageThread": {
       "backToConversations": "Voltar às conversas",
@@ -619,6 +630,57 @@
       "startChat": "Começar conversa",
       "cancel": "Cancelar",
       "failed": "Não foi possível começar a conversa"
+    },
+    "snooze": {
+      "snooze": "Adiar",
+      "snoozed": "Adiado",
+      "menuHint": "Ocultar este chat até",
+      "preset": {
+        "1h": "Em 1 hora",
+        "3h": "Em 3 horas",
+        "tomorrow": "Amanhã",
+        "nextWeek": "Próxima semana"
+      },
+      "custom": "Escolher data e hora",
+      "unsnooze": "Reativar",
+      "failed": "Não foi possível alterar. Tente novamente.",
+      "snoozedToast": "Adiado até {time}. Volta antes se o cliente escrever.",
+      "unsnoozedToast": "O chat voltou para a caixa de entrada",
+      "customTitle": "Adiar até",
+      "customDescription": "O chat sai da caixa de entrada e volta neste horário, ou assim que o cliente escrever.",
+      "customLabel": "Data e hora",
+      "customInvalid": "Escolha um horário pelo menos um minuto à frente.",
+      "cancel": "Cancelar",
+      "confirm": "Adiar",
+      "bannerText": "Adiado até {time}. Uma nova mensagem do cliente o traz de volta."
+    },
+    "teams": {
+      "team": "Equipe",
+      "chooseTeam": "Mover para a fila de uma equipe",
+      "inTeam": "Na fila de {team}",
+      "menuHint": "Mover para a fila",
+      "noTeam": "Remover da fila",
+      "moveFailed": "Não foi possível mover o chat. Tente novamente.",
+      "movedToast": "Movido para {team}",
+      "removedToast": "Removido da fila"
+    },
+    "notes": {
+      "noteBy": "Nota de {name}",
+      "onlyTeam": "Só sua equipe vê isto",
+      "delete": "Excluir nota",
+      "deleteFailed": "Não foi possível excluir a nota.",
+      "saveFailed": "Não foi possível salvar a nota. Tente novamente.",
+      "mentionedToast": "{count, plural, one {# colega avisado} other {# colegas avisados}}",
+      "mentionList": "Colegas",
+      "placeholder": "Escreva uma nota para sua equipe. Digite @ para mencionar alguém.",
+      "readOnly": "Leitores não podem adicionar notas",
+      "mentionButton": "Mencionar um colega",
+      "add": "Adicionar nota",
+      "hint": "As notas ficam no seu espaço de trabalho e nunca são enviadas ao cliente. Ctrl+Enter adiciona a nota.",
+      "composerTabs": "Resposta ou nota",
+      "tabReply": "Responder",
+      "tabNote": "Nota interna",
+      "formerTeammate": "Ex-colega"
     }
   },
   "Contacts": {
@@ -1468,7 +1530,8 @@
         "modeLabel": "Modo",
         "modes": {
           "round_robin": "Rodízio",
-          "specific": "Agente específico"
+          "specific": "Agente específico",
+          "team": "Fila de equipe"
         },
         "agentLabel": "Agente",
         "fieldLabel": "Campo",
@@ -1528,7 +1591,12 @@
         "askAiPlaceholderSave": "Por exemplo: O cliente quer reservar? Responda sim ou não.",
         "askAiVarKeyLabel": "Salvar resposta como",
         "askAiVarKeyHint": "Use {token} em mensagens seguintes ou verifique com uma condição \"Resposta salva\".",
-        "askAiHint": "Precisa da IA ativada em Configurações, Assistente de IA. Cada execução usa créditos do seu provedor de IA."
+        "askAiHint": "Precisa da IA ativada em Configurações, Assistente de IA. Cada execução usa créditos do seu provedor de IA.",
+        "teamLabel": "Equipe",
+        "teamAssign": "Também atribuir ao próximo membro disponível desta equipe",
+        "selectTeam": "Escolha uma equipe",
+        "noTeams": "Ainda não há equipes. Crie em Configurações, Caixa de entrada, Filas de equipe.",
+        "unknownTeam": "A equipe não existe mais"
       },
       "preview": {
         "noText": "sem texto ainda",
@@ -2542,6 +2610,42 @@
         "saveSuccess": "Atribuição automática salva",
         "saveFailed": "Não foi possível salvar a atribuição automática",
         "loadFailed": "Não foi possível carregar a atribuição automática"
+      },
+      "teams": {
+        "title": "Filas de equipe",
+        "description": "Agrupe colegas em equipes como Vendas ou Suporte. Chats movidos para a fila de uma equipe aparecem sob essa equipe e só são atribuídos aos seus membros.",
+        "loading": "Carregando equipes",
+        "emptyTitle": "Ainda não há equipes",
+        "emptyHint": "Crie uma equipe, adicione os membros e mova chats para a fila pelo cabeçalho do chat ou por uma automação.",
+        "noMembers": "Sem membros",
+        "openChats": "{count, plural, one {# chat aberto} other {# chats abertos}}",
+        "unnamed": "Colega sem nome",
+        "edit": "Editar",
+        "delete": "Excluir",
+        "editTeam": "Editar {team}",
+        "deleteTeam": "Excluir {team}",
+        "add": "Adicionar equipe",
+        "adminOnlyHint": "Só administradores e o proprietário podem alterar equipes.",
+        "newTitle": "Nova equipe",
+        "editTitle": "Editar equipe",
+        "dialogDescription": "Dê um nome à equipe e escolha quem responde aos chats dela.",
+        "nameLabel": "Nome da equipe",
+        "namePlaceholder": "Por exemplo Vendas",
+        "duplicate": "Já existe uma equipe com este nome.",
+        "colorLabel": "Cor",
+        "membersLabel": "Membros",
+        "noPeople": "Convide colegas primeiro em Configurações, Membros da equipe.",
+        "membersHint": "Só proprietários, administradores e agentes respondem chats, por isso leitores não aparecem.",
+        "cancel": "Cancelar",
+        "save": "Salvar equipe",
+        "saveFailed": "Não foi possível salvar a equipe. Tente novamente.",
+        "membersFailed": "A equipe foi salva, mas alguns membros não puderam ser atualizados.",
+        "created": "Equipe criada",
+        "updated": "Equipe atualizada",
+        "deleteTitle": "Excluir {team}?",
+        "deleteDescription": "Os chats desta fila continuam onde estão e apenas saem da fila. Automações que usam esta equipe vão ignorá-la.",
+        "deleteFailed": "Não foi possível excluir a equipe.",
+        "deleted": "{team} excluída"
       }
     },
     "aiConfig": {
@@ -2914,7 +3018,10 @@
     "retry": "Tentar novamente",
     "emptyTitle": "Nenhuma notificação ainda",
     "emptyDesc": "Você verá um alerta aqui quando alguém atribuir uma conversa a você.",
-    "unread": "Não lidas"
+    "unread": "Não lidas",
+    "mentionTitle": "{actor} mencionou você",
+    "snoozeEndedTitle": "Fim do adiamento",
+    "snoozeEndedBody": "Seu chat com {contact} voltou para a caixa de entrada"
   },
   "Agents": {
     "title": "Agentes de IA",
@@ -3338,7 +3445,8 @@
       "askAiInstructionsRequired": "Perguntar à IA precisa de instruções",
       "askAiInstructionsTooLong": "As instruções podem ter no máximo {max} caracteres",
       "askAiOutputInvalid": "A saída deve ser responder ou salvar",
-      "askAiVarKeyInvalid": "O nome da variável aceita letras, números e sublinhados, começando com uma letra"
+      "askAiVarKeyInvalid": "O nome da variável aceita letras, números e sublinhados, começando com uma letra",
+      "teamRequired": "a equipe é obrigatória quando o modo é \"equipe\""
     },
     "templates": {
       "nameRequired": "O nome do modelo é obrigatório.",
