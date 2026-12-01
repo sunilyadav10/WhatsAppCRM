@@ -47,7 +47,7 @@ interface DispatchArgs {
  *   - AI off / auto-reply disabled for the account
  *   - a human agent is assigned (they own the thread)
  *   - auto-reply was disabled for this conversation (prior handoff)
- *   - the per-conversation reply cap is reached
+ *   - the per-session reply cap is reached (pauses with a note)
  *   - there's nothing to reply to
  *
  * The 24h WhatsApp session window is inherently open here — we're
@@ -103,12 +103,40 @@ export async function dispatchInboundToAiReply(
     if (convErr || !conv) return
     if (conv.assigned_agent_id) return // a human owns this thread
     if (conv.ai_autoreply_disabled) return // handed off / turned off here
-    // Cheap early-out; the authoritative cap check is the atomic claim
-    // below (this read can race a concurrent inbound).
-    if (conv.ai_reply_count >= config.autoReplyMaxPerConversation) return
+
+    // The reply cap is per customer session, not for the life of the
+    // chat: a customer writing again after a quiet day starts afresh.
+    if (
+      conv.ai_reply_count > 0 &&
+      inboundMessageId &&
+      (await startsNewSession(db, conversationId, inboundMessageId))
+    ) {
+      await db
+        .from('conversations')
+        .update({ ai_reply_count: 0 })
+        .eq('id', conversationId)
+      conv.ai_reply_count = 0
+    }
 
     const messages = await buildConversationContext(db, conversationId)
     if (messages.length === 0) return
+
+    // Cheap early-out; the authoritative cap check is the atomic claim
+    // below (this read can race a concurrent inbound). Reaching the cap
+    // pauses the bot with a note saying so, so the inbox never shows a
+    // silent bot with no reason.
+    if (conv.ai_reply_count >= config.autoReplyMaxPerConversation) {
+      await pauseForCap(db, {
+        conversationId,
+        summary: buildHandoffSummary({
+          messages,
+          replyCount: conv.ai_reply_count,
+          kind: 'cap',
+          max: config.autoReplyMaxPerConversation,
+        }),
+      })
+      return
+    }
 
     // Account-wide throttle on the shared BYO key. The per-conversation
     // cap bounds one thread; this bounds a burst across many threads (a
@@ -191,9 +219,32 @@ export async function dispatchInboundToAiReply(
       // and (c) leave a short internal note so whoever picks it up has
       // context. Assigning fires the `on_conversation_assigned` trigger,
       // which notifies the agent.
+      // A short holding line ("a colleague will follow up") goes to the
+      // customer first, so they are not left without an answer. It uses
+      // a reply slot like any other bot message.
+      let sentHolding = false
+      if (text) {
+        const { data: slot } = await db.rpc('claim_ai_reply_slot', {
+          conversation_id: conversationId,
+          max_replies: config.autoReplyMaxPerConversation,
+        })
+        if (slot === true) {
+          await engineSendText({
+            accountId,
+            userId: configOwnerUserId,
+            conversationId,
+            contactId,
+            text,
+            aiGenerated: true,
+          })
+          sentHolding = true
+        }
+      }
       const summary = buildHandoffSummary({
         messages,
-        replyCount: conv.ai_reply_count ?? 0,
+        replyCount: (conv.ai_reply_count ?? 0) + (sentHolding ? 1 : 0),
+        kind: 'unanswered',
+        reason: generated.handoffReason ?? null,
       })
       await db
         .from('conversations')
@@ -269,13 +320,54 @@ export async function dispatchInboundToAiReply(
         actions,
         handoffSummary: buildHandoffSummary({
           messages,
-          replyCount: (conv.ai_reply_count ?? 0) + 1,
+          replyCount: (conv.ai_reply_count ?? 0) + (text ? 1 : 0),
+          kind: 'team',
+          team: actions.team?.name,
         }),
       })
     }
   } catch (err) {
     console.error('[ai auto-reply] dispatch failed:', err)
   }
+}
+
+/** Quiet gap after which a customer's next message starts a new session
+ *  with a fresh reply budget. Matches WhatsApp's 24-hour service window. */
+export const AI_SESSION_GAP_MS = 24 * 60 * 60 * 1000
+
+/**
+ * True when the customer message before this one is more than a day
+ * older than it, i.e. this message opens a new customer session.
+ */
+async function startsNewSession(
+  db: ReturnType<typeof supabaseAdmin>,
+  conversationId: string,
+  inboundMessageId: string,
+): Promise<boolean> {
+  const { data, error } = await db
+    .from('messages')
+    .select('message_id, created_at')
+    .eq('conversation_id', conversationId)
+    .eq('sender_type', 'customer')
+    .order('created_at', { ascending: false })
+    .limit(2)
+  if (error || !data || data.length < 2) return false
+  const [latest, previous] = data
+  if (latest.message_id !== inboundMessageId) return false
+  const gap = Date.parse(latest.created_at) - Date.parse(previous.created_at)
+  return Number.isFinite(gap) && gap > AI_SESSION_GAP_MS
+}
+
+/** Pause the bot on a thread that used up its reply budget, once. */
+async function pauseForCap(
+  db: ReturnType<typeof supabaseAdmin>,
+  args: { conversationId: string; summary: string },
+): Promise<void> {
+  await db
+    .from('conversations')
+    .update({ ai_autoreply_disabled: true, ai_handoff_summary: args.summary })
+    .eq('id', args.conversationId)
+    .eq('ai_autoreply_disabled', false)
 }
 
 async function hasNewerInbound(

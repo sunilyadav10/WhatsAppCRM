@@ -26,7 +26,9 @@ export async function reopenClosedConversation(
 
   const { error } = await db
     .from('conversations')
-    .update({ status: 'open', updated_at: new Date().toISOString() })
+    // A reopened chat is a new customer session, so the AI gets a fresh
+    // reply budget.
+    .update({ status: 'open', ai_reply_count: 0, updated_at: new Date().toISOString() })
     .eq('id', conversation.id)
     // Re-checked in SQL, not just in the `if` above: the caller's row was
     // read earlier in the request, so two concurrent inbound deliveries
@@ -42,4 +44,24 @@ export async function reopenClosedConversation(
   }
 
   return true
+}
+
+/**
+ * After a closed chat reopens, lift a pause the AI put on itself (a
+ * handoff or the reply cap, which always leave a note) so the assistant
+ * can answer the new question. A pause a person set (no note) and a chat
+ * a person is assigned to are left alone. Best-effort.
+ */
+export async function resumeAiAfterReopen(
+  db: SupabaseClient,
+  conversationId: string,
+): Promise<void> {
+  const { error } = await db
+    .from('conversations')
+    .update({ ai_autoreply_disabled: false, ai_handoff_summary: null })
+    .eq('id', conversationId)
+    .eq('ai_autoreply_disabled', true)
+    .not('ai_handoff_summary', 'is', null)
+    .is('assigned_agent_id', null)
+  if (error) console.error('Error resuming AI after re-open:', error)
 }

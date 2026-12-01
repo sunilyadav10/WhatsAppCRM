@@ -23,6 +23,10 @@ export const AI_PROVIDER_DEFAULT_MODEL: Record<AiProvider, string> = {
  * stripped by `generateReply`.
  */
 export const HANDOFF_SENTINEL = '[[HANDOFF]]'
+/** How the auto-reply prompt asks for a handoff: the marker plus a short
+ *  reason for staff, which ends up in the internal note. */
+const HANDOFF_SENTINEL_WITH_REASON = '[[HANDOFF: reason]]'
+const HANDOFF_EXAMPLE = '[[HANDOFF: asked for a refund]]'
 
 /** Cap on generated reply length — keeps WhatsApp replies short and
  *  bounds token spend on the caller's own key. */
@@ -76,7 +80,9 @@ export function buildSystemPrompt(args: {
 
   if (mode === 'auto_reply') {
     parts.push(
-      `You are replying automatically with no human in the loop. If you cannot confidently and safely help — the customer explicitly asks for a human, is upset or complaining, or the request needs information you do not have — reply with exactly ${HANDOFF_SENTINEL} and nothing else. A human agent will then take over. Prefer handing off over guessing.`,
+      `You are replying automatically with no human in the loop. Keep helping for as long as you can: answer what you can, ask a short clarifying question when a message is unclear, and when the customer asks for something you cannot do from a chat reply (for example sending a message somewhere else, or changing a booking), say so briefly and offer what you can do instead. ` +
+        `Hand the chat to a person only when the customer asks for a human, is upset or complaining, or needs facts or a decision only the business staff can give and that are not in the context below. Never guess facts to avoid a handoff. ` +
+        `To hand off, write one short, friendly line telling the customer a colleague will follow up, then end with ${HANDOFF_SENTINEL_WITH_REASON}, where the reason is a few words for the staff, in English (for example: ${HANDOFF_EXAMPLE}). A human agent will then take over.`,
     )
   }
 
@@ -87,7 +93,7 @@ export function buildSystemPrompt(args: {
   if (knowledge && knowledge.length > 0) {
     const fallback =
       mode === 'auto_reply'
-        ? `if they don't cover the question, do not guess — reply with exactly ${HANDOFF_SENTINEL} so a human can help`
+        ? `if they don't cover a question that needs business facts, do not guess — hand off as described above so a human can help`
         : "if they don't cover the question, don't guess — say you'll check and follow up"
     parts.push(
       'Knowledge base — excerpts from the business\'s own documentation, retrieved for this question. ' +

@@ -22,6 +22,8 @@ const tablesWithoutDomainData = new Set([
   "conversation_assignments",
   // Team queue setup (names and who is in them); no customer data.
   "teams",
+  // Queued webhook deliveries; short-lived, cascades with the account.
+  "webhook_event_outbox",
   "team_members",
   // Internal notes; every row belongs to a conversation, which is checked.
   "conversation_notes",

@@ -61,6 +61,16 @@ describe('parseGeneration', () => {
     })
   })
 
+  it('reads the reason given with the handoff marker', () => {
+    expect(parseGeneration('A colleague will follow up. [[HANDOFF: asked for a manager]]')).toEqual({
+      text: 'A colleague will follow up.',
+      handoff: true,
+      handoffReason: 'asked for a manager',
+      usage: null,
+    })
+    expect(parseGeneration('[[handoff:  ]]')).toEqual({ text: '', handoff: true, usage: null })
+  })
+
   it('passes usage straight through', () => {
     const usage = { promptTokens: 10, completionTokens: 5, totalTokens: 15 }
     expect(parseGeneration('Hi', usage)).toEqual({

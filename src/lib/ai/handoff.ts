@@ -5,30 +5,57 @@ import { getT, type Translate } from '@/lib/i18n/translate'
  *  keeps the internal note to a glanceable one-liner. */
 const MAX_QUOTE_LEN = 160
 
+/** Why the bot stopped. Shown to whoever picks the chat up, so it must
+ *  tell the truth: a reply cap and a "can't help" read very differently. */
+export type HandoffKind = 'unanswered' | 'cap' | 'team'
+
+/** Longest model-written reason we keep in the note. */
+const MAX_REASON_LEN = 120
+
 /**
  * Build the short internal note the auto-reply bot leaves on a
- * conversation when it hands off to a human. Deterministic — composed
- * from context we already have (no extra LLM call / token spend), so it
- * can't fail or add latency to the handoff.
+ * conversation when it stops replying. Deterministic: composed from
+ * context we already have (no extra LLM call), so it can't fail or add
+ * latency to the handoff.
  *
  * Reads as, e.g.:
- *   "🤖 AI agent handed off after 2 replies. Last customer message:
- *    “can I speak to a manager about my refund?”"
+ *   "AI agent handed off after 2 replies. Reason: the customer asked
+ *    for a manager. Last customer message: “can I speak to a manager?”"
+ *   "AI agent reached its limit of 20 replies for this customer session
+ *    and stopped replying. Last customer message: “...”"
  *
- * `replyCount` is the bot's auto-reply tally for the thread (0 when it
+ * `replyCount` is the bot's auto-reply tally for the session (0 when it
  * bailed on the very first inbound without answering).
  */
 export function buildHandoffSummary(args: {
   messages: ChatMessage[]
   replyCount: number
+  /** Defaults to 'unanswered' (the model asked for a person). */
+  kind?: HandoffKind
+  /** Model-written reason for an 'unanswered' handoff, if it gave one. */
+  reason?: string | null
+  /** The reply cap, for kind 'cap'. */
+  max?: number
+  /** Team name, for kind 'team'. */
+  team?: string
 }, t: Translate = getT('Handoff')): string {
-  const { messages, replyCount } = args
+  const { messages, replyCount, kind = 'unanswered' } = args
 
   const lastCustomer = [...messages]
     .reverse()
     .find((m) => m.role === 'user' && m.content.trim())
 
-  const base = t('summary', { count: replyCount })
+  let base: string
+  if (kind === 'cap') {
+    base = t('summaryCap', { max: args.max ?? replyCount })
+  } else if (kind === 'team') {
+    base = t('summaryTeam', { count: replyCount, team: args.team ?? '' })
+  } else {
+    const reason = args.reason?.trim().replace(/[.\s]+$/, '')
+    base =
+      t('summary', { count: replyCount }) +
+      (reason ? t('reason', { reason: truncate(reason, MAX_REASON_LEN) }) : t('reasonUnknown'))
+  }
 
   if (!lastCustomer) return base
 

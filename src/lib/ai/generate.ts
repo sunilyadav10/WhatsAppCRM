@@ -5,7 +5,7 @@ import {
   type ChatMessage,
   type GenerateResult,
 } from './types'
-import { HANDOFF_SENTINEL, aiRequestTimeoutMs } from './defaults'
+import { aiRequestTimeoutMs } from './defaults'
 import { generateOpenAi } from './providers/openai'
 import { generateOpenAiCompatible } from './providers/openai-compatible'
 import { generateAnthropic } from './providers/anthropic'
@@ -71,7 +71,16 @@ export function parseGeneration(
   raw: string,
   usage: AiUsage | null = null,
 ): GenerateResult {
-  const handoff = raw.includes(HANDOFF_SENTINEL)
-  const text = raw.split(HANDOFF_SENTINEL).join('').trim()
-  return { text, handoff, usage }
+  // The marker may carry a short reason for staff: [[HANDOFF: reason]].
+  const pattern = /\[\[HANDOFF(?::([^\]]*))?\]\]/gi
+  let handoff = false
+  let handoffReason: string | undefined
+  const text = raw
+    .replace(pattern, (_m, reason?: string) => {
+      handoff = true
+      if (!handoffReason && reason && reason.trim()) handoffReason = reason.trim()
+      return ''
+    })
+    .trim()
+  return handoffReason ? { text, handoff, handoffReason, usage } : { text, handoff, usage }
 }

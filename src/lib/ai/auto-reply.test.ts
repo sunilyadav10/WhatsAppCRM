@@ -17,9 +17,9 @@ const h = vi.hoisted(() => ({
     autoResponders: [] as Record<string, unknown>[],
     claim: true as boolean,
     updatePayload: null as Record<string, unknown> | null,
-    updates: [] as { payload: Record<string, unknown>; isNull: string[] }[],
+    updates: [] as { payload: Record<string, unknown>; isNull: string[]; eqs?: [string, unknown][] }[],
     rpcCalls: [] as { name: string; args: unknown }[],
-    latestInbound: [] as { message_id: string }[],
+    latestInbound: [] as { message_id: string; created_at?: string }[],
   },
 }))
 
@@ -72,13 +72,20 @@ vi.mock('./admin-client', () => ({
         }),
         update: (payload: Record<string, unknown>) => {
           h.state.updatePayload = { ...h.state.updatePayload, ...payload }
-          const record = { payload, isNull: [] as string[] }
+          const record = { payload, isNull: [] as string[], eqs: [] as [string, unknown][] }
           h.state.updates.push(record)
           const result = Promise.resolve({ error: null })
-          const filter = Object.assign(result, {
+          const filter: Promise<{ error: null }> & {
+            is: (column: string) => unknown
+            eq: (column: string, value: unknown) => unknown
+          } = Object.assign(result, {
             is: (column: string) => {
               record.isNull.push(column)
               return result
+            },
+            eq: (column: string, value: unknown) => {
+              record.eqs.push([column, value])
+              return filter
             },
           })
           return { eq: () => filter }
@@ -298,7 +305,7 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     expect(h.engineSendText).not.toHaveBeenCalled()
   })
 
-  it('skips when the per-conversation cap is reached', async () => {
+  it('pauses with a note saying the limit was reached when the cap is hit', async () => {
     h.state.conv = {
       assigned_agent_id: null,
       ai_autoreply_disabled: false,
@@ -306,6 +313,41 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     }
     await dispatchInboundToAiReply(ARGS)
     expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.generateReply).not.toHaveBeenCalled()
+    expect(h.state.updatePayload).toMatchObject({ ai_autoreply_disabled: true })
+    expect(h.state.updatePayload?.ai_handoff_summary).toContain('reached its limit of 3 replies')
+    // Written once: only while the bot is not already paused.
+    expect(h.state.updates[0].eqs).toEqual([['ai_autoreply_disabled', false]])
+  })
+
+  it('starts a fresh reply budget when the customer writes after a quiet day', async () => {
+    h.state.conv = {
+      assigned_agent_id: null,
+      ai_autoreply_disabled: false,
+      ai_reply_count: 3,
+    }
+    h.state.latestInbound = [
+      { message_id: 'wamid.inbound-1', created_at: '2026-12-03T10:00:00Z' },
+      { message_id: 'wamid.older', created_at: '2026-12-01T09:00:00Z' },
+    ]
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.state.updates[0].payload).toEqual({ ai_reply_count: 0 })
+    expect(h.engineSendText).toHaveBeenCalledWith(expect.objectContaining({ text: 'Hello!' }))
+  })
+
+  it('keeps counting within the same session', async () => {
+    h.state.conv = {
+      assigned_agent_id: null,
+      ai_autoreply_disabled: false,
+      ai_reply_count: 3,
+    }
+    h.state.latestInbound = [
+      { message_id: 'wamid.inbound-1', created_at: '2026-12-01T12:00:00Z' },
+      { message_id: 'wamid.older', created_at: '2026-12-01T09:00:00Z' },
+    ]
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.state.updatePayload?.ai_handoff_summary).toContain('reached its limit')
   })
 
   it('skips when there is nothing to reply to', async () => {
@@ -394,6 +436,22 @@ describe('dispatchInboundToAiReply — handoff', () => {
     )
     // No handoff target configured → conversation left unassigned.
     expect(h.state.updatePayload).not.toHaveProperty('assigned_agent_id')
+  })
+
+  it('sends the holding line and records the reason the model gave', async () => {
+    h.generateReply.mockResolvedValue({
+      text: 'A colleague will follow up shortly.',
+      handoff: true,
+      handoffReason: 'asked for a manager',
+    })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.state.rpcCalls).toHaveLength(1)
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'A colleague will follow up shortly.', aiGenerated: true }),
+    )
+    expect(h.state.updatePayload?.ai_handoff_summary).toContain(
+      'handed off after 1 reply. Reason: asked for a manager.',
+    )
   })
 
   it('routes to the configured handoff agent on handoff', async () => {

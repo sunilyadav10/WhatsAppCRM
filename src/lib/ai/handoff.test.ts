@@ -12,7 +12,7 @@ describe('buildHandoffSummary', () => {
       replyCount: 2,
     })
     expect(summary).toBe(
-      '🤖 AI agent handed off after 2 replies. Last customer message: “I want a refund”',
+      'AI agent handed off after 2 replies. Reason: it could not answer the last message on its own. Last customer message: “I want a refund”',
     )
   })
 
@@ -52,8 +52,8 @@ describe('buildHandoffSummary', () => {
       replyCount: 0,
     })
     expect(summary).toContain('…')
-    // 160-char cap on the quote; the whole note stays well under 250.
-    expect(summary.length).toBeLessThan(250)
+    // 160-char cap on the quote; the whole note stays well under 320.
+    expect(summary.length).toBeLessThan(320)
   })
 
   it('degrades gracefully when there is no customer message', () => {
@@ -61,6 +61,49 @@ describe('buildHandoffSummary', () => {
       messages: [{ role: 'assistant', content: 'greeting' }],
       replyCount: 0,
     })
-    expect(summary).toBe('🤖 AI agent handed off without replying.')
+    expect(summary).toBe(
+      'AI agent handed off without replying. Reason: it could not answer the last message on its own.',
+    )
+  })
+
+  it('states the reason the model gave', () => {
+    const summary = buildHandoffSummary({
+      messages: [{ role: 'user', content: 'refund please' }],
+      replyCount: 3,
+      reason: 'asked for a refund.',
+    })
+    expect(summary).toBe(
+      'AI agent handed off after 3 replies. Reason: asked for a refund. Last customer message: “refund please”',
+    )
+  })
+
+  it('says the reply limit was reached, not that the bot could not help', () => {
+    const summary = buildHandoffSummary({
+      messages: [{ role: 'user', content: 'one more thing' }],
+      replyCount: 20,
+      kind: 'cap',
+      max: 20,
+    })
+    expect(summary).toBe(
+      'AI agent reached its limit of 20 replies for this customer session and stopped replying. Last customer message: “one more thing”',
+    )
+    expect(summary).not.toContain('handed off')
+  })
+
+  it('names the team a chat was passed to', () => {
+    const summary = buildHandoffSummary({
+      messages: [{ role: 'user', content: 'I want to book' }],
+      replyCount: 1,
+      kind: 'team',
+      team: 'Reservations',
+    })
+    expect(summary).toBe(
+      'AI agent passed the chat to the Reservations team after 1 reply. Last customer message: “I want to book”',
+    )
+  })
+
+  it('contains no emoji', () => {
+    const summary = buildHandoffSummary({ messages: [], replyCount: 2 })
+    expect(summary).not.toMatch(/\p{Extended_Pictographic}/u)
   })
 })

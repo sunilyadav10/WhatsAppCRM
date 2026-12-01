@@ -6,10 +6,19 @@ const h = vi.hoisted(() => ({
   passes: [] as { planned: number; remaining: number }[],
   calls: [] as string[],
   lastQuery: {} as Record<string, unknown>,
+  outbox: [] as { account_id: string; event: string; data: unknown }[],
+  dispatched: [] as [string, string, unknown][],
 }))
 
+vi.mock('@/lib/webhooks/deliver', () => ({
+  dispatchWebhookEvent: async (_db: unknown, account: string, event: string, data: unknown) => {
+    h.dispatched.push([account, event, data])
+  },
+}))
 vi.mock('@/lib/flows/admin-client', () => ({
   supabaseAdmin: () => ({
+    rpc: async (name: string) =>
+      name === 'claim_webhook_outbox' ? { data: h.outbox, error: null } : { data: null, error: null },
     from: () => {
       const q = {
         select: () => q,
@@ -51,7 +60,20 @@ vi.mock('@/lib/whatsapp/broadcast-resume', () => ({
   },
 }))
 
-import { sendDueScheduledBroadcasts } from './jobs'
+import { deliverQueuedWebhookEvents, sendDueScheduledBroadcasts } from './jobs'
+
+describe('deliverQueuedWebhookEvents', () => {
+  it('sends each claimed event and skips unknown event names', async () => {
+    h.dispatched = []
+    h.outbox = [
+      { account_id: 'a1', event: 'contact.created', data: { contact_id: 'c1' } },
+      { account_id: 'a1', event: 'not.an.event', data: {} },
+    ]
+    const result = await deliverQueuedWebhookEvents()
+    expect(result).toEqual({ delivered: 1 })
+    expect(h.dispatched).toEqual([['a1', 'contact.created', { contact_id: 'c1' }]])
+  })
+})
 
 describe('sendDueScheduledBroadcasts', () => {
   beforeEach(() => {
