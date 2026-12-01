@@ -2,7 +2,18 @@
 
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { countAudience, countOptedOutInAudience } from '@/lib/broadcast-audience';
+import {
+  countAudience,
+  countOptedOutInAudience,
+  hasSegmentRules,
+  type AudienceConfig,
+  type AudienceType,
+  type CustomFieldFilter,
+  type CustomFieldOperator,
+} from '@/lib/broadcast-audience';
+import { EMPTY_RULES, type SegmentRules } from '@/lib/segments';
+import { SegmentRulesEditor, useSegmentOptions } from '@/components/segments/segment-rules-editor';
+import { SegmentDialog, useSegments } from '@/components/segments/segment-dialog';
 import { parseBroadcastCsv } from '@/lib/broadcast-csv';
 import { CustomField, Tag } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -18,25 +29,11 @@ import {
   ArrowLeft,
   X,
   BellOff,
+  Layers,
+  BookmarkPlus,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv';
-type CustomFieldOperator = 'is' | 'is_not' | 'contains';
-
-interface CustomFieldFilter {
-  fieldId: string;
-  operator: CustomFieldOperator;
-  value: string;
-}
-
-interface AudienceConfig {
-  type: AudienceType;
-  tagIds?: string[];
-  customField?: CustomFieldFilter;
-  csvContacts?: { phone: string; name?: string }[];
-  excludeTagIds?: string[];
-}
 
 interface Step2Props {
   audience: AudienceConfig;
@@ -84,12 +81,21 @@ export function Step2SelectAudience({
       icon: Filter,
     },
     {
+      type: 'segment',
+      label: t('selectAudience.method.segment'),
+      description: t('selectAudience.segmentDesc'),
+      icon: Layers,
+    },
+    {
       type: 'csv',
       label: t('selectAudience.method.csv'),
       description: t('selectAudience.csvDesc'),
       icon: Upload,
     },
   ], [t]);
+  const segmentOptions = useSegmentOptions();
+  const { segments, reload: reloadSegments } = useSegments();
+  const [saveSegmentOpen, setSaveSegmentOpen] = useState(false);
   const [tags, setTags] = useState<Tag[]>([]);
   const [customFields, setCustomFields] = useState<CustomField[]>([]);
   const [loadingTags, setLoadingTags] = useState(false);
@@ -160,6 +166,7 @@ export function Step2SelectAudience({
       customField: audience.customField,
       csvContacts: audience.csvContacts,
       excludeTagIds: audience.excludeTagIds,
+      segment: audience.segment,
     };
     try {
       count = await countAudience(createClient(), config);
@@ -180,6 +187,7 @@ export function Step2SelectAudience({
     audience.customField,
     audience.csvContacts,
     audience.excludeTagIds,
+    audience.segment,
   ]);
 
   useEffect(() => {
@@ -252,7 +260,22 @@ export function Step2SelectAudience({
       audience.customField.value.length > 0) ||
     (audience.type === 'csv' &&
       audience.csvContacts &&
-      audience.csvContacts.length > 0);
+      audience.csvContacts.length > 0) ||
+    (audience.type === 'segment' && hasSegmentRules(audience));
+
+  function updateSegmentRules(rules: SegmentRules) {
+    // Editing the rules means this is no longer exactly the saved one.
+    onUpdate({ ...audience, segment: rules, segmentId: undefined, segmentName: undefined });
+  }
+
+  function pickSavedSegment(id: string) {
+    const saved = segments.find((s) => s.id === id);
+    if (!saved) {
+      onUpdate({ ...audience, segment: { ...EMPTY_RULES, conditions: [] }, segmentId: undefined, segmentName: undefined });
+      return;
+    }
+    onUpdate({ ...audience, segment: saved.rules, segmentId: saved.id, segmentName: saved.name });
+  }
 
   return (
     <div className="space-y-6">
@@ -283,6 +306,12 @@ export function Step2SelectAudience({
                       : undefined,
                   csvContacts:
                     option.type === 'csv' ? audience.csvContacts : undefined,
+                  segment:
+                    option.type === 'segment'
+                      ? audience.segment ?? { ...EMPTY_RULES, conditions: [] }
+                      : undefined,
+                  segmentId: option.type === 'segment' ? audience.segmentId : undefined,
+                  segmentName: option.type === 'segment' ? audience.segmentName : undefined,
                 })
               }
               className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-all ${
@@ -394,6 +423,60 @@ export function Step2SelectAudience({
               />
             </div>
           )}
+        </div>
+      )}
+
+      {audience.type === 'segment' && (
+        <div className="space-y-4 rounded-xl border border-border bg-card/50 p-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <div className="min-w-0 flex-1 space-y-1">
+              <label htmlFor="saved-segment" className="text-sm font-medium text-foreground">
+                {t('selectAudience.savedSegment')}
+              </label>
+              <select
+                id="saved-segment"
+                value={audience.segmentId ?? ''}
+                onChange={(e) => pickSavedSegment(e.target.value)}
+                className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              >
+                <option value="">
+                  {segments.length ? t('selectAudience.customRules') : t('selectAudience.noSavedSegments')}
+                </option>
+                {segments.map((seg) => (
+                  <option key={seg.id} value={seg.id}>
+                    {seg.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {!audience.segmentId && hasSegmentRules(audience) && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setSaveSegmentOpen(true)}
+                className="border-border"
+              >
+                <BookmarkPlus className="h-4 w-4" />
+                {t('selectAudience.saveAsSegment')}
+              </Button>
+            )}
+          </div>
+          <SegmentRulesEditor
+            rules={audience.segment ?? EMPTY_RULES}
+            onChange={updateSegmentRules}
+            options={segmentOptions}
+            showCount={false}
+          />
+          <SegmentDialog
+            open={saveSegmentOpen}
+            onOpenChange={setSaveSegmentOpen}
+            segment={null}
+            initialRules={audience.segment}
+            onSaved={(seg) => {
+              void reloadSegments();
+              onUpdate({ ...audience, segment: seg.rules, segmentId: seg.id, segmentName: seg.name });
+            }}
+          />
         </div>
       )}
 

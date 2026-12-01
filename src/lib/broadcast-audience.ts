@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { chunk, fetchAllInChunks, fetchAllPages } from '@/lib/supabase/paged-query';
 import { normalizePhone } from '@/lib/whatsapp/phone-utils';
+import { cleanRules, countSegmentContacts, fetchSegmentContactIds, type SegmentRules } from '@/lib/segments';
 import type { Contact } from '@/types';
 
 export type CustomFieldOperator = 'is' | 'is_not' | 'contains';
@@ -12,7 +13,7 @@ export interface CustomFieldFilter {
   value: string;
 }
 
-export type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv';
+export type AudienceType = 'all' | 'tags' | 'custom_field' | 'csv' | 'segment';
 
 export interface CsvAudienceRow {
   phone: string;
@@ -25,6 +26,19 @@ export interface AudienceConfig {
   customField?: CustomFieldFilter;
   csvContacts?: CsvAudienceRow[];
   excludeTagIds?: string[];
+  /** 'segment' audiences: the rules (a saved segment's, or built here). */
+  segment?: SegmentRules;
+  /** The saved segment these rules came from, when there is one. */
+  segmentId?: string;
+  /** Shown in the summary and stored on the broadcast. */
+  segmentName?: string;
+}
+
+/** A segment audience needs at least one complete rule. */
+export function hasSegmentRules(
+  audience: AudienceConfig,
+): audience is AudienceConfig & { segment: SegmentRules } {
+  return !!audience.segment && cleanRules(audience.segment).conditions.length > 0;
 }
 
 async function withContext<T>(label: string, run: () => Promise<T>): Promise<T> {
@@ -120,6 +134,9 @@ async function fetchAudienceContactIds(
   if (audience.type === 'custom_field' && hasCustomFieldFilter(audience)) {
     return fetchCustomFieldContactIds(db, audience.customField);
   }
+  if (audience.type === 'segment' && hasSegmentRules(audience)) {
+    return fetchSegmentContactIds(db, audience.segment);
+  }
   return null;
 }
 
@@ -168,6 +185,14 @@ export async function countAudience(
 
   if (audience.type === 'custom_field' && !audience.customField?.value) {
     return null;
+  }
+
+  if (audience.type === 'segment') {
+    if (!hasSegmentRules(audience)) return null;
+    // Without exclusions the database can count on its own.
+    if (!audience.excludeTagIds || audience.excludeTagIds.length === 0) {
+      return countSegmentContacts(db, audience.segment);
+    }
   }
 
   const ids = await fetchAudienceContactIds(db, audience);

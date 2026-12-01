@@ -1135,7 +1135,8 @@
         "sent": "Enviado",
         "delivered": "Entregado",
         "read": "Leído",
-        "error": "Error"
+        "error": "Error",
+        "button": "Botón"
       },
       "stats": {
         "totalRecipients": "Total de destinatarios",
@@ -1178,7 +1179,10 @@
       "broadcastFailed": "Falló la difusión",
       "toastSendTakenOver": "Otro envío tomó el control de esta difusión, así que esta pestaña dejó de enviar. Abre la difusión para seguir su progreso.",
       "toastSendInterrupted": "El envío se detuvo porque se perdió la conexión con el servidor. Abre la difusión y usa Reanudar envío para enviar a los destinatarios restantes. El botón aparece en un máximo de 5 minutos.",
-      "toastScheduled": "Programada para {when}."
+      "toastScheduled": "Programada para {when}.",
+      "followUpName": "Seguimiento: {name}",
+      "followUpBanner": "Seguimiento de «{name}». Audiencia: {result}. Puedes cambiarla en el paso 2.",
+      "followUpBannerLoading": "Difusión de seguimiento. Audiencia: {result}."
     },
     "wizard": {
       "next": "Siguiente",
@@ -1198,7 +1202,8 @@
           "all": "Todos los contactos",
           "tags": "Filtrar por etiquetas",
           "customField": "Campo personalizado",
-          "csv": "Subir CSV"
+          "csv": "Subir CSV",
+          "segment": "Segmento o seguimiento"
         },
         "allDesc": "Enviar a los {count} contactos de tu base de datos.",
         "allDescLoading": "Enviar a todos los contactos de tu base de datos.",
@@ -1231,7 +1236,12 @@
         "estimatedRecipients": "destinatarios estimados",
         "selectTypeForEstimate": "Selecciona un tipo de audiencia para ver la estimación.",
         "optedOutSkipped": "{count, plural, one {# dado de baja, se omitirá} other {# dados de baja, se omitirán}}",
-        "noCustomFields": "Todavía no hay campos personalizados. Un administrador puede añadirlos en Ajustes, Campos y etiquetas."
+        "noCustomFields": "Todavía no hay campos personalizados. Un administrador puede añadirlos en Ajustes, Campos y etiquetas.",
+        "segmentDesc": "Un segmento guardado, o reglas como quién leyó una difusión anterior",
+        "savedSegment": "Segmento guardado",
+        "customRules": "Crear reglas aquí",
+        "noSavedSegments": "Sin segmentos guardados, crea reglas aquí",
+        "saveAsSegment": "Guardar como segmento"
       },
       "personalize": {
         "title": "Personalizar variables",
@@ -1304,7 +1314,9 @@
         "scheduleTooSoon": "Elige una hora al menos 5 minutos después de ahora.",
         "scheduleButton": "Programar difusión",
         "confirmScheduleTitle": "Confirmar programación",
-        "confirmScheduleDesc": "Esta difusión se enviará a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b> el <b>{when}</b>."
+        "confirmScheduleDesc": "Esta difusión se enviará a <b>{count, number}</b> {count, plural, =1 {contacto} other {contactos}} con la plantilla <b>{template}</b> el <b>{when}</b>.",
+        "audienceSegment": "Contactos que cumplen tus reglas",
+        "audienceSegmentNamed": "Segmento: {name}"
       }
     },
     "sending": {
@@ -1320,6 +1332,34 @@
       "apiRequestFailed": "Falló la solicitud a la API de difusión",
       "noPhoneOnContact": "El contacto no tiene número de teléfono",
       "unknownError": "Error desconocido"
+    },
+    "insights": {
+      "followUp": "Hacer seguimiento",
+      "followUpHint": "Enviar una nueva difusión a quienes",
+      "buttonsTitle": "Botones pulsados",
+      "tappedCount": "{count, plural, one {# pulsación} other {# pulsaciones}}",
+      "buttonsEmpty": "Nadie ha pulsado un botón todavía. Aquí aparecen las pulsaciones de respuesta rápida.",
+      "failuresTitle": "Por qué fallaron los mensajes",
+      "failuresEmpty": "No hay mensajes fallidos.",
+      "unknownReason": "Sin motivo",
+      "costTitle": "Coste estimado",
+      "editRate": "Fijar precio por mensaje",
+      "rateLabel": "Precio por mensaje de {category} entregado ({currency})",
+      "rateHelp": "Usa la tarifa de tu factura de Meta para el país de tus clientes. Déjalo vacío para borrarlo.",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "category": {
+        "marketing": "marketing",
+        "utility": "utilidad",
+        "authentication": "autenticación"
+      },
+      "costNoRateAdmin": "Añade tu precio por mensaje con el lápiz para ver cuánto costó esta difusión.",
+      "costNoRate": "Un administrador puede añadir el precio por mensaje para mostrar el coste aquí.",
+      "costBreakdown": "{count, plural, one {# entregado} other {# entregados}} × {rate} por mensaje de {category}",
+      "costPerReply": "Unos {amount} por respuesta",
+      "rateInvalid": "Introduce un precio como 0.0107",
+      "rateSaveFailed": "No se pudo guardar el precio",
+      "rateSaved": "Precio guardado"
     }
   },
   "Automations": {
@@ -3845,6 +3885,93 @@
       "userExists": "Este correo ya tiene una cuenta. Inicia sesión.",
       "signupDisabled": "Los registros nuevos están desactivados. Pide una invitación a tu administrador.",
       "network": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo."
+    }
+  },
+  "Segments": {
+    "segments": "Segmentos",
+    "savedSegments": "Segmentos guardados",
+    "allContacts": "Todos los contactos",
+    "noSegments": "Aún no hay segmentos guardados",
+    "newSegment": "Nuevo segmento",
+    "editSegment": "Editar segmento",
+    "broadcastToSegment": "Enviar una difusión",
+    "clearSegment": "Mostrar todos los contactos",
+    "newTitle": "Nuevo segmento",
+    "editTitle": "Editar segmento",
+    "dialogDescription": "Agrupa contactos con reglas. La lista se actualiza sola cuando cambian los contactos.",
+    "nameLabel": "Nombre",
+    "namePlaceholder": "Por ejemplo: huéspedes VIP en India",
+    "save": "Guardar segmento",
+    "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "confirmDelete": "Sí, eliminarlo",
+    "created": "Segmento guardado",
+    "updated": "Segmento actualizado",
+    "deleted": "Se eliminó {name}",
+    "duplicate": "Ya existe un segmento con este nombre",
+    "saveFailed": "No se pudo guardar el segmento",
+    "deleteFailed": "No se pudo eliminar el segmento",
+    "matchPrefix": "Contactos que cumplen",
+    "matchSuffix": "estas reglas",
+    "matchLabel": "Cómo se combinan las reglas",
+    "matchAll": "todas",
+    "matchAny": "alguna de",
+    "noRules": "Añade una regla para empezar a filtrar tus contactos.",
+    "addRule": "Añadir regla",
+    "removeRule": "Quitar regla",
+    "and": "y",
+    "or": "o",
+    "countUnknown": "Recuento aún no disponible",
+    "countAll": "{count, plural, one {# contacto (sin reglas)} other {# contactos (sin reglas)}}",
+    "countMatching": "{count, plural, =0 {Ningún contacto coincide} one {# contacto coincide} other {# contactos coinciden}}",
+    "fieldLabel": "Campo",
+    "operatorLabel": "Condición",
+    "valueLabel": "Valor",
+    "customFieldLabel": "Campo personalizado",
+    "pickField": "Elige un campo",
+    "broadcastLabel": "Difusión",
+    "pickBroadcast": "Elige una difusión",
+    "noBroadcasts": "Aún no se ha enviado ninguna difusión",
+    "pickTag": "Elige una etiqueta",
+    "noTags": "Aún no hay etiquetas",
+    "pickCountry": "Elige un país",
+    "valuePlaceholder": "Valor",
+    "daysLabel": "Número de días",
+    "days": "días",
+    "fields": {
+      "tag": "Etiqueta",
+      "custom_field": "Campo personalizado",
+      "name": "Nombre",
+      "email": "Correo",
+      "company": "Empresa",
+      "country": "País",
+      "consent": "Consentimiento de marketing",
+      "created": "Añadido",
+      "last_inbound": "Su último mensaje",
+      "broadcast": "Difusión anterior"
+    },
+    "ops": {
+      "has": "tiene",
+      "has_not": "no tiene",
+      "is": "es",
+      "is_not": "no es",
+      "contains": "contiene",
+      "is_empty": "está vacío",
+      "is_not_empty": "no está vacío",
+      "opted_in": "acepta mensajes",
+      "opted_out": "se dio de baja",
+      "within_days": "en los últimos",
+      "older_than_days": "hace más de estos días",
+      "not_within_days": "no en los últimos",
+      "result_received": "La recibió",
+      "result_not_read": "No la leyó",
+      "result_read": "La leyó",
+      "result_read_no_reply": "La leyó y no respondió",
+      "result_replied": "Respondió",
+      "result_not_replied": "No respondió",
+      "result_tapped": "Pulsó un botón",
+      "result_failed": "El mensaje falló",
+      "result_not_sent": "No se le envió"
     }
   }
 }

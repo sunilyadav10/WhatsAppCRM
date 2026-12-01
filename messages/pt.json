@@ -1135,7 +1135,8 @@
         "sent": "Enviada",
         "delivered": "Entregue",
         "read": "Lida",
-        "error": "Erro"
+        "error": "Erro",
+        "button": "Botão"
       },
       "stats": {
         "totalRecipients": "Total de destinatários",
@@ -1178,7 +1179,10 @@
       "broadcastFailed": "Falha no disparo",
       "toastSendTakenOver": "Outro envio assumiu esta transmissão, então esta aba parou de enviar. Abra a transmissão para acompanhar o progresso.",
       "toastSendInterrupted": "O envio parou porque a conexão com o servidor caiu. Abra a transmissão e use Retomar envio para enviar aos destinatários restantes. O botão aparece em até 5 minutos.",
-      "toastScheduled": "Agendada para {when}."
+      "toastScheduled": "Agendada para {when}.",
+      "followUpName": "Acompanhamento: {name}",
+      "followUpBanner": "Acompanhamento de “{name}”. Público: {result}. Você pode mudar isso na etapa 2.",
+      "followUpBannerLoading": "Transmissão de acompanhamento. Público: {result}."
     },
     "wizard": {
       "next": "Avançar",
@@ -1198,7 +1202,8 @@
           "all": "Todos os contatos",
           "tags": "Filtrar por tags",
           "customField": "Campo personalizado",
-          "csv": "Enviar CSV"
+          "csv": "Enviar CSV",
+          "segment": "Segmento ou acompanhamento"
         },
         "allDesc": "Enviar para todos os {count} contatos do seu banco de dados.",
         "allDescLoading": "Enviar para todos os contatos do seu banco de dados.",
@@ -1231,7 +1236,12 @@
         "estimatedRecipients": "destinatários estimados",
         "selectTypeForEstimate": "Selecione um tipo de público para ver a estimativa.",
         "optedOutSkipped": "{count, plural, one {# descadastrado, será ignorado} other {# descadastrados, serão ignorados}}",
-        "noCustomFields": "Ainda não há campos personalizados. Um administrador pode adicioná-los em Configurações, Campos e tags."
+        "noCustomFields": "Ainda não há campos personalizados. Um administrador pode adicioná-los em Configurações, Campos e tags.",
+        "segmentDesc": "Um segmento salvo, ou regras como quem leu uma transmissão anterior",
+        "savedSegment": "Segmento salvo",
+        "customRules": "Criar regras aqui",
+        "noSavedSegments": "Nenhum segmento salvo, crie regras aqui",
+        "saveAsSegment": "Salvar como segmento"
       },
       "personalize": {
         "title": "Personalizar variáveis",
@@ -1304,7 +1314,9 @@
         "scheduleTooSoon": "Escolha um horário pelo menos 5 minutos a partir de agora.",
         "scheduleButton": "Agendar transmissão",
         "confirmScheduleTitle": "Confirmar agendamento",
-        "confirmScheduleDesc": "Esta transmissão será enviada para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} com o modelo <b>{template}</b> em <b>{when}</b>."
+        "confirmScheduleDesc": "Esta transmissão será enviada para <b>{count, number}</b> {count, plural, =1 {contato} other {contatos}} com o modelo <b>{template}</b> em <b>{when}</b>.",
+        "audienceSegment": "Contatos que atendem às suas regras",
+        "audienceSegmentNamed": "Segmento: {name}"
       }
     },
     "sending": {
@@ -1320,6 +1332,34 @@
       "apiRequestFailed": "Falha na requisição à API de disparo",
       "noPhoneOnContact": "O contato não tem número de telefone",
       "unknownError": "Erro desconhecido"
+    },
+    "insights": {
+      "followUp": "Acompanhar",
+      "followUpHint": "Enviar uma nova transmissão para quem",
+      "buttonsTitle": "Toques em botões",
+      "tappedCount": "{count, plural, one {# toque} other {# toques}}",
+      "buttonsEmpty": "Ninguém tocou em um botão ainda. Toques em respostas rápidas aparecem aqui.",
+      "failuresTitle": "Por que as mensagens falharam",
+      "failuresEmpty": "Nenhuma mensagem falhou.",
+      "unknownReason": "Sem motivo informado",
+      "costTitle": "Custo estimado",
+      "editRate": "Definir preço por mensagem",
+      "rateLabel": "Preço por mensagem de {category} entregue ({currency})",
+      "rateHelp": "Use a tarifa da sua fatura da Meta para o país dos seus clientes. Deixe em branco para limpar.",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "category": {
+        "marketing": "marketing",
+        "utility": "utilidade",
+        "authentication": "autenticação"
+      },
+      "costNoRateAdmin": "Adicione seu preço por mensagem no lápis para ver quanto esta transmissão custou.",
+      "costNoRate": "Um administrador pode adicionar o preço por mensagem para mostrar o custo aqui.",
+      "costBreakdown": "{count, plural, one {# entregue} other {# entregues}} × {rate} por mensagem de {category}",
+      "costPerReply": "Cerca de {amount} por resposta",
+      "rateInvalid": "Digite um preço como 0.0107",
+      "rateSaveFailed": "Não foi possível salvar o preço",
+      "rateSaved": "Preço salvo"
     }
   },
   "Automations": {
@@ -3845,6 +3885,93 @@
       "userExists": "Este e-mail já tem uma conta. Entre em vez disso.",
       "signupDisabled": "Novos cadastros estão desativados. Peça um convite ao seu administrador.",
       "network": "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente."
+    }
+  },
+  "Segments": {
+    "segments": "Segmentos",
+    "savedSegments": "Segmentos salvos",
+    "allContacts": "Todos os contatos",
+    "noSegments": "Ainda não há segmentos salvos",
+    "newSegment": "Novo segmento",
+    "editSegment": "Editar segmento",
+    "broadcastToSegment": "Enviar uma transmissão",
+    "clearSegment": "Mostrar todos os contatos",
+    "newTitle": "Novo segmento",
+    "editTitle": "Editar segmento",
+    "dialogDescription": "Agrupe contatos por regras. A lista se atualiza sozinha quando os contatos mudam.",
+    "nameLabel": "Nome",
+    "namePlaceholder": "Por exemplo: hóspedes VIP na Índia",
+    "save": "Salvar segmento",
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "confirmDelete": "Sim, excluir",
+    "created": "Segmento salvo",
+    "updated": "Segmento atualizado",
+    "deleted": "{name} excluído",
+    "duplicate": "Já existe um segmento com este nome",
+    "saveFailed": "Não foi possível salvar o segmento",
+    "deleteFailed": "Não foi possível excluir o segmento",
+    "matchPrefix": "Contatos que atendem a",
+    "matchSuffix": "estas regras",
+    "matchLabel": "Como as regras se combinam",
+    "matchAll": "todas",
+    "matchAny": "qualquer uma de",
+    "noRules": "Adicione uma regra para começar a filtrar seus contatos.",
+    "addRule": "Adicionar regra",
+    "removeRule": "Remover regra",
+    "and": "e",
+    "or": "ou",
+    "countUnknown": "Contagem ainda indisponível",
+    "countAll": "{count, plural, one {# contato (sem regras)} other {# contatos (sem regras)}}",
+    "countMatching": "{count, plural, =0 {Nenhum contato corresponde} one {# contato corresponde} other {# contatos correspondem}}",
+    "fieldLabel": "Campo",
+    "operatorLabel": "Condição",
+    "valueLabel": "Valor",
+    "customFieldLabel": "Campo personalizado",
+    "pickField": "Escolha um campo",
+    "broadcastLabel": "Transmissão",
+    "pickBroadcast": "Escolha uma transmissão",
+    "noBroadcasts": "Nenhuma transmissão enviada ainda",
+    "pickTag": "Escolha uma etiqueta",
+    "noTags": "Ainda não há etiquetas",
+    "pickCountry": "Escolha um país",
+    "valuePlaceholder": "Valor",
+    "daysLabel": "Número de dias",
+    "days": "dias",
+    "fields": {
+      "tag": "Etiqueta",
+      "custom_field": "Campo personalizado",
+      "name": "Nome",
+      "email": "E-mail",
+      "company": "Empresa",
+      "country": "País",
+      "consent": "Consentimento de marketing",
+      "created": "Adicionado",
+      "last_inbound": "Última mensagem dele",
+      "broadcast": "Transmissão anterior"
+    },
+    "ops": {
+      "has": "tem",
+      "has_not": "não tem",
+      "is": "é",
+      "is_not": "não é",
+      "contains": "contém",
+      "is_empty": "está vazio",
+      "is_not_empty": "não está vazio",
+      "opted_in": "aceita mensagens",
+      "opted_out": "cancelou a inscrição",
+      "within_days": "nos últimos",
+      "older_than_days": "há mais de tantos dias",
+      "not_within_days": "não nos últimos",
+      "result_received": "Recebeu",
+      "result_not_read": "Não leu",
+      "result_read": "Leu",
+      "result_read_no_reply": "Leu e não respondeu",
+      "result_replied": "Respondeu",
+      "result_not_replied": "Não respondeu",
+      "result_tapped": "Tocou em um botão",
+      "result_failed": "A mensagem falhou",
+      "result_not_sent": "Não recebeu o envio"
     }
   }
 }

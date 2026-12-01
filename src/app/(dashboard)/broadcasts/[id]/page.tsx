@@ -44,6 +44,7 @@ import {
 } from '@/lib/broadcast-status';
 import { isBroadcastDeliveryInFlight } from '@/lib/whatsapp/broadcast-delivery-lease';
 import { useTranslations } from 'next-intl';
+import { BroadcastInsights, FollowUpMenu } from '@/components/broadcasts/broadcast-insights';
 
 interface StatCardProps {
   label: string;
@@ -221,6 +222,7 @@ export default function BroadcastDetailPage() {
       t('table.sent'),
       t('table.delivered'),
       t('table.read'),
+      t('table.button'),
       t('table.error'),
     ];
     const rows = recipients.map((r) => [
@@ -230,6 +232,7 @@ export default function BroadcastDetailPage() {
       r.sent_at ?? '',
       r.delivered_at ?? '',
       r.read_at ?? '',
+      r.button_text ?? '',
       r.error_message ?? '',
     ]);
     const csv = toCsv([header, ...rows]);
@@ -377,6 +380,8 @@ export default function BroadcastDetailPage() {
             "Delete Pipeline" flow. Mid-send broadcasts can't be deleted
             because orphaning in-flight Meta messages would leave the
             funnel inconsistent. */}
+        <div className="flex flex-wrap items-center gap-2">
+        <FollowUpMenu broadcast={broadcast} recipients={recipients} />
         {confirmDelete ? (
           <div className="flex items-center gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-sm">
             <span className="text-red-300">{t('deletePrompt')}</span>
@@ -415,6 +420,7 @@ export default function BroadcastDetailPage() {
             {t('delete')}
           </Button>
         )}
+        </div>
       </div>
 
       {/* Resume / retry (issue #472). Only rendered when there is
@@ -533,6 +539,8 @@ export default function BroadcastDetailPage() {
 
       <FunnelChart steps={funnelSteps} />
 
+      <BroadcastInsights broadcast={broadcast} recipients={recipients} />
+
       {/* Recipients Table */}
       <div className="rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
@@ -615,6 +623,7 @@ export default function BroadcastDetailPage() {
                   <TableHead className="text-muted-foreground">{t('table.sent')}</TableHead>
                   <TableHead className="text-muted-foreground">{t('table.delivered')}</TableHead>
                   <TableHead className="text-muted-foreground">{t('table.read')}</TableHead>
+                  <TableHead className="text-muted-foreground">{t('table.button')}</TableHead>
                   <TableHead className="text-muted-foreground">{t('table.error')}</TableHead>
                 </TableRow>
               </TableHeader>
@@ -650,6 +659,9 @@ export default function BroadcastDetailPage() {
                         {recipient.read_at
                           ? new Date(recipient.read_at).toLocaleString()
                           : '-'}
+                      </TableCell>
+                      <TableCell className="max-w-[10rem] truncate text-xs text-foreground" title={recipient.button_text ?? undefined}>
+                        {recipient.button_text ?? '-'}
                       </TableCell>
                       <TableCell className="max-w-xs truncate text-xs text-red-400">
                         {recipient.error_message ?? '-'}

@@ -65,6 +65,8 @@ import {
 import { pageAfterRangeError, pageAfterShrink } from '@/lib/contacts/page-bounds';
 import { countryName } from '@/lib/contacts/country';
 import { CountryCode } from '@/components/contacts/country-select';
+import { SegmentPicker } from '@/components/segments/segment-picker';
+import { cleanRules, type Segment } from '@/lib/segments';
 
 const PAGE_SIZE = 25;
 
@@ -87,6 +89,9 @@ export default function ContactsPage() {
   const [totalCount, setTotalCount] = useState(0);
   // Tag filter — contacts shown must have ANY of these tags (OR).
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
+  // A saved segment narrows the list on its own; the tag filter is
+  // hidden while one is active so the two never disagree.
+  const [activeSegment, setActiveSegment] = useState<Segment | null>(null);
 
   // Modals
   const [formOpen, setFormOpen] = useState(false);
@@ -145,7 +150,24 @@ export default function ContactsPage() {
     let count: number;
     let countIsExact = true;
 
-    if (selectedTagIds.length > 0) {
+    if (activeSegment) {
+      const { data, error } = await supabase.rpc('filter_contacts_by_segment', {
+        p_rules: cleanRules(activeSegment.rules),
+        p_search: contactSearchPattern(term),
+        p_limit: PAGE_SIZE,
+        p_offset: from,
+      });
+      if (seq !== fetchSeq.current) return; // superseded by a newer fetch
+      if (error) {
+        toast.error(t('toastFailedLoad'));
+        setLoading(false);
+        return;
+      }
+      const rows = (data ?? []) as { contact: Contact; total_count: number }[];
+      contactRows = rows.map((r) => r.contact);
+      count = rows.length > 0 ? Number(rows[0].total_count) : 0;
+      countIsExact = rows.length > 0;
+    } else if (selectedTagIds.length > 0) {
       // Tag filter active — resolve it server-side (join + distinct +
       // windowed total count + pagination) so a tag covering many
       // contacts can't silently truncate the result or overflow an IN
@@ -231,7 +253,7 @@ export default function ContactsPage() {
 
     setContacts(enriched);
     setLoading(false);
-  }, [supabase, page, search, selectedTagIds, tagsMap, t]);
+  }, [supabase, page, search, selectedTagIds, activeSegment, tagsMap, t]);
 
   // Load-once-on-mount-ish data fetches. Each setter inside runs
   // inside an async promise completion (Supabase await), not
@@ -383,7 +405,14 @@ export default function ContactsPage() {
   const allTags = Object.values(tagsMap).sort((a, b) =>
     a.name.localeCompare(b.name)
   );
-  const hasActiveFilters = search.trim().length > 0 || selectedTagIds.length > 0;
+  const hasActiveFilters =
+    search.trim().length > 0 || selectedTagIds.length > 0 || activeSegment !== null;
+
+  function selectSegment(segment: Segment | null) {
+    setActiveSegment(segment);
+    if (segment) setSelectedTagIds([]);
+    setPage(0);
+  }
 
   function toggleTagFilter(tagId: string) {
     setSelectedTagIds((prev) =>
@@ -483,7 +512,7 @@ export default function ContactsPage() {
 
       {/* Search + tag filter */}
       <div className="space-y-2">
-        <div className="flex flex-col sm:flex-row gap-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
           <div className="relative w-full max-w-sm">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
@@ -499,6 +528,9 @@ export default function ContactsPage() {
             />
           </div>
 
+          <SegmentPicker active={activeSegment} onSelect={selectSegment} canEdit={canEdit} />
+
+          {!activeSegment && (
           <Popover>
             <PopoverTrigger
               render={
@@ -559,6 +591,7 @@ export default function ContactsPage() {
               )}
             </PopoverContent>
           </Popover>
+          )}
         </div>
 
         {/* Active tag-filter chips */}

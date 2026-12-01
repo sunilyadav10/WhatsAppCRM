@@ -4,6 +4,7 @@ import {
   BROADCAST_REPLY_WINDOW_MS,
   applyBroadcastRecipientStatus,
   flagBroadcastReply,
+  isButtonTapAttributable,
   isReplyAttributable,
 } from './broadcast-recipient-webhook';
 
@@ -12,6 +13,7 @@ interface FakeRow {
   status: string;
   sent_at: string | null;
   whatsapp_message_id?: string;
+  button_text?: string | null;
 }
 
 function makeDb(rows: FakeRow[], options: { failUpdate?: boolean } = {}) {
@@ -39,6 +41,13 @@ function makeDb(rows: FakeRow[], options: { failUpdate?: boolean } = {}) {
         },
         update: (patch: Record<string, unknown>) => ({
           eq: (column: string, value: unknown) => ({
+            // Button-tap write: .eq('id').is('button_text', null)
+            is: () => {
+              updates.push({ filters: { [column]: value }, allowed: [], patch });
+              const row = rows.find((r) => r.id === value && !r.button_text);
+              if (row) row.button_text = String(patch.button_text);
+              return Promise.resolve({ error: null });
+            },
             in: (_status: string, allowed: string[]) => ({
               select: () => {
                 updates.push({ filters: { [column]: value }, allowed, patch });
@@ -176,5 +185,34 @@ describe('flagBroadcastReply', () => {
     expect(updates[0].filters).toEqual({ id: 'r1' });
     expect(updates[0].allowed).not.toContain('replied');
     expect(updates[0].patch).toEqual({ status: 'replied', replied_at: NOW.toISOString() });
+  });
+});
+
+describe('button taps', () => {
+  it('keeps the first tap within the window, even after a reply', () => {
+    expect(isButtonTapAttributable({ id: 'r', status: 'replied', sent_at: hoursAgo(2) }, NOW)).toBe(true);
+    expect(
+      isButtonTapAttributable({ id: 'r', status: 'read', sent_at: hoursAgo(2), button_text: 'Yes' }, NOW),
+    ).toBe(false);
+    expect(isButtonTapAttributable({ id: 'r', status: 'failed', sent_at: hoursAgo(2) }, NOW)).toBe(false);
+    expect(isButtonTapAttributable({ id: 'r', status: 'read', sent_at: hoursAgo(24 * 8) }, NOW)).toBe(false);
+  });
+
+  it('records the label and flags the reply in one inbound', async () => {
+    const rows: FakeRow[] = [{ id: 'r1', status: 'read', sent_at: hoursAgo(1) }];
+    const { db, updates } = makeDb(rows);
+    await expect(
+      flagBroadcastReply(db, 'acc-1', 'contact-1', NOW, '  Confirm arrival  '),
+    ).resolves.toBe('updated');
+    expect(rows[0]).toMatchObject({ status: 'replied', button_text: 'Confirm arrival' });
+    expect(updates[0].patch).toEqual({ button_text: 'Confirm arrival' });
+  });
+
+  it('records a tap on an already replied recipient without a second reply', async () => {
+    const rows: FakeRow[] = [{ id: 'r1', status: 'replied', sent_at: hoursAgo(1) }];
+    const { db, updates } = makeDb(rows);
+    await expect(flagBroadcastReply(db, 'acc-1', 'contact-1', NOW, 'Yes')).resolves.toBe('updated');
+    expect(updates).toHaveLength(1);
+    expect(rows[0].button_text).toBe('Yes');
   });
 });
