@@ -87,3 +87,22 @@ describe('segment rules', () => {
     expect(isRetargetResult(null)).toBe(false);
   });
 });
+
+describe('ad source rules', () => {
+  it('needs no value for from_ad and a value for ad_is', () => {
+    expect(valueKind({ field: 'ad', op: 'from_ad' })).toBe('none');
+    expect(valueKind({ field: 'ad', op: 'ad_is' })).toBe('text');
+    expect(isConditionComplete({ field: 'ad', op: 'from_ad' })).toBe(true);
+    expect(isConditionComplete({ field: 'ad', op: 'ad_is' })).toBe(false);
+    expect(isConditionComplete({ field: 'ad', op: 'ad_is', value: ' Winter ' })).toBe(true);
+  });
+
+  it('drops a stale value when switching to a no-value operator', () => {
+    const next = changeOperator({ field: 'ad', op: 'ad_is', value: 'Winter' }, 'not_from_ad');
+    expect(next).toEqual({ field: 'ad', op: 'not_from_ad' });
+    expect(cleanRules({ match: 'all', conditions: [{ field: 'ad', op: 'ad_is', value: ' Winter ' }] })).toEqual({
+      match: 'all',
+      conditions: [{ field: 'ad', op: 'ad_is', value: 'Winter' }],
+    });
+  });
+});

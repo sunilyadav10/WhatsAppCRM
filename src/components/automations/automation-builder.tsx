@@ -43,6 +43,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { TestRunDialog } from "./test-run-dialog"
+import { isWebhookToken, newWebhookToken, webhookUrl } from "@/lib/automations/webhook-trigger"
 import {
   Dialog,
   DialogContent,
@@ -176,6 +177,7 @@ const TRIGGER_OPTIONS: { value: AutomationTriggerType }[] = [
   { value: "new_contact_created" },
   { value: "conversation_assigned" },
   { value: "tag_added" },
+  { value: "webhook_received" },
   { value: "time_based" },
 ]
 
@@ -888,7 +890,13 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
             <TriggerCard
               type={state.trigger_type}
               config={state.trigger_config}
-              onTypeChange={(tVal) => patchTop("trigger_type", tVal)}
+              onTypeChange={(tVal) => {
+                patchTop("trigger_type", tVal)
+                // A webhook trigger needs its secret URL straight away.
+                if (tVal === "webhook_received" && !isWebhookToken(state.trigger_config.token)) {
+                  patchTop("trigger_config", { ...state.trigger_config, token: newWebhookToken() })
+                }
+              }}
               onConfigChange={(c) => patchTop("trigger_config", c)}
               t={t}
             />
@@ -996,6 +1004,9 @@ function TriggerCard({
                 />
               </div>
             )}
+            {type === "webhook_received" && (
+              <WebhookTriggerConfig config={config} onChange={onConfigChange} t={t} />
+            )}
             {type === "time_based" && (
               <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-foreground">
                 {t("scheduleUnsupported")}
@@ -1004,6 +1015,92 @@ function TriggerCard({
           </div>
         )}
       </div>
+    </div>
+  )
+}
+
+function WebhookTriggerConfig({
+  config,
+  onChange,
+  t,
+}: {
+  config: Record<string, unknown>
+  onChange: (c: Record<string, unknown>) => void
+  t: ReturnType<typeof useTranslations>
+}) {
+  const token = isWebhookToken(config.token) ? config.token : null
+  const [origin] = useState(() => (typeof window === "undefined" ? "" : window.location.origin))
+  const [confirmNew, setConfirmNew] = useState(false)
+  const url = token ? webhookUrl(origin, token) : ""
+  const sample = JSON.stringify({ phone: "+447700900123", name: "Alex Morgan", order_id: "1042" }, null, 2)
+
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text)
+      toast.success(t("webhook.copied"))
+    } catch {
+      toast.error(t("webhook.copyFailed"))
+    }
+  }
+
+  if (!token) {
+    return (
+      <Button type="button" size="sm" variant="outline" onClick={() => onChange({ ...config, token: newWebhookToken() })}>
+        <Webhook className="h-3.5 w-3.5" />
+        {t("webhook.create")}
+      </Button>
+    )
+  }
+
+  return (
+    <div className="space-y-2.5">
+      <div>
+        <label className="mb-1 block text-xs font-medium text-muted-foreground">{t("webhook.urlLabel")}</label>
+        <div className="flex gap-1.5">
+          <Input readOnly value={url} onFocus={(e) => e.currentTarget.select()} className="h-8 font-mono text-[11px]" aria-label={t("webhook.urlLabel")} />
+          <Button type="button" size="sm" variant="outline" className="h-8 shrink-0" onClick={() => void copy(url)}>
+            {t("webhook.copy")}
+          </Button>
+        </div>
+        <p className="mt-1 text-[11px] text-muted-foreground">{t("webhook.urlHint")}</p>
+      </div>
+      <div>
+        <div className="mb-1 flex items-center justify-between">
+          <span className="text-xs font-medium text-muted-foreground">{t("webhook.sampleLabel")}</span>
+          <button type="button" className="text-[11px] text-primary hover:underline" onClick={() => void copy(sample)}>
+            {t("webhook.copy")}
+          </button>
+        </div>
+        <pre className="overflow-x-auto rounded-md border border-border bg-muted px-2.5 py-2 font-mono text-[11px] leading-relaxed text-foreground">{sample}</pre>
+        <p className="mt-1 text-[11px] text-muted-foreground">{t.raw("webhook.fieldsHint")}</p>
+      </div>
+      <p className="rounded-md border border-border bg-muted/50 px-2.5 py-2 text-[11px] text-muted-foreground">
+        {t("webhook.activeHint")}
+      </p>
+      {confirmNew ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] text-foreground">{t("webhook.regenerateConfirm")}</span>
+          <Button
+            type="button"
+            size="sm"
+            variant="destructive"
+            className="h-7"
+            onClick={() => {
+              onChange({ ...config, token: newWebhookToken() })
+              setConfirmNew(false)
+            }}
+          >
+            {t("webhook.regenerate")}
+          </Button>
+          <Button type="button" size="sm" variant="ghost" className="h-7" onClick={() => setConfirmNew(false)}>
+            {t("webhook.keep")}
+          </Button>
+        </div>
+      ) : (
+        <button type="button" className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline" onClick={() => setConfirmNew(true)}>
+          {t("webhook.regenerate")}
+        </button>
+      )}
     </div>
   )
 }

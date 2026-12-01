@@ -120,6 +120,10 @@ export interface Contact {
   opted_out_at?: string | null;
   consent_source?: 'keyword' | 'agent' | 'api' | 'import' | null;
   consent_updated_at?: string | null;
+  /** First and latest Click to WhatsApp ad referral (migration 075). */
+  ad_first?: Record<string, unknown> | null;
+  ad_last?: Record<string, unknown> | null;
+  ad_last_at?: string | null;
   /** Name the team sees. Can be edited; WhatsApp no longer overwrites
    *  it once it differs from the WhatsApp name (migration 071). */
   name?: string;
@@ -545,7 +549,10 @@ export type AutomationTriggerType =
   | 'time_based'
   /** Customer tapped a reply button / list row whose id matches; lets
    *  multi-step menus be chained across automations. */
-  | 'interactive_reply';
+  | 'interactive_reply'
+  /** An outside system posted to the automation's secret webhook URL
+   *  (migration 075). trigger_config: { token }. */
+  | 'webhook_received';
 
 export type AutomationStepType =
   | 'send_message'

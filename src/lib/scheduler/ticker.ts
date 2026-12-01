@@ -18,11 +18,14 @@ import {
   sendDueScheduledBroadcasts,
   sweepTimedOutFlowRuns,
   wakeSnoozedConversations,
+  purgeOldActivity,
 } from './jobs'
 
 export const TICK_INTERVAL_MS = 60_000
 /** The flow sweep is cheap but needn't run every minute. */
 const FLOW_SWEEP_EVERY_TICKS = 5
+/** Old activity rows are cleared about once a day. */
+const ACTIVITY_PURGE_EVERY_TICKS = 24 * 60
 
 const STATE_KEY = Symbol.for('stayline.internalScheduler')
 
@@ -54,6 +57,9 @@ export async function runSchedulerTick(tick: number): Promise<void> {
   ]
   if (tick % FLOW_SWEEP_EVERY_TICKS === 0) {
     jobs.push(['flow timeouts', () => sweepTimedOutFlowRuns()])
+  }
+  if (tick % ACTIVITY_PURGE_EVERY_TICKS === 1) {
+    jobs.push(['activity log purge', () => purgeOldActivity()])
   }
   for (const [name, job] of jobs) {
     try {

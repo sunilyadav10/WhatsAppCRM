@@ -44,6 +44,7 @@ import { formatCurrency } from "@/lib/currency";
 import { ConsentControl } from "@/components/contacts/consent-control";
 import { ContactForm } from "@/components/contacts/contact-form";
 import { CountryCode } from "@/components/contacts/country-select";
+import { AdSource } from "@/components/contacts/ad-source";
 import { countryName } from "@/lib/contacts/country";
 
 interface ContactSidebarProps {
@@ -354,6 +355,7 @@ export function ContactSidebar({
                 )}
               </div>
             )}
+            <AdSource contact={contact} className="mt-3 w-full text-left" />
             {canManageContactTags && (
               <Button
                 type="button"

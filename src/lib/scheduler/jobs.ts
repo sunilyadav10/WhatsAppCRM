@@ -214,3 +214,17 @@ export async function wakeSnoozedConversations(): Promise<{ woken: number; error
   }
   return { woken: typeof data === 'number' ? data : 0 }
 }
+
+/** Activity log rows are kept for a year. */
+export const ACTIVITY_RETENTION_DAYS = 365
+
+/** Remove activity log rows older than the retention window. */
+export async function purgeOldActivity(now: Date = new Date()): Promise<{ error?: string }> {
+  const cutoff = new Date(now.getTime() - ACTIVITY_RETENTION_DAYS * 86_400_000).toISOString()
+  const { error } = await flowsAdmin().from('activity_log').delete().lt('created_at', cutoff)
+  if (error) {
+    console.error('[scheduler] activity log purge failed:', error.message)
+    return { error: error.message }
+  }
+  return {}
+}

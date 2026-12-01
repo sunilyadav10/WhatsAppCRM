@@ -942,6 +942,32 @@
       "search": "국가 검색",
       "fromPhone": "{country} (전화번호 기준)",
       "noMatch": "일치하는 국가가 없습니다"
+    },
+    "adSource": {
+      "fromAd": "광고를 통해 유입",
+      "fromPost": "홍보 게시물을 통해 유입",
+      "unknownAd": "이름 없는 광고",
+      "firstSeen": "{date}에 처음 광고로 유입",
+      "latest": "최근: {ad}"
+    },
+    "privacy": {
+      "menu": "데이터 요청",
+      "menuHint": "고객이 자신의 데이터를 요청할 때",
+      "export": "데이터 내보내기",
+      "erase": "데이터 삭제",
+      "exported": "데이터 파일을 다운로드했습니다",
+      "exportFailed": "데이터를 내보내지 못했습니다. 다시 시도하세요.",
+      "eraseTitle": "{name}을(를) 삭제할까요?",
+      "eraseDescription": "고객이 영구적으로 삭제되며 되돌릴 수 없습니다.",
+      "eraseRemoves": "삭제 항목: 연락처, 채팅, 메시지, 파일, 메모, 태그, 사용자 정의 필드, 플로우 실행, 대기 중인 자동화 단계.",
+      "eraseKeeps": "유지 항목(개인 정보 제외): 거래, 브로드캐스트 합계, 자동화 실행 횟수.",
+      "eraseTip": "고객이 사본을 요청했다면 먼저 데이터를 내보내세요.",
+      "typeToConfirm": "확인하려면 {code}을(를) 입력하세요",
+      "confirmWord": "삭제",
+      "eraseConfirm": "영구 삭제",
+      "cancel": "취소",
+      "erased": "삭제했습니다. 메시지 {messages}개와 파일 {files}개를 제거했습니다.",
+      "eraseFailed": "데이터를 삭제하지 못했습니다. 아무것도 제거되지 않았습니다."
     }
   },
   "Pipelines": {
@@ -1490,6 +1516,10 @@
         "time_based": {
           "label": "시간 기반",
           "hint": "반복 일정에 따라"
+        },
+        "webhook_received": {
+          "label": "수신 웹훅",
+          "hint": "다른 앱(양식, 쇼핑몰, 예약 시스템)이 이 자동화의 비공개 링크로 데이터를 보낼 때"
         }
       },
       "trigger": "트리거",
@@ -1664,6 +1694,20 @@
         "discard": "저장하지 않고 나가기",
         "stay": "계속 편집",
         "save": "저장하고 나가기"
+      },
+      "webhook": {
+        "create": "웹훅 링크 만들기",
+        "urlLabel": "웹훅 링크",
+        "urlHint": "이 링크는 비공개로 유지하세요. 링크가 있는 누구나 이 자동화를 시작할 수 있습니다.",
+        "copy": "복사",
+        "copied": "복사했습니다",
+        "copyFailed": "복사하지 못했습니다. 텍스트를 선택해 직접 복사하세요.",
+        "sampleLabel": "다음과 같은 JSON으로 POST 요청을 보내세요",
+        "fieldsHint": "phone은 필수이며 +와 국가 코드를 포함해야 합니다. 다른 필드는 단계에서 {{ vars.field_name }}으로 사용할 수 있습니다.",
+        "activeHint": "자동화를 저장하고 켜면 링크가 작동합니다.",
+        "regenerate": "새 링크 만들기",
+        "regenerateConfirm": "이전 링크는 더 이상 작동하지 않습니다.",
+        "keep": "현재 링크 유지"
       }
     },
     "test": {
@@ -2384,7 +2428,8 @@
       "deals": "딜 & 통화",
       "inbox": "인박스",
       "members": "팀원",
-      "api": "API 키"
+      "api": "API 키",
+      "activity": "활동 기록"
     },
     "groups": {
       "account": "계정",
@@ -2947,6 +2992,81 @@
         "TRAVEL": "여행 및 교통",
         "RESTAURANT": "레스토랑"
       }
+    },
+    "activity": {
+      "title": "활동 기록",
+      "description": "이 워크스페이스에서 누가 무엇을 변경했는지 최신순으로 보여줍니다.",
+      "export": "CSV 내보내기",
+      "exportFailed": "기록을 내보내지 못했습니다. 다시 시도하세요.",
+      "loadFailed": "활동 기록을 불러오지 못했습니다.",
+      "searchPlaceholder": "이름으로 검색",
+      "categoryLabel": "영역",
+      "allCategories": "모든 영역",
+      "categories": {
+        "contacts": "연락처",
+        "chats": "채팅",
+        "broadcasts": "브로드캐스트",
+        "automation": "자동화 및 플로우",
+        "access": "팀 및 접근 권한",
+        "settings": "설정"
+      },
+      "personLabel": "사람",
+      "everyone": "전체",
+      "system": "시스템",
+      "rangeLabel": "기간",
+      "rangeAll": "전체 기간",
+      "rangeDays": "최근 {days}일",
+      "empty": "이 기간에는 활동이 없습니다.",
+      "loadMore": "이전 활동 더 보기",
+      "retention": "기록은 12개월 동안 보관됩니다.",
+      "adminOnly": "관리자만 활동 기록을 볼 수 있습니다.",
+      "actions": {
+        "contact_created": "{actor}님이 연락처 {label}을(를) 추가했습니다",
+        "contact_updated": "{actor}님이 {label}을(를) 수정했습니다 ({fields})",
+        "contact_deleted": "{actor}님이 연락처 {label}을(를) 삭제했습니다",
+        "contact_opted_in": "{label}님이 메시지 수신에 동의했습니다",
+        "contact_opted_out": "{label}님이 메시지 수신을 거부했습니다",
+        "contact_exported": "{actor}님이 {label}의 보관 데이터를 다운로드했습니다",
+        "contact_erased": "{actor}님이 {label}과(와) 관련 데이터를 삭제했습니다 (메시지 {messages}개, 파일 {files}개)",
+        "conversation_assigned": "{actor}님이 {label}와(과)의 채팅을 {to}님에게 배정했습니다",
+        "conversation_unassigned": "{actor}님이 {label}와(과)의 채팅 배정을 해제했습니다",
+        "conversation_closed": "{actor}님이 {label}와(과)의 채팅을 종료했습니다",
+        "conversation_reopened": "{actor}님이 {label}와(과)의 채팅을 다시 열었습니다",
+        "conversation_team_changed": "{actor}님이 {label}와(과)의 채팅을 {to} 팀으로 옮겼습니다",
+        "broadcast_created": "{actor}님이 브로드캐스트 {label}을(를) 만들었습니다",
+        "broadcast_sending": "{actor}님이 브로드캐스트 {label}을(를) 연락처 {recipients}명에게 보냈습니다",
+        "broadcast_scheduled": "{actor}님이 브로드캐스트 {label}을(를) 예약했습니다",
+        "broadcast_deleted": "{actor}님이 브로드캐스트 {label}을(를) 삭제했습니다",
+        "broadcast_renamed": "{actor}님이 브로드캐스트 이름을 {from}에서 {label}(으)로 바꿨습니다",
+        "automation_created": "{actor}님이 자동화 {label}을(를) 만들었습니다",
+        "automation_renamed": "{actor}님이 자동화 이름을 {from}에서 {label}(으)로 바꿨습니다",
+        "automation_activated": "{actor}님이 자동화 {label}을(를) 켰습니다",
+        "automation_paused": "{actor}님이 자동화 {label}을(를) 껐습니다",
+        "automation_deleted": "{actor}님이 자동화 {label}을(를) 삭제했습니다",
+        "flow_created": "{actor}님이 플로우 {label}을(를) 만들었습니다",
+        "flow_renamed": "{actor}님이 플로우 이름을 {from}에서 {label}(으)로 바꿨습니다",
+        "flow_status_changed": "{actor}님이 플로우 {label}의 상태를 {from}에서 {to}(으)로 바꿨습니다",
+        "flow_deleted": "{actor}님이 플로우 {label}을(를) 삭제했습니다",
+        "api_key_created": "{actor}님이 API 키 {label}을(를) 만들었습니다",
+        "api_key_revoked": "{actor}님이 API 키 {label}을(를) 폐기했습니다",
+        "api_key_deleted": "{actor}님이 API 키 {label}을(를) 삭제했습니다",
+        "api_key_renamed": "{actor}님이 API 키 이름을 {from}에서 {label}(으)로 바꿨습니다",
+        "tag_created": "{actor}님이 태그 {label}을(를) 만들었습니다",
+        "tag_renamed": "{actor}님이 태그 이름을 {from}에서 {label}(으)로 바꿨습니다",
+        "tag_deleted": "{actor}님이 태그 {label}을(를) 삭제했습니다",
+        "segment_created": "{actor}님이 세그먼트 {label}을(를) 만들었습니다",
+        "segment_renamed": "{actor}님이 세그먼트 이름을 {from}에서 {label}(으)로 바꿨습니다",
+        "segment_deleted": "{actor}님이 세그먼트 {label}을(를) 삭제했습니다",
+        "team_created": "{actor}님이 팀 {label}을(를) 만들었습니다",
+        "team_renamed": "{actor}님이 팀 이름을 {from}에서 {label}(으)로 바꿨습니다",
+        "team_deleted": "{actor}님이 팀 {label}을(를) 삭제했습니다",
+        "member_joined": "{label}님이 워크스페이스에 참여했습니다",
+        "member_removed": "{actor}님이 {label}님을 워크스페이스에서 제거했습니다",
+        "member_role_changed": "{actor}님이 {label}님의 역할을 {from}에서 {to}(으)로 바꿨습니다",
+        "whatsapp_connected": "{actor}님이 WhatsApp 번호 {label}을(를) 연결했습니다",
+        "whatsapp_updated": "{actor}님이 WhatsApp 연결을 업데이트했습니다",
+        "unknown": "{actor}: {action} {label}"
+      }
     }
   },
   "SignupPage": {
@@ -3486,7 +3606,8 @@
       "askAiInstructionsTooLong": "지침은 최대 {max}자까지 가능합니다",
       "askAiOutputInvalid": "출력은 답장 또는 저장이어야 합니다",
       "askAiVarKeyInvalid": "변수 이름은 문자로 시작하고 문자, 숫자, 밑줄만 쓸 수 있습니다",
-      "teamRequired": "모드가 \"팀\"이면 팀을 선택해야 합니다"
+      "teamRequired": "모드가 \"팀\"이면 팀을 선택해야 합니다",
+      "webhookTokenRequired": "웹훅 링크가 없습니다. 트리거에서 만드세요"
     },
     "templates": {
       "nameRequired": "템플릿 이름은 필수입니다.",
@@ -3948,7 +4069,8 @@
       "consent": "마케팅 수신 동의",
       "created": "추가일",
       "last_inbound": "마지막 수신 메시지",
-      "broadcast": "이전 브로드캐스트"
+      "broadcast": "이전 브로드캐스트",
+      "ad": "광고 유입"
     },
     "ops": {
       "has": "있음",
@@ -3971,7 +4093,10 @@
       "result_not_replied": "답장 안 함",
       "result_tapped": "버튼을 누름",
       "result_failed": "전송 실패",
-      "result_not_sent": "보내지 않음"
+      "result_not_sent": "보내지 않음",
+      "from_ad": "광고로 유입됨",
+      "not_from_ad": "광고로 유입되지 않음",
+      "ad_is": "광고 이름에 포함"
     }
   }
 }

@@ -942,6 +942,32 @@
       "search": "Search countries",
       "fromPhone": "{country} (from phone number)",
       "noMatch": "No country matches"
+    },
+    "adSource": {
+      "fromAd": "From an ad",
+      "fromPost": "From a boosted post",
+      "unknownAd": "Ad without a name",
+      "firstSeen": "First came from an ad on {date}",
+      "latest": "Latest: {ad}"
+    },
+    "privacy": {
+      "menu": "Data request",
+      "menuHint": "When this customer asks about their data",
+      "export": "Export their data",
+      "erase": "Erase their data",
+      "exported": "Data file downloaded",
+      "exportFailed": "Could not export the data. Try again.",
+      "eraseTitle": "Erase {name}?",
+      "eraseDescription": "This permanently removes the customer and cannot be undone.",
+      "eraseRemoves": "Removed: the contact, chats, messages, files, notes, tags, custom fields, flow runs and pending automation steps.",
+      "eraseKeeps": "Kept, without the person: deals, broadcast totals and automation counts.",
+      "eraseTip": "Export their data first if they asked for a copy.",
+      "typeToConfirm": "Type {code} to confirm",
+      "confirmWord": "ERASE",
+      "eraseConfirm": "Erase permanently",
+      "cancel": "Cancel",
+      "erased": "Erased. {messages} messages and {files} files removed.",
+      "eraseFailed": "Could not erase the data. Nothing was removed."
     }
   },
   "Pipelines": {
@@ -1490,6 +1516,10 @@
         "time_based": {
           "label": "Time-Based",
           "hint": "On a recurring schedule"
+        },
+        "webhook_received": {
+          "label": "Incoming webhook",
+          "hint": "When another app (a form, shop or booking system) sends data to this automation's private link"
         }
       },
       "trigger": "Trigger",
@@ -1664,6 +1694,20 @@
         "discard": "Leave without saving",
         "stay": "Keep editing",
         "save": "Save and leave"
+      },
+      "webhook": {
+        "create": "Create webhook link",
+        "urlLabel": "Webhook link",
+        "urlHint": "Keep this link private. Anyone with it can start this automation.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "copyFailed": "Could not copy. Select the text and copy it yourself.",
+        "sampleLabel": "Send a POST request with JSON like this",
+        "fieldsHint": "phone is required, with + and country code. Every other field can be used in steps as {{ vars.field_name }}.",
+        "activeHint": "The link works once the automation is saved and switched on.",
+        "regenerate": "Make a new link",
+        "regenerateConfirm": "The old link will stop working.",
+        "keep": "Keep current link"
       }
     },
     "test": {
@@ -2384,7 +2428,8 @@
       "deals": "Deals & currency",
       "inbox": "Inbox",
       "members": "Team members",
-      "api": "API keys"
+      "api": "API keys",
+      "activity": "Activity log"
     },
     "groups": {
       "account": "Account",
@@ -2947,6 +2992,81 @@
         "TRAVEL": "Travel and transportation",
         "RESTAURANT": "Restaurant"
       }
+    },
+    "activity": {
+      "title": "Activity log",
+      "description": "Who changed what in this workspace, newest first.",
+      "export": "Export CSV",
+      "exportFailed": "Could not export the log. Try again.",
+      "loadFailed": "Could not load the activity log.",
+      "searchPlaceholder": "Search by name",
+      "categoryLabel": "Area",
+      "allCategories": "All areas",
+      "categories": {
+        "contacts": "Contacts",
+        "chats": "Chats",
+        "broadcasts": "Broadcasts",
+        "automation": "Automations and flows",
+        "access": "Team and access",
+        "settings": "Settings"
+      },
+      "personLabel": "Person",
+      "everyone": "Everyone",
+      "system": "System",
+      "rangeLabel": "Period",
+      "rangeAll": "All time",
+      "rangeDays": "Last {days} days",
+      "empty": "Nothing happened in this period.",
+      "loadMore": "Show older activity",
+      "retention": "Entries are kept for 12 months.",
+      "adminOnly": "Only admins can see the activity log.",
+      "actions": {
+        "contact_created": "{actor} added contact {label}",
+        "contact_updated": "{actor} edited {label} ({fields})",
+        "contact_deleted": "{actor} deleted contact {label}",
+        "contact_opted_in": "{label} opted in to messages",
+        "contact_opted_out": "{label} opted out of messages",
+        "contact_exported": "{actor} downloaded the data held about {label}",
+        "contact_erased": "{actor} erased {label} and their data ({messages} messages, {files} files)",
+        "conversation_assigned": "{actor} assigned the chat with {label} to {to}",
+        "conversation_unassigned": "{actor} unassigned the chat with {label}",
+        "conversation_closed": "{actor} closed the chat with {label}",
+        "conversation_reopened": "{actor} reopened the chat with {label}",
+        "conversation_team_changed": "{actor} moved the chat with {label} to team {to}",
+        "broadcast_created": "{actor} created broadcast {label}",
+        "broadcast_sending": "{actor} sent broadcast {label} to {recipients, plural, =1 {# contact} other {# contacts}}",
+        "broadcast_scheduled": "{actor} scheduled broadcast {label}",
+        "broadcast_deleted": "{actor} deleted broadcast {label}",
+        "broadcast_renamed": "{actor} renamed broadcast {from} to {label}",
+        "automation_created": "{actor} created automation {label}",
+        "automation_renamed": "{actor} renamed automation {from} to {label}",
+        "automation_activated": "{actor} switched on automation {label}",
+        "automation_paused": "{actor} switched off automation {label}",
+        "automation_deleted": "{actor} deleted automation {label}",
+        "flow_created": "{actor} created flow {label}",
+        "flow_renamed": "{actor} renamed flow {from} to {label}",
+        "flow_status_changed": "{actor} changed flow {label} from {from} to {to}",
+        "flow_deleted": "{actor} deleted flow {label}",
+        "api_key_created": "{actor} created API key {label}",
+        "api_key_revoked": "{actor} revoked API key {label}",
+        "api_key_deleted": "{actor} deleted API key {label}",
+        "api_key_renamed": "{actor} renamed API key {from} to {label}",
+        "tag_created": "{actor} created tag {label}",
+        "tag_renamed": "{actor} renamed tag {from} to {label}",
+        "tag_deleted": "{actor} deleted tag {label}",
+        "segment_created": "{actor} created segment {label}",
+        "segment_renamed": "{actor} renamed segment {from} to {label}",
+        "segment_deleted": "{actor} deleted segment {label}",
+        "team_created": "{actor} created team {label}",
+        "team_renamed": "{actor} renamed team {from} to {label}",
+        "team_deleted": "{actor} deleted team {label}",
+        "member_joined": "{label} joined the workspace",
+        "member_removed": "{actor} removed {label} from the workspace",
+        "member_role_changed": "{actor} changed the role of {label} from {from} to {to}",
+        "whatsapp_connected": "{actor} connected WhatsApp number {label}",
+        "whatsapp_updated": "{actor} updated the WhatsApp connection",
+        "unknown": "{actor}: {action} {label}"
+      }
     }
   },
   "SignupPage": {
@@ -3486,7 +3606,8 @@
       "askAiInstructionsTooLong": "Ask AI instructions can be at most {max} characters",
       "askAiOutputInvalid": "Ask AI output must be reply or save",
       "askAiVarKeyInvalid": "Ask AI variable name can use letters, digits and underscores, starting with a letter",
-      "teamRequired": "team is required when mode is \"team\""
+      "teamRequired": "team is required when mode is \"team\"",
+      "webhookTokenRequired": "webhook link is missing; create one in the trigger"
     },
     "templates": {
       "nameRequired": "Template name is required.",
@@ -3948,7 +4069,8 @@
       "consent": "Marketing consent",
       "created": "Added",
       "last_inbound": "Last message from them",
-      "broadcast": "Earlier broadcast"
+      "broadcast": "Earlier broadcast",
+      "ad": "Ad source"
     },
     "ops": {
       "has": "has",
@@ -3971,7 +4093,10 @@
       "result_not_replied": "Did not reply",
       "result_tapped": "Tapped a button",
       "result_failed": "Message failed",
-      "result_not_sent": "Was not sent it"
+      "result_not_sent": "Was not sent it",
+      "from_ad": "came from an ad",
+      "not_from_ad": "did not come from an ad",
+      "ad_is": "ad name contains"
     }
   }
 }

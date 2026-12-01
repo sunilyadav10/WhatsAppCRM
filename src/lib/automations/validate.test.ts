@@ -355,3 +355,16 @@ describe("ask_ai step", () => {
     expect(issues.map((i) => i.path)).toEqual(["steps[0].operand", "steps[0].value"])
   })
 })
+
+describe("validateTriggerForActivation: webhook_received", () => {
+  it("needs a webhook link token", () => {
+    expect(validateTriggerForActivation("webhook_received", {}).map((i) => i.path)).toEqual(["trigger.token"]);
+    expect(validateTriggerForActivation("webhook_received", { token: "bad" }).map((i) => i.path)).toEqual([
+      "trigger.token",
+    ]);
+  });
+
+  it("accepts a generated token", () => {
+    expect(validateTriggerForActivation("webhook_received", { token: "a".repeat(32) })).toEqual([]);
+  });
+});
