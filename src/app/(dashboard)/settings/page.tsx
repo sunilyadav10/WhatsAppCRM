@@ -22,6 +22,7 @@ import { DealsSettings } from '@/components/settings/deals-settings';
 import { InboxSettings } from '@/components/settings/inbox-settings';
 import { MembersTab } from '@/components/settings/members-tab';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
+import { ActivityLogPanel } from '@/components/settings/activity-log-panel';
 import {
   resolveSection,
   type SettingsSection,
@@ -93,6 +94,7 @@ function SettingsPageInner() {
     deals: <DealsSettings />,
     members: <MembersTab />,
     api: <ApiKeysSettings />,
+    activity: <ActivityLogPanel />,
   };
 
   return (

@@ -1,3 +1,4 @@
+import { parseAdReferral, recordAdReferral } from '@/lib/whatsapp/ad-referral'
 import { NextResponse, after } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { decrypt, encrypt, isLegacyFormat } from '@/lib/whatsapp/encryption'
@@ -100,6 +101,8 @@ interface WhatsAppMessage {
    * payload and mirrors the label into it).
    */
   button?: { text?: string; payload?: string }
+  /** Set on the first message from a Click to WhatsApp ad or boosted post. */
+  referral?: Record<string, unknown>
   /** Present when the customer swipe-replies to one of our messages. */
   context?: { id: string }
   /**
@@ -655,6 +658,10 @@ async function processMessage(
   )
   if (!contactOutcome) return
   const contactRecord = contactOutcome.contact
+
+  // Click to WhatsApp ad: remember which ad brought this person in.
+  const adReferral = parseAdReferral(message.referral)
+  if (adReferral) await recordAdReferral(supabaseAdmin(), contactRecord.id, adReferral)
 
   // Find or create conversation
   const convResult = await findOrCreateConversation(

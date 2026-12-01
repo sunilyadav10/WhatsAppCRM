@@ -28,6 +28,9 @@ const tablesWithoutDomainData = new Set([
   // Saved segments are shared rules, not personal data; a new member
   // seeing the account's segments is the point.
   "segments",
+  // Audit trail of the account's own changes; cascades with the account
+  // and is visible to admins only.
+  "activity_log",
 ]);
 
 function accountScopedTables(): Set<string> {

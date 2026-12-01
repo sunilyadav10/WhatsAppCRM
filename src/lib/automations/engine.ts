@@ -155,6 +155,50 @@ export async function runAutomationsForTrigger(input: DispatchInput): Promise<vo
   }
 }
 
+/**
+ * Run one automation started by its incoming webhook (trigger
+ * `webhook_received`). The caller has already found the automation by
+ * its secret token and resolved the contact in the same account; the
+ * posted fields arrive as `vars`, used in steps as {{ vars.<key> }}.
+ * Never throws; returns false when the automation can't run.
+ */
+export async function runWebhookAutomation(input: {
+  automationId: string
+  accountId: string
+  contactId: string
+  vars: Record<string, string>
+}): Promise<boolean> {
+  try {
+    const db = supabaseAdmin()
+    const { data: automation, error } = await db
+      .from('automations')
+      .select('*')
+      .eq('id', input.automationId)
+      .eq('account_id', input.accountId)
+      .eq('trigger_type', 'webhook_received')
+      .eq('is_active', true)
+      .maybeSingle()
+    if (error || !automation) return false
+    const { data: owned } = await db
+      .from('contacts')
+      .select('id')
+      .eq('id', input.contactId)
+      .eq('account_id', input.accountId)
+      .maybeSingle()
+    if (!owned) return false
+    await executeAutomation(automation as Automation, {
+      accountId: input.accountId,
+      triggerType: 'webhook_received',
+      contactId: input.contactId,
+      context: { vars: input.vars },
+    })
+    return true
+  } catch (err) {
+    console.error('[automations] webhook run failed:', err)
+    return false
+  }
+}
+
 interface ConversationAssignedInput {
   accountId: string
   conversationId: string

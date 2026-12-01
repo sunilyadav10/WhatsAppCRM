@@ -228,6 +228,10 @@ export function validateTriggerForActivation(
     if (!nonEmpty(cfg.tag_id)) {
       issues.push({ path: 'trigger.tag_id', message: t('tagRequired') })
     }
+  } else if (triggerType === 'webhook_received') {
+    if (typeof cfg.token !== 'string' || !/^[a-f0-9]{32,64}$/.test(cfg.token)) {
+      issues.push({ path: 'trigger.token', message: t('webhookTokenRequired') })
+    }
   } else if (triggerType === 'interactive_reply') {
     const ids = cfg.reply_ids
     if (!Array.isArray(ids) || ids.length === 0) {

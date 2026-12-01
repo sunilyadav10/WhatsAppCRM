@@ -22,7 +22,8 @@ export type SegmentField =
   | 'consent'
   | 'created'
   | 'last_inbound'
-  | 'broadcast';
+  | 'broadcast'
+  | 'ad';
 
 export type SegmentOperator =
   | 'has'
@@ -45,7 +46,10 @@ export type SegmentOperator =
   | 'not_replied'
   | 'tapped'
   | 'failed'
-  | 'not_sent';
+  | 'not_sent'
+  | 'from_ad'
+  | 'not_from_ad'
+  | 'ad_is';
 
 export interface SegmentCondition {
   field: SegmentField;
@@ -100,6 +104,7 @@ export const SEGMENT_FIELDS: Record<SegmentField, { ops: SegmentOperator[] }> = 
   created: { ops: ['within_days', 'older_than_days'] },
   last_inbound: { ops: ['within_days', 'not_within_days'] },
   broadcast: { ops: BROADCAST_RESULTS },
+  ad: { ops: ['from_ad', 'not_from_ad', 'ad_is'] },
 };
 
 export const SEGMENT_FIELD_ORDER: SegmentField[] = [
@@ -107,6 +112,7 @@ export const SEGMENT_FIELD_ORDER: SegmentField[] = [
   'country',
   'last_inbound',
   'broadcast',
+  'ad',
   'consent',
   'created',
   'custom_field',
@@ -132,6 +138,8 @@ export function valueKind(cond: Pick<SegmentCondition, 'field' | 'op'>): ValueKi
       return 'days';
     case 'broadcast':
       return 'none';
+    case 'ad':
+      return cond.op === 'ad_is' ? 'text' : 'none';
     default:
       return 'text';
   }
@@ -169,7 +177,7 @@ export function isConditionComplete(cond: SegmentCondition): boolean {
   if (kind === 'none') return true;
   const value = (cond.value ?? '').trim();
   if (kind === 'days') return /^\d{1,4}$/.test(value) && Number(value) > 0;
-  if (kind === 'text' && cond.op === 'contains') return value.length > 0;
+  if (kind === 'text' && (cond.op === 'contains' || cond.op === 'ad_is')) return value.length > 0;
   if (kind === 'text') return true; // "is" blank is a fair question
   return value.length > 0;
 }

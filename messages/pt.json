@@ -942,6 +942,32 @@
       "search": "Pesquisar países",
       "fromPhone": "{country} (pelo telefone)",
       "noMatch": "Nenhum país corresponde"
+    },
+    "adSource": {
+      "fromAd": "Veio de um anúncio",
+      "fromPost": "Veio de uma publicação impulsionada",
+      "unknownAd": "Anúncio sem nome",
+      "firstSeen": "Chegou pela primeira vez de um anúncio em {date}",
+      "latest": "Mais recente: {ad}"
+    },
+    "privacy": {
+      "menu": "Pedido de dados",
+      "menuHint": "Quando este cliente pergunta sobre os dados dele",
+      "export": "Exportar os dados",
+      "erase": "Apagar os dados",
+      "exported": "Arquivo de dados baixado",
+      "exportFailed": "Não foi possível exportar os dados. Tente novamente.",
+      "eraseTitle": "Apagar {name}?",
+      "eraseDescription": "Isto remove o cliente permanentemente e não pode ser desfeito.",
+      "eraseRemoves": "Removido: o contato, conversas, mensagens, arquivos, notas, etiquetas, campos personalizados, execuções de fluxos e etapas de automação pendentes.",
+      "eraseKeeps": "Mantido, sem a pessoa: negócios, totais de transmissões e contagens de automações.",
+      "eraseTip": "Exporte os dados primeiro se o cliente pediu uma cópia.",
+      "typeToConfirm": "Digite {code} para confirmar",
+      "confirmWord": "APAGAR",
+      "eraseConfirm": "Apagar permanentemente",
+      "cancel": "Cancelar",
+      "erased": "Apagado. {messages} mensagens e {files} arquivos removidos.",
+      "eraseFailed": "Não foi possível apagar os dados. Nada foi removido."
     }
   },
   "Pipelines": {
@@ -1490,6 +1516,10 @@
         "time_based": {
           "label": "Por horário",
           "hint": "Em um agendamento recorrente"
+        },
+        "webhook_received": {
+          "label": "Webhook recebido",
+          "hint": "Quando outro app (um formulário, loja ou sistema de reservas) envia dados para o link privado desta automação"
         }
       },
       "trigger": "Gatilho",
@@ -1664,6 +1694,20 @@
         "discard": "Sair sem salvar",
         "stay": "Continuar editando",
         "save": "Salvar e sair"
+      },
+      "webhook": {
+        "create": "Criar link de webhook",
+        "urlLabel": "Link do webhook",
+        "urlHint": "Mantenha este link privado. Qualquer pessoa com ele pode iniciar esta automação.",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "copyFailed": "Não foi possível copiar. Selecione o texto e copie você mesmo.",
+        "sampleLabel": "Envie uma requisição POST com um JSON como este",
+        "fieldsHint": "phone é obrigatório, com + e código do país. Qualquer outro campo pode ser usado nas etapas como {{ vars.field_name }}.",
+        "activeHint": "O link funciona quando a automação está salva e ativada.",
+        "regenerate": "Criar um novo link",
+        "regenerateConfirm": "O link antigo deixará de funcionar.",
+        "keep": "Manter o link atual"
       }
     },
     "test": {
@@ -2384,7 +2428,8 @@
       "deals": "Negócios e moeda",
       "inbox": "Caixa de entrada",
       "members": "Membros da equipe",
-      "api": "Chaves de API"
+      "api": "Chaves de API",
+      "activity": "Registro de atividades"
     },
     "groups": {
       "account": "Conta",
@@ -2947,6 +2992,81 @@
         "TRAVEL": "Viagens e transporte",
         "RESTAURANT": "Restaurante"
       }
+    },
+    "activity": {
+      "title": "Registro de atividades",
+      "description": "Quem mudou o quê neste espaço de trabalho, do mais recente ao mais antigo.",
+      "export": "Exportar CSV",
+      "exportFailed": "Não foi possível exportar o registro. Tente novamente.",
+      "loadFailed": "Não foi possível carregar o registro de atividades.",
+      "searchPlaceholder": "Pesquisar por nome",
+      "categoryLabel": "Área",
+      "allCategories": "Todas as áreas",
+      "categories": {
+        "contacts": "Contatos",
+        "chats": "Conversas",
+        "broadcasts": "Transmissões",
+        "automation": "Automações e fluxos",
+        "access": "Equipe e acesso",
+        "settings": "Configurações"
+      },
+      "personLabel": "Pessoa",
+      "everyone": "Todos",
+      "system": "Sistema",
+      "rangeLabel": "Período",
+      "rangeAll": "Todo o período",
+      "rangeDays": "Últimos {days} dias",
+      "empty": "Nada aconteceu neste período.",
+      "loadMore": "Mostrar atividades anteriores",
+      "retention": "Os registros são mantidos por 12 meses.",
+      "adminOnly": "Somente administradores podem ver o registro de atividades.",
+      "actions": {
+        "contact_created": "{actor} adicionou o contato {label}",
+        "contact_updated": "{actor} editou {label} ({fields})",
+        "contact_deleted": "{actor} excluiu o contato {label}",
+        "contact_opted_in": "{label} aceitou receber mensagens",
+        "contact_opted_out": "{label} deixou de receber mensagens",
+        "contact_exported": "{actor} baixou os dados guardados de {label}",
+        "contact_erased": "{actor} apagou {label} e os dados ({messages} mensagens, {files} arquivos)",
+        "conversation_assigned": "{actor} atribuiu a conversa com {label} a {to}",
+        "conversation_unassigned": "{actor} removeu a atribuição da conversa com {label}",
+        "conversation_closed": "{actor} encerrou a conversa com {label}",
+        "conversation_reopened": "{actor} reabriu a conversa com {label}",
+        "conversation_team_changed": "{actor} moveu a conversa com {label} para a equipe {to}",
+        "broadcast_created": "{actor} criou a transmissão {label}",
+        "broadcast_sending": "{actor} enviou a transmissão {label} para {recipients, plural, =1 {# contato} other {# contatos}}",
+        "broadcast_scheduled": "{actor} agendou a transmissão {label}",
+        "broadcast_deleted": "{actor} excluiu a transmissão {label}",
+        "broadcast_renamed": "{actor} renomeou a transmissão {from} para {label}",
+        "automation_created": "{actor} criou a automação {label}",
+        "automation_renamed": "{actor} renomeou a automação {from} para {label}",
+        "automation_activated": "{actor} ativou a automação {label}",
+        "automation_paused": "{actor} desativou a automação {label}",
+        "automation_deleted": "{actor} excluiu a automação {label}",
+        "flow_created": "{actor} criou o fluxo {label}",
+        "flow_renamed": "{actor} renomeou o fluxo {from} para {label}",
+        "flow_status_changed": "{actor} mudou o fluxo {label} de {from} para {to}",
+        "flow_deleted": "{actor} excluiu o fluxo {label}",
+        "api_key_created": "{actor} criou a chave de API {label}",
+        "api_key_revoked": "{actor} revogou a chave de API {label}",
+        "api_key_deleted": "{actor} excluiu a chave de API {label}",
+        "api_key_renamed": "{actor} renomeou a chave de API {from} para {label}",
+        "tag_created": "{actor} criou a etiqueta {label}",
+        "tag_renamed": "{actor} renomeou a etiqueta {from} para {label}",
+        "tag_deleted": "{actor} excluiu a etiqueta {label}",
+        "segment_created": "{actor} criou o segmento {label}",
+        "segment_renamed": "{actor} renomeou o segmento {from} para {label}",
+        "segment_deleted": "{actor} excluiu o segmento {label}",
+        "team_created": "{actor} criou a equipe {label}",
+        "team_renamed": "{actor} renomeou a equipe {from} para {label}",
+        "team_deleted": "{actor} excluiu a equipe {label}",
+        "member_joined": "{label} entrou no espaço de trabalho",
+        "member_removed": "{actor} removeu {label} do espaço de trabalho",
+        "member_role_changed": "{actor} mudou a função de {label} de {from} para {to}",
+        "whatsapp_connected": "{actor} conectou o número de WhatsApp {label}",
+        "whatsapp_updated": "{actor} atualizou a conexão do WhatsApp",
+        "unknown": "{actor}: {action} {label}"
+      }
     }
   },
   "SignupPage": {
@@ -3486,7 +3606,8 @@
       "askAiInstructionsTooLong": "As instruções podem ter no máximo {max} caracteres",
       "askAiOutputInvalid": "A saída deve ser responder ou salvar",
       "askAiVarKeyInvalid": "O nome da variável aceita letras, números e sublinhados, começando com uma letra",
-      "teamRequired": "a equipe é obrigatória quando o modo é \"equipe\""
+      "teamRequired": "a equipe é obrigatória quando o modo é \"equipe\"",
+      "webhookTokenRequired": "falta o link do webhook; crie um no gatilho"
     },
     "templates": {
       "nameRequired": "O nome do modelo é obrigatório.",
@@ -3948,7 +4069,8 @@
       "consent": "Consentimento de marketing",
       "created": "Adicionado",
       "last_inbound": "Última mensagem dele",
-      "broadcast": "Transmissão anterior"
+      "broadcast": "Transmissão anterior",
+      "ad": "Origem do anúncio"
     },
     "ops": {
       "has": "tem",
@@ -3971,7 +4093,10 @@
       "result_not_replied": "Não respondeu",
       "result_tapped": "Tocou em um botão",
       "result_failed": "A mensagem falhou",
-      "result_not_sent": "Não recebeu o envio"
+      "result_not_sent": "Não recebeu o envio",
+      "from_ad": "veio de um anúncio",
+      "not_from_ad": "não veio de um anúncio",
+      "ad_is": "nome do anúncio contém"
     }
   }
 }

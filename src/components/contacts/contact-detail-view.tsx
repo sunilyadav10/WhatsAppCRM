@@ -46,6 +46,8 @@ import { countryFromPhone, countryName } from '@/lib/contacts/country';
 import { CountrySelect } from '@/components/contacts/country-select';
 import { canSendMessages } from '@/lib/auth/roles';
 import { ConsentControl } from './consent-control';
+import { AdSource } from './ad-source';
+import { ContactPrivacyActions } from './contact-privacy-actions';
 
 interface ContactDetailViewProps {
   open: boolean;
@@ -63,7 +65,7 @@ export function ContactDetailView({
   const t = useTranslations('Contacts.detailView');
   const locale = useLocale();
   const supabase = createClient();
-  const { accountId, accountRole, defaultCurrency } = useAuth();
+  const { accountId, accountRole, defaultCurrency, canEditSettings } = useAuth();
 
   const [contact, setContact] = useState<Contact | null>(null);
   const [loading, setLoading] = useState(false);
@@ -451,7 +453,8 @@ export function ContactDetailView({
                 canEdit={accountRole ? canSendMessages(accountRole) : false}
                 onChange={(next) => setContact((prev) => (prev ? { ...prev, ...next } : prev))}
               />
-              <div className="mt-3">
+              <AdSource contact={contact} className="mt-3" />
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Button
                   size="sm"
                   onClick={() => setTemplatePickerOpen(true)}
@@ -465,6 +468,15 @@ export function ContactDetailView({
                   )}
                   {t('sendTemplateBtn')}
                 </Button>
+                {canEditSettings && (
+                  <ContactPrivacyActions
+                    contact={contact}
+                    onErased={() => {
+                      onOpenChange(false);
+                      onUpdated();
+                    }}
+                  />
+                )}
               </div>
             </SheetHeader>
 
