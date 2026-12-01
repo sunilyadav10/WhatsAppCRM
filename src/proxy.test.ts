@@ -11,6 +11,7 @@ import { NextRequest } from "next/server";
 //                      of the test is that these must survive onto whatever
 //                      response the proxy returns — including redirects.
 let mockUser: { id: string } | null = null;
+let sessionToken: string | null = null;
 let refreshedCookies: Array<{
   name: string;
   value: string;
@@ -33,6 +34,9 @@ vi.mock("@supabase/ssr", () => ({
         if (refreshedCookies.length) opts.cookies.setAll(refreshedCookies);
         return { data: { user: mockUser } };
       },
+      getSession: async () => ({
+        data: { session: sessionToken ? { access_token: sessionToken } : null },
+      }),
     },
   }),
 }));
@@ -135,6 +139,62 @@ describe("proxy — every dashboard route requires a session", () => {
     const res = await proxy(new NextRequest(`https://app.test${route}`));
 
     expect(res.status).toBe(307);
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
+  });
+});
+
+describe("proxy — two-step sign-in", () => {
+  function tokenWith(aal: string) {
+    const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
+    return `${b64({ alg: "HS256" })}.${b64({ aal })}.sig`;
+  }
+
+  async function withSession(aal: string, run: () => Promise<void>) {
+    sessionToken = tokenWith(aal);
+    try {
+      await run();
+    } finally {
+      sessionToken = null;
+    }
+  }
+
+  it("sends a password-only session to the code page, keeping where it was going", async () => {
+    mockUser = { id: "user-1", factors: [{ status: "verified" }] } as never;
+    await withSession("aal1", async () => {
+      const res = await proxy(new NextRequest("https://app.test/inbox?c=7"));
+      expect(res.status).toBe(307);
+      const location = new URL(res.headers.get("location")!);
+      expect(location.pathname).toBe("/login/verify");
+      expect(location.searchParams.get("next")).toBe("/inbox?c=7");
+    });
+  });
+
+  it("refuses API calls until the code is entered", async () => {
+    mockUser = { id: "user-1", factors: [{ status: "verified" }] } as never;
+    await withSession("aal1", async () => {
+      const res = await proxy(new NextRequest("https://app.test/api/contacts/1/data"));
+      expect(res.status).toBe(401);
+    });
+  });
+
+  it("lets the code page through, and lets a verified session past it", async () => {
+    mockUser = { id: "user-1", factors: [{ status: "verified" }] } as never;
+    await withSession("aal1", async () => {
+      const res = await proxy(new NextRequest("https://app.test/login/verify"));
+      expect(res.status).toBe(200);
+    });
+    await withSession("aal2", async () => {
+      const res = await proxy(new NextRequest("https://app.test/login/verify?next=/reports"));
+      expect(res.status).toBe(307);
+      expect(new URL(res.headers.get("location")!).pathname).toBe("/reports");
+      const page = await proxy(new NextRequest("https://app.test/inbox"));
+      expect(page.status).toBe(200);
+    });
+  });
+
+  it("sends a signed-out visitor on the code page to sign in", async () => {
+    mockUser = null;
+    const res = await proxy(new NextRequest("https://app.test/login/verify"));
     expect(new URL(res.headers.get("location")!).pathname).toBe("/login");
   });
 });

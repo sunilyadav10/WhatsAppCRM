@@ -22,6 +22,7 @@ import {
 import type { AutomationContext } from '@/lib/automations/engine'
 import { supabaseAdmin as flowsAdmin } from '@/lib/flows/admin-client'
 import { checkRunTimeout, markRunTimedOut } from '@/lib/flows/timeout'
+import { sendDueCsatSurveys } from '@/lib/csat-send'
 import { deliverBroadcast, finalizeBroadcastStatus } from '@/lib/whatsapp/broadcast-core'
 import {
   claimBroadcastDelivery,
@@ -227,4 +228,11 @@ export async function purgeOldActivity(now: Date = new Date()): Promise<{ error?
     return { error: error.message }
   }
   return {}
+}
+
+// ---- 6. satisfaction surveys --------------------------------
+
+/** Ask customers to rate closed chats (accounts that switched it on). */
+export async function sendCsatSurveys(): Promise<{ sent: number; failed: number; error?: string }> {
+  return sendDueCsatSurveys(flowsAdmin())
 }

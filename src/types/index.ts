@@ -75,6 +75,8 @@ export interface AccountMember {
   avatar_url: string | null;
   role: AccountRole;
   joined_at: string;
+  /** Two-step sign-in is on. Only returned to admins; null otherwise. */
+  two_step?: boolean | null;
 }
 
 /**

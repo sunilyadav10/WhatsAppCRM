@@ -18,6 +18,7 @@ import { getCurrentAccount, toErrorResponse } from "@/lib/auth/account";
 import { canManageMembers, isAccountRole } from "@/lib/auth/roles";
 import type { AccountMember } from "@/types";
 import { getT } from "@/lib/i18n/translate";
+import { supabaseAdmin } from "@/lib/flows/admin-client";
 
 const t = getT("Api");
 
@@ -68,6 +69,22 @@ export async function GET() {
         },
       ];
     });
+
+    // Admins see who has two-step sign-in on, so they can help someone
+    // who lost their phone. Best effort: the roster loads without it.
+    if (canSeeEmails && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      const admin = supabaseAdmin();
+      await Promise.all(
+        members.map(async (m) => {
+          try {
+            const { data: factors } = await admin.auth.admin.mfa.listFactors({ userId: m.user_id });
+            m.two_step = (factors?.factors ?? []).some((f) => f.status === "verified");
+          } catch {
+            m.two_step = null;
+          }
+        }),
+      );
+    }
 
     return NextResponse.json({ members });
   } catch (err) {

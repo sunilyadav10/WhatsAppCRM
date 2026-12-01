@@ -21,6 +21,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn } from "@/lib/utils"
+import { CsatReport } from "@/components/reports/csat-report"
 
 /**
  * Team performance: how many chats each teammate took, how fast they
@@ -173,6 +174,11 @@ export default function ReportsPage() {
               </tbody>
             </table>
           </div>
+
+          <CsatReport
+            days={days}
+            names={Object.fromEntries(report.members.map((m) => [m.userId, m.name || t("unnamed")]))}
+          />
 
           <div className="flex flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
             <p>{t("footnote", { minutes: report.replyTargetMinutes })}</p>

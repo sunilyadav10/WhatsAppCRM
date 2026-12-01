@@ -19,6 +19,7 @@ import {
   sweepTimedOutFlowRuns,
   wakeSnoozedConversations,
   purgeOldActivity,
+  sendCsatSurveys,
 } from './jobs'
 
 export const TICK_INTERVAL_MS = 60_000
@@ -54,6 +55,7 @@ export async function runSchedulerTick(tick: number): Promise<void> {
     ['automation steps', runDueAutomationSteps],
     ['scheduled broadcasts', () => sendDueScheduledBroadcasts()],
     ['snoozed chats', () => wakeSnoozedConversations()],
+    ['satisfaction surveys', () => sendCsatSurveys()],
   ]
   if (tick % FLOW_SWEEP_EVERY_TICKS === 0) {
     jobs.push(['flow timeouts', () => sweepTimedOutFlowRuns()])

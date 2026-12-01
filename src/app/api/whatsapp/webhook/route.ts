@@ -27,6 +27,8 @@ import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { handleInboundConsent } from '@/lib/consent/apply'
 import { maybeAutoAssign } from '@/lib/inbox/auto-assign'
+import { parseCsatReplyId } from '@/lib/csat'
+import { recordCsatAnswer } from '@/lib/csat-send'
 import { engineSendText } from '@/lib/flows/meta-send'
 import {
   applyBroadcastRecipientStatus,
@@ -832,11 +834,35 @@ async function processMessage(
     console.error('Error updating conversation:', convError)
   }
 
+  // A tapped satisfaction-survey answer is recorded and thanked, and
+  // leaves the closed chat closed: rating the help is not a new request.
+  const csatReply = parseCsatReplyId(interactiveReplyId)
+  const csatHandled = csatReply
+    ? await recordCsatAnswer({
+        db: supabaseAdmin(),
+        accountId,
+        conversationId: conversation.id,
+        surveyId: csatReply.surveyId,
+        score: csatReply.score,
+        reply: (text) =>
+          engineSendText({
+            accountId,
+            userId: configOwnerUserId,
+            conversationId: conversation.id,
+            contactId: contactRecord.id,
+            text,
+          }),
+      }).catch((err) => {
+        console.error('[webhook] survey answer failed:', err)
+        return false
+      })
+    : false
+
   // A customer writing again re-opens the thread (issue #409). Kept as a
   // separate conditional statement rather than a `status` field on the
   // update above so the write can be gated on the row's CURRENT status in
   // SQL — see the helper for why that matters.
-  await reopenClosedConversation(supabaseAdmin(), conversation)
+  if (!csatHandled) await reopenClosedConversation(supabaseAdmin(), conversation)
 
   // If this contact was a recent broadcast recipient, flag the reply
   // so the broadcast's `replied_count` advances (via the aggregate
@@ -895,7 +921,7 @@ async function processMessage(
         })
       : null
 
-  const flowResult = consentAction
+  const flowResult = consentAction || csatHandled
     ? { consumed: true }
     : await dispatchInboundToFlows({
     accountId,
@@ -951,7 +977,7 @@ async function processMessage(
   // triggers so a "conversation assigned" automation sees the new owner.
   // Skipped when a flow or a waiting automation is handling the chat,
   // and for STOP/START replies.
-  if (!consentAction && !contentConsumed) {
+  if (!consentAction && !csatHandled && !contentConsumed) {
     await maybeAutoAssign({ db: supabaseAdmin(), accountId, conversationId: conversation.id })
   }
 
@@ -1008,7 +1034,7 @@ async function processMessage(
   // Away message: a customer writing outside business hours hears back
   // straight away. Skipped for STOP/START, and when a flow or a waiting
   // automation already answered.
-  if (!consentAction && !contentConsumed) {
+  if (!consentAction && !csatHandled && !contentConsumed) {
     await maybeSendAwayMessage({
       db: supabaseAdmin(),
       accountId,

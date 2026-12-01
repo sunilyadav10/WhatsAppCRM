@@ -8,6 +8,8 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
+import { TwoStepRequiredGate } from "@/components/settings/two-step-card";
+import { hasVerifiedFactor } from "@/lib/auth/two-step";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 
 // Auth-gated dashboard shell. Extracted from the layout so the layout
@@ -15,7 +17,7 @@ import { BrowserNotificationsListener } from "@/components/notifications/browser
 // client components can't export Next's metadata object.
 
 function DashboardShellInner({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, account } = useAuth();
   const router = useRouter();
   const t = useTranslations("DashboardShell");
 
@@ -42,6 +44,9 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   }
 
   if (!user) return null;
+
+  // The workspace asks everyone to use two-step sign-in.
+  if (account?.require_two_step && !hasVerifiedFactor(user)) return <TwoStepRequiredGate />;
 
   return (
     <div className="brand-canvas flex h-screen overflow-hidden">
