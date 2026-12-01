@@ -292,7 +292,13 @@ export function AiConfig() {
                   disabled={disabled}
                 >
                   <SelectTrigger>
-                    <SelectValue />
+                    <SelectValue>
+                      {(v: string) =>
+                        v === 'openai_compatible'
+                          ? t('providerOpenAiCompatible')
+                          : PROVIDER_LABEL[v as keyof typeof PROVIDER_LABEL] ?? v
+                      }
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="openai">{PROVIDER_LABEL.openai}</SelectItem>
@@ -505,7 +511,13 @@ export function AiConfig() {
                 disabled={disabled || !autoReplyEnabled}
               >
                 <SelectTrigger id="ai-handoff">
-                  <SelectValue />
+                  <SelectValue>
+                    {(v: string) => {
+                      if (!v || v === HANDOFF_QUEUE) return t('handoffQueue');
+                      const m = members.find((x) => x.user_id === v);
+                      return m ? memberLabel(m) : t('handoffQueue');
+                    }}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={HANDOFF_QUEUE}>

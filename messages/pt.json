@@ -2770,7 +2770,8 @@
         "save": "Salvar",
         "saved": "Configurações da pesquisa salvas",
         "saveFailed": "Não foi possível salvar as configurações da pesquisa.",
-        "loadFailed": "Não foi possível carregar as configurações da pesquisa."
+        "loadFailed": "Não foi possível carregar as configurações da pesquisa.",
+        "adminOnlyHint": "Só administradores podem alterar a pesquisa de satisfação."
       }
     },
     "aiConfig": {

@@ -2770,7 +2770,8 @@
         "save": "Guardar",
         "saved": "Ajustes de la encuesta guardados",
         "saveFailed": "No se pudieron guardar los ajustes de la encuesta.",
-        "loadFailed": "No se pudieron cargar los ajustes de la encuesta."
+        "loadFailed": "No se pudieron cargar los ajustes de la encuesta.",
+        "adminOnlyHint": "Solo los administradores pueden cambiar la encuesta de satisfacción."
       }
     },
     "aiConfig": {
