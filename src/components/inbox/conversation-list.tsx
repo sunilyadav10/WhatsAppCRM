@@ -7,11 +7,20 @@ import {
   matchesContactFilters,
   normalizeConversations,
 } from "@/lib/inbox/conversations";
-import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
+import {
+  applyInboxFilter,
+  applyTeamFilter,
+  type InboxFilter,
+  type TeamFilter,
+} from "@/lib/inbox/inbox-filters";
+import { formatWait, waitInfo } from "@/lib/inbox/response-target";
+import { isSnoozed } from "@/lib/inbox/snooze";
+import { useTeams } from "@/hooks/use-teams";
+import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
-import type { Conversation, ConversationStatus, Tag } from "@/types";
-import { Search, ChevronDown, X } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import type { Conversation, ConversationStatus, Tag, Team } from "@/types";
+import { Search, ChevronDown, X, Clock, AlarmClock, UsersRound } from "lucide-react";
+import { format, formatDistanceToNow } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { getDateLocale } from "@/i18n/date-locale";
 import { Input } from "@/components/ui/input";
@@ -63,12 +72,36 @@ export function ConversationList({
     { label: t("filterAll"), value: "all" },
     { label: t("filterUnread"), value: "unread" },
     { label: t("filterWaiting"), value: "waiting" },
+    { label: t("filterOverdue"), value: "overdue" },
     { label: t("filterUnassigned"), value: "unassigned" },
     { label: t("filterExpiring"), value: "expiring" },
     { label: t("filterOpen"), value: "open" },
     { label: t("filterPending"), value: "pending" },
     { label: t("filterClosed"), value: "closed" },
+    { label: t("filterSnoozed"), value: "snoozed" },
   ], [t]);
+
+  const { accountId } = useAuth();
+  const { teams, myTeamIds, teamsById } = useTeams();
+  const [teamFilter, setTeamFilter] = useState<TeamFilter>("all");
+  const [replyTarget, setReplyTarget] = useState(5);
+
+  // The account's reply target drives the overdue badge and filter.
+  useEffect(() => {
+    if (!accountId) return;
+    let cancelled = false;
+    createClient()
+      .from("accounts")
+      .select("reply_target_minutes")
+      .eq("id", accountId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled && data?.reply_target_minutes) setReplyTarget(data.reply_target_minutes as number);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [accountId]);
 
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<InboxFilter>(initialFilter);
@@ -172,7 +205,8 @@ export function ConversationList({
   }, [tags]);
 
   const filtered = useMemo(() => {
-    let result = applyInboxFilter(conversations, filter, now);
+    let result = applyInboxFilter(conversations, filter, now, replyTarget);
+    if (teams.length > 0) result = applyTeamFilter(result, teamFilter, myTeamIds);
 
     // Contact-based filters (tags via OR logic, exact company match).
     if (selectedTagIds.length > 0 || selectedCompany !== null) {
@@ -195,7 +229,7 @@ export function ConversationList({
     }
 
     return result;
-  }, [conversations, filter, now, search, selectedTagIds, selectedCompany]);
+  }, [conversations, filter, now, replyTarget, teams.length, teamFilter, myTeamIds, search, selectedTagIds, selectedCompany]);
 
   const toggleTag = useCallback((id: string) => {
     setSelectedTagIds((prev) =>
@@ -272,6 +306,66 @@ export function ConversationList({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+
+          {teams.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={cn(
+                  "inline-flex max-w-40 items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
+                  teamFilter !== "all"
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <UsersRound className="h-3 w-3 shrink-0" />
+                <span className="truncate">
+                  {teamFilter === "all"
+                    ? t("teamAll")
+                    : teamFilter === "mine"
+                      ? t("teamMine")
+                      : teamFilter === "none"
+                        ? t("teamNone")
+                        : (teamsById.get(teamFilter)?.name ?? t("teamAll"))}
+                </span>
+                <ChevronDown className="h-3 w-3 shrink-0" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                className="max-h-64 w-56 border-border bg-popover"
+              >
+                {(["all", "mine", "none"] as const).map((v) => (
+                  <DropdownMenuItem
+                    key={v}
+                    onClick={() => setTeamFilter(v)}
+                    className={cn(
+                      "text-sm",
+                      teamFilter === v ? "text-primary" : "text-popover-foreground"
+                    )}
+                  >
+                    {v === "all" ? t("teamAll") : v === "mine" ? t("teamMine") : t("teamNone")}
+                  </DropdownMenuItem>
+                ))}
+                {teams.map((team) => (
+                  <DropdownMenuItem
+                    key={team.id}
+                    onClick={() => setTeamFilter(team.id)}
+                    className={cn(
+                      "text-sm",
+                      teamFilter === team.id ? "text-primary" : "text-popover-foreground"
+                    )}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: team.color }}
+                      />
+                      <span className="truncate">{team.name}</span>
+                    </span>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
 
           {tags.length > 0 && (
             <DropdownMenu>
@@ -413,7 +507,13 @@ export function ConversationList({
           </div>
         ) : filtered.length === 0 ? (
           <div className="px-4 py-12 text-center">
-            <p className="text-sm text-muted-foreground">{t("noConversations")}</p>
+            <p className="text-sm text-muted-foreground">
+              {filter === "snoozed"
+                ? t("noSnoozed")
+                : filter === "overdue"
+                  ? t("noOverdue")
+                  : t("noConversations")}
+            </p>
           </div>
         ) : (
           <div className="flex flex-col">
@@ -424,6 +524,9 @@ export function ConversationList({
                 isActive={conv.id === activeConversationId}
                 onSelect={handleSelect}
                 t={t}
+                now={now}
+                replyTarget={replyTarget}
+                team={conv.team_id ? teamsById.get(conv.team_id) : undefined}
               />
             ))}
           </div>
@@ -438,14 +541,28 @@ interface ConversationItemProps {
   isActive: boolean;
   onSelect: (conversation: Conversation) => void;
   t: ReturnType<typeof useTranslations>;
+  now: number;
+  replyTarget: number;
+  team?: Team;
 }
+
+const WAIT_STYLES = {
+  ok: "text-muted-foreground",
+  soon: "text-amber-600 dark:text-amber-400",
+  overdue: "text-red-600 dark:text-red-400",
+} as const;
 
 function ConversationItem({
   conversation,
   isActive,
   onSelect,
   t,
+  now,
+  replyTarget,
+  team,
 }: ConversationItemProps) {
+  const snoozed = isSnoozed(conversation, now);
+  const wait = snoozed ? null : waitInfo(conversation, replyTarget, now);
   const dateLocale = getDateLocale(useLocale());
   const contact = conversation.contact;
   const displayName = contact?.name || contact?.phone || t("unknown");
@@ -497,6 +614,40 @@ function ConversationItem({
             {conversation.last_message_text || t("noMessagesYet")}
           </p>
           <div className="flex shrink-0 items-center gap-1.5">
+            {snoozed && conversation.snoozed_until && (
+              <span
+                className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground"
+                title={t("snoozedUntil", {
+                  time: format(new Date(conversation.snoozed_until), "PP p", { locale: dateLocale }),
+                })}
+              >
+                <AlarmClock className="h-3 w-3" />
+                {format(new Date(conversation.snoozed_until), "d MMM, HH:mm", { locale: dateLocale })}
+              </span>
+            )}
+            {wait && (
+              <span
+                className={cn(
+                  "inline-flex items-center gap-0.5 text-[10px] font-medium tabular-nums",
+                  WAIT_STYLES[wait.state]
+                )}
+                title={
+                  wait.state === "overdue"
+                    ? t("waitOverdue", { target: replyTarget })
+                    : t("waitWithin", { target: replyTarget })
+                }
+              >
+                <Clock className="h-3 w-3" />
+                {formatWait(wait.minutes)}
+              </span>
+            )}
+            {team && (
+              <span
+                className="h-2 w-2 rounded-sm"
+                style={{ backgroundColor: team.color }}
+                title={t("inTeam", { team: team.name })}
+              />
+            )}
             {conversation.unread_count > 0 && (
               <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
                 {conversation.unread_count}

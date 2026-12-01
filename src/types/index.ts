@@ -208,13 +208,47 @@ export interface Conversation {
   ai_autoreply_disabled?: boolean;
   ai_reply_count?: number;
   ai_handoff_summary?: string | null;
+  /** Hidden from the inbox until this time (migration 073). */
+  snoozed_until?: string | null;
+  snoozed_by?: string | null;
+  /** Team queue the chat sits in (migration 073). */
+  team_id?: string | null;
+}
+
+// ============================================================
+// Teams and internal notes (migration 073)
+// ============================================================
+
+export interface Team {
+  id: string;
+  account_id: string;
+  name: string;
+  color: string;
+  created_at: string;
+}
+
+export interface TeamMember {
+  team_id: string;
+  user_id: string;
+  account_id: string;
+}
+
+export interface ConversationNote {
+  id: string;
+  account_id: string;
+  conversation_id: string;
+  author_id: string | null;
+  body: string;
+  mentions: string[];
+  created_at: string;
+  edited_at?: string | null;
 }
 
 // ============================================================
 // Notifications (migration 027)
 // ============================================================
 
-export type NotificationType = 'conversation_assigned';
+export type NotificationType = 'conversation_assigned' | 'mention' | 'snooze_ended';
 
 export interface Notification {
   id: string;
@@ -599,8 +633,12 @@ export interface TagStepConfig {
 }
 
 export interface AssignConversationStepConfig {
-  mode: 'specific' | 'round_robin';
+  /** `team` moves the chat into a team queue and, unless
+   *  `team_assign` is false, hands it to the next member of that team. */
+  mode: 'specific' | 'round_robin' | 'team';
   agent_id?: string;
+  team_id?: string;
+  team_assign?: boolean;
 }
 
 export interface UpdateContactFieldStepConfig {

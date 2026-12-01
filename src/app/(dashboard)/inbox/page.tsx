@@ -665,6 +665,19 @@ function InboxPageInner() {
     [activeConversation]
   );
 
+  // Snooze and team changes from the thread header.
+  const handleConversationPatch = useCallback(
+    (conversationId: string, patch: Partial<Conversation>) => {
+      setConversations((prev) =>
+        prev.map((c) => (c.id === conversationId ? { ...c, ...patch } : c))
+      );
+      setActiveConversation((prev) =>
+        prev && prev.id === conversationId ? { ...prev, ...patch } : prev
+      );
+    },
+    []
+  );
+
   // On mobile (<lg) we show a SINGLE pane — either the list or the
   // thread — rather than cramming both side-by-side. Selecting a
   // conversation slides the thread in; the thread's back button pops
@@ -749,6 +762,7 @@ function InboxPageInner() {
             onUpdateMessage={handleUpdateMessage}
             onStatusChange={handleStatusChange}
             onAssignChange={handleAssignChange}
+            onConversationPatch={handleConversationPatch}
             onBack={handleCloseConversation}
             resyncToken={resyncToken}
             onRefresh={handleManualRefresh}

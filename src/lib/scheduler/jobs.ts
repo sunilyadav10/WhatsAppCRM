@@ -197,3 +197,20 @@ export async function sendDueScheduledBroadcasts(
   }
   return { started, failed }
 }
+
+// ---- 4. snoozed chats ---------------------------------------
+
+/**
+ * Bring snoozed chats back when their time comes and tell whoever owns
+ * them. A customer message wakes a chat sooner (database trigger), and
+ * the inbox already hides a snooze once its time passes, so a missed
+ * tick only delays the notification.
+ */
+export async function wakeSnoozedConversations(): Promise<{ woken: number; error?: string }> {
+  const { data, error } = await flowsAdmin().rpc('wake_snoozed_conversations', { p_limit: 200 })
+  if (error) {
+    console.error('[scheduler] snooze wake-up failed:', error.message)
+    return { woken: 0, error: error.message }
+  }
+  return { woken: typeof data === 'number' ? data : 0 }
+}

@@ -20,6 +20,11 @@ const tablesWithoutDomainData = new Set([
   "email_default_checks",
   // Assignment log; every row belongs to a conversation, which is checked.
   "conversation_assignments",
+  // Team queue setup (names and who is in them); no customer data.
+  "teams",
+  "team_members",
+  // Internal notes; every row belongs to a conversation, which is checked.
+  "conversation_notes",
 ]);
 
 function accountScopedTables(): Set<string> {

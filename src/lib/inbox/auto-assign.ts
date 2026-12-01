@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import {
   dispatchConversationAssigned,
   resolveRoundRobinAssignee,
+  teamMemberIds,
 } from '@/lib/automations/engine'
 
 export interface AutoAssignSettings {
@@ -57,17 +58,20 @@ export async function maybeAutoAssign(input: {
 
     const { data: conv } = await db
       .from('conversations')
-      .select('status, assigned_agent_id')
+      .select('status, assigned_agent_id, team_id')
       .eq('id', conversationId)
       .eq('account_id', accountId)
       .maybeSingle()
-    const c = conv as { status?: string; assigned_agent_id?: string | null } | null
+    const c = conv as { status?: string; assigned_agent_id?: string | null; team_id?: string | null } | null
     if (!c) return { assigned: false, reason: 'error' }
     if (c.assigned_agent_id) return { assigned: false, reason: 'already_assigned' }
     if (c.status === 'closed') return { assigned: false, reason: 'closed' }
 
+    // A chat in a team queue goes to a member of that team. A team with
+    // nobody in it falls back to the account's usual pool.
+    const teamPool = c.team_id ? await teamMemberIds(db, accountId, c.team_id) : []
     const agentId = await resolveRoundRobinAssignee(db, accountId, {
-      pool: settings.auto_assign_pool ?? null,
+      pool: teamPool.length > 0 ? teamPool : (settings.auto_assign_pool ?? null),
       onlineOnly: Boolean(settings.auto_assign_online_only),
     })
     if (!agentId) return { assigned: false, reason: 'nobody_available' }
@@ -90,3 +94,4 @@ export async function maybeAutoAssign(input: {
     return { assigned: false, reason: 'error' }
   }
 }
+

@@ -356,7 +356,18 @@
       "clearAll": "Clear all",
       "noConversations": "No conversations found",
       "noMessagesYet": "No messages yet",
-      "unknown": "Unknown"
+      "unknown": "Unknown",
+      "filterOverdue": "Past reply target",
+      "filterSnoozed": "Snoozed",
+      "teamAll": "All teams",
+      "teamMine": "My teams",
+      "teamNone": "No team",
+      "noSnoozed": "No snoozed chats",
+      "noOverdue": "Nobody is waiting past your reply target",
+      "snoozedUntil": "Snoozed until {time}",
+      "waitOverdue": "Waiting longer than your {target} min reply target",
+      "waitWithin": "Waiting for a reply (target {target} min)",
+      "inTeam": "In the {team} queue"
     },
     "messageThread": {
       "backToConversations": "Back to conversations",
@@ -619,6 +630,57 @@
       "startChat": "Start chat",
       "cancel": "Cancel",
       "failed": "Couldn't start the chat"
+    },
+    "snooze": {
+      "snooze": "Snooze",
+      "snoozed": "Snoozed",
+      "menuHint": "Hide this chat until",
+      "preset": {
+        "1h": "In 1 hour",
+        "3h": "In 3 hours",
+        "tomorrow": "Tomorrow",
+        "nextWeek": "Next week"
+      },
+      "custom": "Pick a date and time",
+      "unsnooze": "Unsnooze",
+      "failed": "Could not change the snooze. Try again.",
+      "snoozedToast": "Snoozed until {time}. It comes back sooner if the customer writes.",
+      "unsnoozedToast": "Chat is back in the inbox",
+      "customTitle": "Snooze until",
+      "customDescription": "The chat leaves the inbox and comes back at this time, or as soon as the customer writes.",
+      "customLabel": "Date and time",
+      "customInvalid": "Pick a time at least a minute from now.",
+      "cancel": "Cancel",
+      "confirm": "Snooze",
+      "bannerText": "Snoozed until {time}. A new customer message brings it back."
+    },
+    "teams": {
+      "team": "Team",
+      "chooseTeam": "Move to a team queue",
+      "inTeam": "In the {team} queue",
+      "menuHint": "Move to queue",
+      "noTeam": "Remove from queue",
+      "moveFailed": "Could not move the chat. Try again.",
+      "movedToast": "Moved to {team}",
+      "removedToast": "Removed from the queue"
+    },
+    "notes": {
+      "noteBy": "Note by {name}",
+      "onlyTeam": "Only your team sees this",
+      "delete": "Delete note",
+      "deleteFailed": "Could not delete the note.",
+      "saveFailed": "Could not save the note. Try again.",
+      "mentionedToast": "{count, plural, one {# teammate notified} other {# teammates notified}}",
+      "mentionList": "Teammates",
+      "placeholder": "Write a note for your team. Type @ to mention someone.",
+      "readOnly": "Viewers cannot add notes",
+      "mentionButton": "Mention a teammate",
+      "add": "Add note",
+      "hint": "Notes stay inside your workspace and are never sent to the customer. Ctrl+Enter adds the note.",
+      "composerTabs": "Reply or note",
+      "tabReply": "Reply",
+      "tabNote": "Internal note",
+      "formerTeammate": "Former teammate"
     }
   },
   "Contacts": {
@@ -1468,7 +1530,8 @@
         "modeLabel": "Mode",
         "modes": {
           "round_robin": "Round-robin",
-          "specific": "Specific agent"
+          "specific": "Specific agent",
+          "team": "Team queue"
         },
         "agentLabel": "Agent",
         "fieldLabel": "Field",
@@ -1528,7 +1591,12 @@
         "askAiPlaceholderSave": "For example: Is the customer asking to book? Answer yes or no.",
         "askAiVarKeyLabel": "Save answer as",
         "askAiVarKeyHint": "Use {token} in later messages, or check it with a \"Saved answer\" condition.",
-        "askAiHint": "Needs AI switched on in Settings, AI Assistant. Each run uses your AI provider credits."
+        "askAiHint": "Needs AI switched on in Settings, AI Assistant. Each run uses your AI provider credits.",
+        "teamLabel": "Team",
+        "teamAssign": "Also assign to the next available member of this team",
+        "selectTeam": "Choose a team",
+        "noTeams": "No teams yet. Create them in Settings, Inbox, Team queues.",
+        "unknownTeam": "Team no longer exists"
       },
       "preview": {
         "noText": "no text yet",
@@ -2542,6 +2610,42 @@
         "saveSuccess": "Auto-assignment saved",
         "saveFailed": "Couldn't save auto-assignment",
         "loadFailed": "Couldn't load auto-assignment"
+      },
+      "teams": {
+        "title": "Team queues",
+        "description": "Group teammates into teams such as Sales or Support. Chats moved into a team's queue show under that team in the inbox and are auto-assigned only to its members.",
+        "loading": "Loading teams",
+        "emptyTitle": "No teams yet",
+        "emptyHint": "Create a team, add its members, then move chats into its queue from the chat header or with an automation.",
+        "noMembers": "No members yet",
+        "openChats": "{count, plural, one {# open chat} other {# open chats}}",
+        "unnamed": "Unnamed teammate",
+        "edit": "Edit",
+        "delete": "Delete",
+        "editTeam": "Edit {team}",
+        "deleteTeam": "Delete {team}",
+        "add": "Add a team",
+        "adminOnlyHint": "Only admins and the owner can change teams.",
+        "newTitle": "New team",
+        "editTitle": "Edit team",
+        "dialogDescription": "Name the team and choose who answers its chats.",
+        "nameLabel": "Team name",
+        "namePlaceholder": "For example Sales",
+        "duplicate": "A team with this name already exists.",
+        "colorLabel": "Colour",
+        "membersLabel": "Members",
+        "noPeople": "Invite teammates first in Settings, Team members.",
+        "membersHint": "Only owners, admins and agents can answer chats, so viewers are not listed.",
+        "cancel": "Cancel",
+        "save": "Save team",
+        "saveFailed": "Could not save the team. Try again.",
+        "membersFailed": "The team was saved, but some members could not be updated.",
+        "created": "Team created",
+        "updated": "Team updated",
+        "deleteTitle": "Delete {team}?",
+        "deleteDescription": "Chats in this queue stay where they are and simply leave the queue. Automations that use this team will skip it.",
+        "deleteFailed": "Could not delete the team.",
+        "deleted": "{team} deleted"
       }
     },
     "aiConfig": {
@@ -2914,7 +3018,10 @@
     "retry": "Retry",
     "emptyTitle": "No notifications yet",
     "emptyDesc": "You'll see an alert here when someone assigns you a conversation.",
-    "unread": "Unread"
+    "unread": "Unread",
+    "mentionTitle": "{actor} mentioned you",
+    "snoozeEndedTitle": "Snooze ended",
+    "snoozeEndedBody": "Your chat with {contact} is back in the inbox"
   },
   "Agents": {
     "title": "AI Agents",
@@ -3338,7 +3445,8 @@
       "askAiInstructionsRequired": "Ask AI needs instructions",
       "askAiInstructionsTooLong": "Ask AI instructions can be at most {max} characters",
       "askAiOutputInvalid": "Ask AI output must be reply or save",
-      "askAiVarKeyInvalid": "Ask AI variable name can use letters, digits and underscores, starting with a letter"
+      "askAiVarKeyInvalid": "Ask AI variable name can use letters, digits and underscores, starting with a letter",
+      "teamRequired": "team is required when mode is \"team\""
     },
     "templates": {
       "nameRequired": "Template name is required.",
