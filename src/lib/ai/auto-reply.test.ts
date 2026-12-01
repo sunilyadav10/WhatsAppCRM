@@ -10,6 +10,8 @@ const h = vi.hoisted(() => ({
   engineSendText: vi.fn(),
   loadAccountMetaCredentials: vi.fn(),
   sendTypingIndicator: vi.fn(),
+  loadAgentContext: vi.fn(),
+  applyAgentActions: vi.fn(),
   state: {
     conv: null as Record<string, unknown> | null,
     autoResponders: [] as Record<string, unknown>[],
@@ -25,6 +27,10 @@ vi.mock('./config', () => ({ loadAiConfig: h.loadAiConfig }))
 vi.mock('./context', () => ({ buildConversationContext: h.buildConversationContext }))
 vi.mock('./knowledge', () => ({ retrieveKnowledge: h.retrieveKnowledge }))
 vi.mock('./generate', () => ({ generateReply: h.generateReply }))
+vi.mock('./agent-run', () => ({
+  loadAgentContext: h.loadAgentContext,
+  applyAgentActions: h.applyAgentActions,
+}))
 vi.mock('@/lib/flows/meta-send', () => ({
   engineSendText: h.engineSendText,
   loadAccountMetaCredentials: h.loadAccountMetaCredentials,
@@ -134,6 +140,47 @@ beforeEach(() => {
     accessToken: 'tok',
   })
   h.sendTypingIndicator.mockResolvedValue(undefined)
+  h.loadAgentContext.mockResolvedValue({ tags: [], teams: [], prompt: null })
+  h.applyAgentActions.mockResolvedValue([])
+})
+
+describe('dispatchInboundToAiReply — assistant actions', () => {
+  it('sends the reply without markers, then applies allowed actions', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ agentActions: ['add_tag', 'close_chat'] }))
+    h.loadAgentContext.mockResolvedValue({
+      tags: [{ id: 't1', name: 'VIP' }],
+      teams: [],
+      prompt: 'Actions you may take',
+    })
+    h.generateReply.mockResolvedValue({
+      text: 'You are welcome, goodbye!\n[[TAG: VIP]]\n[[TAG: Unknown]]\n[[CLOSE]]',
+      handoff: false,
+    })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'You are welcome, goodbye!' }),
+    )
+    expect(h.applyAgentActions).toHaveBeenCalledTimes(1)
+    const call = h.applyAgentActions.mock.calls[0][1]
+    expect(call.actions).toEqual({ tags: [{ id: 't1', name: 'VIP' }], team: null, close: true })
+    expect(h.generateReply.mock.calls[0][0].systemPrompt).toContain('Actions you may take')
+  })
+
+  it('ignores markers for actions that are switched off', async () => {
+    h.generateReply.mockResolvedValue({ text: 'Bye!\n[[CLOSE]]', handoff: false })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalledWith(expect.objectContaining({ text: 'Bye!' }))
+    expect(h.applyAgentActions).not.toHaveBeenCalled()
+  })
+
+  it('acts without sending when only a marker came back', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ agentActions: ['route_team'] }))
+    h.loadAgentContext.mockResolvedValue({ tags: [], teams: [{ id: 'b', name: 'Billing' }], prompt: 'x' })
+    h.generateReply.mockResolvedValue({ text: '[[TEAM: Billing]]', handoff: false })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.applyAgentActions.mock.calls[0][1].actions.team).toEqual({ id: 'b', name: 'Billing' })
+  })
 })
 
 describe('dispatchInboundToAiReply — eligibility gates', () => {

@@ -15,6 +15,8 @@ import {
 } from '@/lib/flows/meta-send'
 import { sendTypingIndicator } from '@/lib/whatsapp/meta-api'
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
+import { extractAgentActions, hasAgentActions, resolveAgentActions } from './agent-actions'
+import { applyAgentActions, loadAgentContext } from './agent-run'
 
 interface DispatchArgs {
   /** Tenancy key — drives config, contact, and whatsapp_config lookups. */
@@ -142,17 +144,29 @@ export async function dispatchInboundToAiReply(
       latestUserMessage(messages),
     )
 
+    // Actions the admin switched on (tag, team, close, customer record).
+    const allowed = config.agentActions ?? []
+    const agent = await loadAgentContext(db, { accountId, contactId, allowed })
+
     const systemPrompt = buildSystemPrompt({
       userPrompt: config.systemPrompt,
       mode: 'auto_reply',
       knowledge,
       transcript: messages,
+      agent: agent.prompt,
     })
 
-    const { text, handoff, usage } = await generateReply({
+    const generated = await generateReply({
       config,
       systemPrompt,
       messages,
+    })
+    const { handoff, usage } = generated
+    const extracted = extractAgentActions(generated.text)
+    const text = extracted.text
+    const actions = resolveAgentActions(extracted.requested, allowed, {
+      tags: agent.tags,
+      teams: agent.teams,
     })
 
     // Record token spend on the account's BYO key. Fire-and-forget so it
@@ -169,7 +183,7 @@ export async function dispatchInboundToAiReply(
       usage,
     })
 
-    if (handoff || !text) {
+    if (handoff || (!text && !hasAgentActions(actions))) {
       // The model can't (or shouldn't) answer — stop auto-replying on
       // this thread and hand it to a human. We (a) pause the bot here
       // (sticky until re-enabled), (b) route the conversation to the
@@ -234,14 +248,31 @@ export async function dispatchInboundToAiReply(
     }
     if (claimed !== true) return
 
-    await engineSendText({
-      accountId,
-      userId: configOwnerUserId,
-      conversationId,
-      contactId,
-      text,
-      aiGenerated: true,
-    })
+    if (text) {
+      await engineSendText({
+        accountId,
+        userId: configOwnerUserId,
+        conversationId,
+        contactId,
+        text,
+        aiGenerated: true,
+      })
+    }
+
+    // Act after the reply, so a closing "you're welcome" lands before the
+    // chat closes and a routed customer is told first.
+    if (hasAgentActions(actions)) {
+      await applyAgentActions(db, {
+        accountId,
+        conversationId,
+        contactId,
+        actions,
+        handoffSummary: buildHandoffSummary({
+          messages,
+          replyCount: (conv.ai_reply_count ?? 0) + 1,
+        }),
+      })
+    }
   } catch (err) {
     console.error('[ai auto-reply] dispatch failed:', err)
   }

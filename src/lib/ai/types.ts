@@ -6,6 +6,8 @@
 // whether the account is on OpenAI or Anthropic.
 // ============================================================
 
+import type { AgentAction } from './agent-actions'
+
 export type AiProvider = 'openai' | 'anthropic' | 'openai_compatible'
 
 /**
@@ -31,6 +33,9 @@ export interface AiConfig {
    *  knowledge base is embedded and semantic retrieval turns on; when
    *  null, retrieval falls back to lexical full-text search. */
   embeddingsApiKey: string | null
+  /** Actions the auto-reply assistant may take (Settings > AI). Empty
+   *  when none are switched on; absent on configs built elsewhere. */
+  agentActions?: AgentAction[]
 }
 
 /** A single conversation turn in the shape both providers accept. */

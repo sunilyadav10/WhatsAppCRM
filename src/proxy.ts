@@ -120,7 +120,9 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
+  // The app manifest, service worker and offline page are public and
+  // must load even for a signed-out or half-signed-in browser.
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|offline.html|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }

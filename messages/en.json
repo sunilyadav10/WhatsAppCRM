@@ -45,7 +45,8 @@
     "navGroupFrontDesk": "Conversations",
     "navGroupGrowth": "Sales and outreach",
     "navGroupAutomation": "Automation",
-    "reports": "Team report"
+    "reports": "Team report",
+    "menuInstall": "Install app"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -461,7 +462,8 @@
       "translateDraft": "Translate into the customer's language",
       "translatedTo": "Translated to {language}. Check it before sending.",
       "alreadyInLanguage": "Already in the customer's language ({language}).",
-      "alreadyInLanguageUnknown": "Already in the customer's language."
+      "alreadyInLanguageUnknown": "Already in the customer's language.",
+      "whatsappForm": "WhatsApp form"
     },
     "bubble": {
       "photo": "Photo",
@@ -681,6 +683,25 @@
       "tabReply": "Reply",
       "tabNote": "Internal note",
       "formerTeammate": "Former teammate"
+    },
+    "forms": {
+      "title": "Send a WhatsApp form",
+      "description": "Pick a form you published in WhatsApp Manager. The customer fills it in inside WhatsApp and the answers arrive in this chat.",
+      "loading": "Loading your published forms",
+      "retry": "Try again",
+      "none": "No published forms yet. Build one in WhatsApp Manager under Flows, publish it, then come back here.",
+      "openManager": "Open WhatsApp Manager",
+      "pick": "Form",
+      "bodyLabel": "Message",
+      "ctaLabel": "Button text",
+      "ctaHint": "Shown on the button that opens the form. Up to {max} characters.",
+      "cancel": "Cancel",
+      "send": "Send form",
+      "sent": "Form \"{name}\" sent",
+      "sendFailed": "The form could not be sent",
+      "loadFailed": "Your forms could not be loaded",
+      "defaultBody": "Please fill in this short form so we can help you faster.",
+      "defaultCta": "Open form"
     }
   },
   "Contacts": {
@@ -2794,7 +2815,32 @@
       "providerOpenAiCompatible": "OpenAI-compatible API",
       "baseUrl": "Base URL",
       "baseUrlHint": "Base URL for the OpenAI-compatible API, for example https://api.groq.com/openai/v1. /chat/completions is added automatically unless you include that path yourself.",
-      "missingBaseUrl": "Enter the Base URL for the OpenAI-compatible API."
+      "missingBaseUrl": "Enter the Base URL for the OpenAI-compatible API.",
+      "actions": {
+        "title": "What the assistant may do",
+        "description": "Besides replying, the automatic assistant can act like an agent. Each switch saves straight away.",
+        "needsAutoReply": "These only apply while automatic replies are on.",
+        "logged": "Every action the assistant takes is recorded in Settings > Activity log.",
+        "saveFailed": "The change could not be saved",
+        "turnedOn": "{action}: on",
+        "turnedOff": "{action}: off",
+        "contact_details": {
+          "title": "Read the customer record",
+          "hint": "Uses the customer's name, email, company, country, tags, custom fields and open deals to answer."
+        },
+        "add_tag": {
+          "title": "Tag customers",
+          "hint": "Adds one of your existing tags when the chat clearly shows it applies, for example \"VIP\" or \"Interested\". It never creates new tags."
+        },
+        "route_team": {
+          "title": "Pass chats to a team",
+          "hint": "Moves the chat to a team's queue, assigns the next team member and stops automatic replies there."
+        },
+        "close_chat": {
+          "title": "Close finished chats",
+          "hint": "Closes the chat once the customer has clearly finished, for example after saying thanks and goodbye."
+        }
+      }
     },
     "aiKnowledge": {
       "loadFailed": "Failed to load knowledge base",
@@ -3085,7 +3131,10 @@
         "whatsapp_connected": "{actor} connected WhatsApp number {label}",
         "whatsapp_updated": "{actor} updated the WhatsApp connection",
         "unknown": "{actor}: {action} {label}",
-        "member_two_step_reset": "{actor} reset two-step sign-in for {label}"
+        "member_two_step_reset": "{actor} reset two-step sign-in for {label}",
+        "ai_tagged": "The AI assistant tagged {label} as {to}",
+        "ai_routed": "The AI assistant passed the chat with {label} to team {to}",
+        "ai_closed": "The AI assistant closed the chat with {label}"
       }
     }
   },
@@ -3804,7 +3853,8 @@
       "textTooLong": "That text is too long. Keep it under {max} characters.",
       "languageUnknown": "Couldn't tell which language the customer writes in yet.",
       "briefTooShort": "Describe the message in at least {min} characters.",
-      "tagsLoadFailed": "Couldn't load your tags."
+      "tagsLoadFailed": "Couldn't load your tags.",
+      "agentActionsNeedSetup": "Set up the AI assistant first, then choose what it may do."
     },
     "automations": {
       "copyName": "{name} (Copy)",
@@ -3922,6 +3972,18 @@
     },
     "assign": {
       "invalidAgent": "agent_id must be a user id or null"
+    },
+    "forms": {
+      "notConnected": "Connect WhatsApp in Settings first.",
+      "noBusinessAccount": "Add your WhatsApp Business Account ID in Settings > WhatsApp to use forms.",
+      "loadFailed": "WhatsApp did not return your forms: {message}",
+      "pickForm": "Pick a form to send.",
+      "bodyInvalid": "Write a message of up to {max} characters.",
+      "ctaInvalid": "Write button text of up to {max} characters.",
+      "headerInvalid": "The heading can be up to {max} characters.",
+      "windowClosed": "Forms can only be sent within 24 hours of the customer's last message. Send a template instead.",
+      "readFailed": "The form's first screen could not be read from WhatsApp. Check the form is published.",
+      "sendFailed": "WhatsApp did not accept the form: {message}"
     }
   },
   "Reports": {

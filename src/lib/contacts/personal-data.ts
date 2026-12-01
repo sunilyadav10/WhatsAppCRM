@@ -59,7 +59,7 @@ export async function collectContactData(
   const contact = await loadContact(db, accountId, contactId);
   const convIds = await conversationIds(db, accountId, contactId);
 
-  const [tags, customValues, contactNotes, deals, broadcasts] = await Promise.all([
+  const [tags, customValues, contactNotes, deals, broadcasts, forms] = await Promise.all([
     db.from('contact_tags').select('tags(name)').eq('contact_id', contactId),
     db.from('contact_custom_values').select('value, custom_fields(field_name)').eq('contact_id', contactId),
     db.from('contact_notes').select('note_text, created_at').eq('contact_id', contactId).order('created_at'),
@@ -72,6 +72,11 @@ export async function collectContactData(
       .from('broadcast_recipients')
       .select('status, sent_at, delivered_at, read_at, replied_at, button_text, broadcasts(name, template_name)')
       .eq('contact_id', contactId),
+    db
+      .from('whatsapp_form_sends')
+      .select('flow_name, status, answers, created_at, answered_at')
+      .eq('contact_id', contactId)
+      .eq('account_id', accountId),
   ]);
 
   const messages = convIds.length
@@ -112,6 +117,7 @@ export async function collectContactData(
     notes: contactNotes.data ?? [],
     deals: deals.data ?? [],
     broadcasts: (broadcasts.data ?? []) as unknown[],
+    forms: (forms?.data ?? []) as unknown[],
     conversations: ((convRows ?? []) as { id: string }[]).map((conv) => ({
       ...conv,
       messages: messages
