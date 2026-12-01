@@ -898,7 +898,13 @@
     },
     "board": {
       "dropDealHere": "Drop a deal here",
-      "addDeal": "Add Deal"
+      "addDeal": "Add Deal",
+      "dndDeal": "deal",
+      "dndPicked": "Picked up {deal}.",
+      "dndOver": "{deal} is over {stage}.",
+      "dndDropped": "Moved {deal} to {stage}.",
+      "dndCancelled": "Stopped moving {deal}.",
+      "dndInstructions": "To move a deal, press Space to pick it up, use the arrow keys to choose a stage, then press Space again to drop it. Press Escape to cancel."
     },
     "card": {
       "noContact": "No contact",
@@ -946,7 +952,10 @@
       "toastMarkedLost": "Marked as lost",
       "toastReopened": "Deal reopened",
       "toastFailedDelete": "Failed to delete deal",
-      "toastDeleted": "Deal deleted"
+      "toastDeleted": "Deal deleted",
+      "needTitle": "Add a deal title to save.",
+      "needContact": "Choose a contact to save.",
+      "needTitleAndContact": "Add a title and choose a contact to save."
     },
     "settings": {
       "managePipeline": "Manage Pipeline",
@@ -1143,7 +1152,8 @@
         "calculating": "Calculating…",
         "estimatedRecipients": "estimated recipients",
         "selectTypeForEstimate": "Select an audience type to see the estimate.",
-        "optedOutSkipped": "{count, plural, one {# opted out, will be skipped} other {# opted out, will be skipped}}"
+        "optedOutSkipped": "{count, plural, one {# opted out, will be skipped} other {# opted out, will be skipped}}",
+        "noCustomFields": "There are no custom fields yet. An admin can add them in Settings, Fields and tags."
       },
       "personalize": {
         "title": "Personalize Variables",
@@ -1172,7 +1182,7 @@
         "enterValue": "Enter value...",
         "loadingFields": "Loading…",
         "noCustomFields": "No custom fields",
-        "unmappedWarning": "Map every placeholder before continuing — still missing <mono>{keys}</mono>. Otherwise those placeholders will ship to Meta as empty strings.",
+        "unmappedWarning": "Fill in every placeholder before you continue. Still missing: <mono>{keys}</mono>. Empty placeholders would arrive blank in the message.",
         "fieldMap": {
           "name": "Name",
           "phone": "Phone",
@@ -1389,7 +1399,9 @@
       "tags": {
         "select": "Select a tag…",
         "placeholder": "Tag id",
-        "unknown": "{id} (unknown tag)"
+        "unknown": "{id} (unknown tag)",
+        "none": "There are no tags yet.",
+        "createOne": "Create one in Settings"
       },
       "fields": {
         "name": "Name",
@@ -1521,7 +1533,14 @@
       },
       "scheduleUnsupported": "Scheduled automations are not supported. To send messages at a set time, use a scheduled broadcast. Switch this automation to another trigger to turn it on.",
       "testRun": "Test run",
-      "testSaveFirst": "Save your changes first. A test run uses the saved version."
+      "testSaveFirst": "Save your changes first. A test run uses the saved version.",
+      "leave": {
+        "title": "Leave without saving?",
+        "desc": "You have changes that are not saved yet. Save them now, or leave and lose them.",
+        "discard": "Leave without saving",
+        "stay": "Keep editing",
+        "save": "Save and leave"
+      }
     },
     "test": {
       "title": "Test run",
@@ -1766,7 +1785,8 @@
     "validation": {
       "noIssues": "No issues. Ready to activate.",
       "summary": "{errorCount} {errorCount, plural, =1 {error} other {errors}}, {warningCount} {warningCount, plural, =1 {warning} other {warnings}}",
-      "jumpToNode": "Jump to node {key}"
+      "jumpToNode": "Jump to node {key}",
+      "openTrigger": "Edit in List view"
     },
     "editorState": {
       "saved": "Saved.",
@@ -2224,7 +2244,8 @@
         "toastBroken": "WhatsApp is not working. See the failed checks.",
         "toastUnreachable": "Could not run the check. Try again in a moment."
       },
-      "adminOnlyHint": "Only admins can change the WhatsApp connection."
+      "adminOnlyHint": "Only admins can change the WhatsApp connection.",
+      "webhookLocalHint": "This is a local address, so Meta cannot reach it. Use your public HTTPS address (for example your ngrok URL) in the Meta dashboard, or set NEXT_PUBLIC_SITE_URL so it shows here."
     },
     "sections": {
       "overview": "Overview",
@@ -2370,7 +2391,7 @@
     },
     "apiKeys": {
       "title": "API keys",
-      "description": "Keys authenticate the public REST API (<apiCode>/api/v1</apiCode>) so you can build your own automations. Send them as <headerCode>Authorization: Bearer &lt;key&gt;</headerCode>.",
+      "description": "Keys authenticate the public REST API (<apiCode>/api/v1</apiCode>) so you can build your own automations. Send them as <headerCode>Authorization: Bearer YOUR_API_KEY</headerCode>.",
       "newApiKey": "New API key",
       "noApiKeys": "No API keys yet.",
       "createOneHint": "Click <bold>New API key</bold> to create one.",

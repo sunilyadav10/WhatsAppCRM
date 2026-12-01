@@ -116,10 +116,13 @@ export function WhatsAppConfig() {
   const [mirrorMedia, setMirrorMedia] = useState(true);
   const [savingMirror, setSavingMirror] = useState(false);
 
-  const webhookUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}/api/whatsapp/webhook`
-      : '';
+  // Prefer the public site address when configured: Meta has to reach
+  // this URL from the internet, so a localhost origin (local dev) would
+  // be the wrong thing to paste into the Meta dashboard.
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '');
+  const origin = siteUrl || (typeof window !== 'undefined' ? window.location.origin : '');
+  const webhookUrl = origin ? `${origin}/api/whatsapp/webhook` : '';
+  const webhookIsLocal = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(origin);
 
   const fetchConfig = useCallback(async (acctId: string) => {
     setLoading(true);
@@ -701,6 +704,9 @@ export function WhatsAppConfig() {
                   <Copy className="size-4" />
                 </Button>
               </div>
+              {webhookIsLocal && (
+                <p className="text-xs text-amber-700 dark:text-amber-300">{t('webhookLocalHint')}</p>
+              )}
             </div>
           </CardContent>
         </Card>

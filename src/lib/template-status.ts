@@ -27,27 +27,27 @@ export const templateStatusConfig: Record<
   },
   PENDING: {
     label: t('PENDING'),
-    classes: 'bg-yellow-600/20 text-yellow-400 border-yellow-600/30',
+    classes: 'bg-amber-500/15 text-amber-700 border-amber-600/30 dark:text-amber-300',
   },
   APPROVED: {
     label: t('APPROVED'),
-    classes: 'bg-primary/20 text-primary border-primary/30',
+    classes: 'bg-[var(--wa-ok)]/15 text-[var(--wa-ok)] border-[var(--wa-ok)]/30',
   },
   REJECTED: {
     label: t('REJECTED'),
-    classes: 'bg-red-600/20 text-red-400 border-red-600/30',
+    classes: 'bg-destructive/10 text-destructive border-destructive/30',
   },
   PAUSED: {
     label: t('PAUSED'),
-    classes: 'bg-orange-600/20 text-orange-400 border-orange-600/30',
+    classes: 'bg-orange-500/15 text-orange-700 border-orange-600/30 dark:text-orange-300',
   },
   DISABLED: {
     label: t('DISABLED'),
-    classes: 'bg-red-900/30 text-red-500 border-red-900/40',
+    classes: 'bg-destructive/15 text-destructive border-destructive/40',
   },
   IN_APPEAL: {
     label: t('IN_APPEAL'),
-    classes: 'bg-blue-600/20 text-blue-400 border-blue-600/30',
+    classes: 'bg-blue-500/15 text-blue-700 border-blue-600/30 dark:text-blue-300',
   },
   PENDING_DELETION: {
     label: t('PENDING_DELETION'),

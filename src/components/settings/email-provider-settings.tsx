@@ -36,6 +36,8 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { SettingsPanelHead } from '@/components/settings/settings-panel-head';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/hooks/use-auth';
+import { hasMinRole } from '@/lib/auth/roles';
 
 type Kind = 'ms365' | 'resend';
 
@@ -107,6 +109,10 @@ function visibleIds(kind: Kind, creds: Record<string, string | null>): Record<st
 export function EmailProviderSettings() {
   const t = useTranslations('Settings.email');
   const locale = useLocale();
+  const { accountRole } = useAuth();
+  // Email settings are admin-only; skip the request (and its 403) for
+  // anyone else once the role is known.
+  const isAdmin = accountRole ? hasMinRole(accountRole, 'admin') : null;
 
   const [loading, setLoading] = useState(true);
   const [forbidden, setForbidden] = useState(false);
@@ -155,8 +161,8 @@ export function EmailProviderSettings() {
   }, [t]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (isAdmin) void load();
+  }, [load, isAdmin]);
 
   const own = settings?.own ?? null;
   const fallback = settings?.fallback ?? null;
@@ -289,7 +295,7 @@ export function EmailProviderSettings() {
     return rtf.format(Math.round(diff / 86400), 'day');
   };
 
-  if (loading) {
+  if (loading && isAdmin !== false) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" /> {t('loading')}
@@ -297,7 +303,7 @@ export function EmailProviderSettings() {
     );
   }
 
-  if (forbidden) {
+  if (forbidden || isAdmin === false) {
     return (
       <>
         <SettingsPanelHead title={t('title')} description={t('desc')} />

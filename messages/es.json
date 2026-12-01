@@ -898,7 +898,13 @@
     },
     "board": {
       "dropDealHere": "Suelta un negocio aquí",
-      "addDeal": "Agregar negocio"
+      "addDeal": "Agregar negocio",
+      "dndDeal": "oportunidad",
+      "dndPicked": "Has tomado {deal}.",
+      "dndOver": "{deal} está sobre {stage}.",
+      "dndDropped": "{deal} movida a {stage}.",
+      "dndCancelled": "Se dejó de mover {deal}.",
+      "dndInstructions": "Para mover una oportunidad, pulsa Espacio para tomarla, usa las flechas para elegir una etapa y pulsa Espacio de nuevo para soltarla. Pulsa Escape para cancelar."
     },
     "card": {
       "noContact": "Sin contacto",
@@ -946,7 +952,10 @@
       "toastMarkedLost": "Marcado como perdido",
       "toastReopened": "Negocio reabierto",
       "toastFailedDelete": "Error al eliminar el negocio",
-      "toastDeleted": "Negocio eliminado"
+      "toastDeleted": "Negocio eliminado",
+      "needTitle": "Añade un título para guardar.",
+      "needContact": "Elige un contacto para guardar.",
+      "needTitleAndContact": "Añade un título y elige un contacto para guardar."
     },
     "settings": {
       "managePipeline": "Administrar pipeline",
@@ -1143,7 +1152,8 @@
         "calculating": "Calculando…",
         "estimatedRecipients": "destinatarios estimados",
         "selectTypeForEstimate": "Selecciona un tipo de audiencia para ver la estimación.",
-        "optedOutSkipped": "{count, plural, one {# dado de baja, se omitirá} other {# dados de baja, se omitirán}}"
+        "optedOutSkipped": "{count, plural, one {# dado de baja, se omitirá} other {# dados de baja, se omitirán}}",
+        "noCustomFields": "Todavía no hay campos personalizados. Un administrador puede añadirlos en Ajustes, Campos y etiquetas."
       },
       "personalize": {
         "title": "Personalizar variables",
@@ -1172,7 +1182,7 @@
         "enterValue": "Ingresa un valor...",
         "loadingFields": "Cargando…",
         "noCustomFields": "Sin campos personalizados",
-        "unmappedWarning": "Asigna todas las variables antes de continuar; aún faltan <mono>{keys}</mono>. De lo contrario, esas variables se enviarán a Meta como cadenas vacías.",
+        "unmappedWarning": "Completa todos los marcadores antes de continuar. Faltan: <mono>{keys}</mono>. Los marcadores vacíos llegarían en blanco en el mensaje.",
         "fieldMap": {
           "name": "Nombre",
           "phone": "Teléfono",
@@ -1389,7 +1399,9 @@
       "tags": {
         "select": "Selecciona una etiqueta…",
         "placeholder": "ID de etiqueta",
-        "unknown": "{id} (etiqueta desconocida)"
+        "unknown": "{id} (etiqueta desconocida)",
+        "none": "Todavía no hay etiquetas.",
+        "createOne": "Crea una en Ajustes"
       },
       "fields": {
         "name": "Nombre",
@@ -1521,7 +1533,14 @@
       },
       "scheduleUnsupported": "Las automatizaciones programadas no son compatibles. Para enviar mensajes a una hora fija, usa una difusión programada. Cambia el disparador para activarla.",
       "testRun": "Probar",
-      "testSaveFirst": "Guarda los cambios primero. La prueba usa la versión guardada."
+      "testSaveFirst": "Guarda los cambios primero. La prueba usa la versión guardada.",
+      "leave": {
+        "title": "¿Salir sin guardar?",
+        "desc": "Tienes cambios sin guardar. Guárdalos ahora o sal y se perderán.",
+        "discard": "Salir sin guardar",
+        "stay": "Seguir editando",
+        "save": "Guardar y salir"
+      }
     },
     "test": {
       "title": "Prueba",
@@ -1766,7 +1785,8 @@
     "validation": {
       "noIssues": "Sin problemas. Listo para activar.",
       "summary": "{errorCount} {errorCount, plural, =1 {error} other {errores}}, {warningCount} {warningCount, plural, =1 {advertencia} other {advertencias}}",
-      "jumpToNode": "Ir al nodo {key}"
+      "jumpToNode": "Ir al nodo {key}",
+      "openTrigger": "Editar en la vista de lista"
     },
     "editorState": {
       "saved": "Guardado.",
@@ -2224,7 +2244,8 @@
         "toastBroken": "WhatsApp no funciona. Revisa las comprobaciones fallidas.",
         "toastUnreachable": "No se pudo ejecutar la comprobación. Inténtalo de nuevo en un momento."
       },
-      "adminOnlyHint": "Solo los administradores pueden cambiar la conexión de WhatsApp."
+      "adminOnlyHint": "Solo los administradores pueden cambiar la conexión de WhatsApp.",
+      "webhookLocalHint": "Es una dirección local, así que Meta no puede acceder a ella. Usa tu dirección HTTPS pública (por ejemplo tu URL de ngrok) en el panel de Meta, o define NEXT_PUBLIC_SITE_URL para que aparezca aquí."
     },
     "sections": {
       "overview": "Resumen",
@@ -2370,7 +2391,7 @@
     },
     "apiKeys": {
       "title": "Claves de API",
-      "description": "Las claves autentican la API REST pública (<apiCode>/api/v1</apiCode>) para que construyas tus propias automatizaciones. Envíalas como <headerCode>Authorization: Bearer &lt;key&gt;</headerCode>.",
+      "description": "Las claves autentican la API REST pública (<apiCode>/api/v1</apiCode>) para que construyas tus propias automatizaciones. Envíalas como <headerCode>Authorization: Bearer YOUR_API_KEY</headerCode>.",
       "newApiKey": "Nueva clave de API",
       "noApiKeys": "Aún no hay claves de API.",
       "createOneHint": "Haz clic en <bold>Nueva clave de API</bold> para crear una.",

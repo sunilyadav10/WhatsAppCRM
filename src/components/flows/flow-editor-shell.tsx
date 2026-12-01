@@ -152,7 +152,9 @@ export function FlowEditorShell({ initialFlow, initialNodes }: Props) {
 
         {/* ---- validation / activate-readiness bar ---- */}
         <div className="px-6 pb-5 pt-3">
-          <ValidationPanel />
+          <ValidationPanel
+            onOpenTrigger={effectiveView === "canvas" ? () => choose("list") : undefined}
+          />
         </div>
       </div>
     </FlowEditorProvider>
