@@ -133,3 +133,55 @@ describe('dispatchWebhookEvent', () => {
     expect(calls.updates).toHaveLength(0);
   });
 });
+
+describe('sendTestDelivery', () => {
+  function testDb(row: Row | null, calls: Calls) {
+    const b: Record<string, unknown> = {
+      select: () => b,
+      eq: () => b,
+      update: (p: Record<string, unknown>) => {
+        calls.updates.push({ id: 'x', payload: p });
+        return b;
+      },
+      maybeSingle: () => Promise.resolve({ data: row, error: null }),
+    };
+    const rpc = (name: string, args: Record<string, unknown>) => {
+      calls.rpcs.push({ name, args });
+      return Promise.resolve({ data: null, error: null });
+    };
+    return { from: () => b, rpc } as unknown as SupabaseClient;
+  }
+  const row = { id: 'w1', url: 'https://hooks.example.com/a', secret: 's3cret' };
+
+  it('sends a signed test event and leaves the failure streak alone', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200 } as Response);
+    vi.stubGlobal('fetch', fetchMock);
+    const calls = emptyCalls();
+    const { sendTestDelivery } = await import('./deliver');
+    const res = await sendTestDelivery(testDb(row, calls), 'acc-1', 'w1');
+    expect(res).toEqual({ ok: true, status: 200 });
+    const [, opts] = fetchMock.mock.calls[0];
+    expect(opts.headers['X-StayLine-Event']).toBe('test');
+    expect(opts.headers['X-StayLine-Signature']).toBeTruthy();
+    expect(opts.redirect).toBe('manual');
+    expect(JSON.parse(opts.body).event).toBe('test');
+    expect(calls.updates).toHaveLength(0);
+    expect(calls.rpcs).toHaveLength(0);
+  });
+
+  it('reports a failing endpoint without counting it', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404 } as Response));
+    const calls = emptyCalls();
+    const { sendTestDelivery } = await import('./deliver');
+    const res = await sendTestDelivery(testDb(row, calls), 'acc-1', 'w1');
+    expect(res).toEqual({ ok: false, reason: 'failed', status: 404 });
+    expect(calls.rpcs).toHaveLength(0);
+  });
+
+  it('refuses a blocked URL and a missing endpoint', async () => {
+    const { sendTestDelivery } = await import('./deliver');
+    vi.mocked(isDeliverableUrl).mockResolvedValueOnce(false);
+    expect(await sendTestDelivery(testDb(row, emptyCalls()), 'acc-1', 'w1')).toEqual({ ok: false, reason: 'blocked_url' });
+    expect(await sendTestDelivery(testDb(null, emptyCalls()), 'acc-1', 'w1')).toEqual({ ok: false, reason: 'not_found' });
+  });
+});
