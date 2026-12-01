@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { toast } from 'sonner';
@@ -11,7 +11,9 @@ import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audien
 import { Step3Personalize } from '@/components/broadcasts/step3-personalize';
 import { Step4ScheduleSend } from '@/components/broadcasts/step4-schedule-send';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
-import { Check } from 'lucide-react';
+import type { AudienceConfig } from '@/lib/broadcast-audience';
+import { isRetargetResult, parseRules, retargetRules, type SegmentOperator } from '@/lib/segments';
+import { Check, CornerDownRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 const steps = [
@@ -21,30 +23,93 @@ const steps = [
   { label: 'send', key: 'send' },
 ] as const;
 
+// `useSearchParams` needs a Suspense boundary for the production build.
 export default function NewBroadcastPage() {
+  return (
+    <Suspense fallback={null}>
+      <NewBroadcastWizard />
+    </Suspense>
+  );
+}
+
+/** `?followUp=<broadcast id>&result=<not_read|read_no_reply|...>` */
+function readFollowUp(params: URLSearchParams): { id: string; result: SegmentOperator } | null {
+  const id = params.get('followUp');
+  const result = params.get('result');
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id) || !isRetargetResult(result)) return null;
+  return { id, result };
+}
+
+function NewBroadcastWizard() {
   const router = useRouter();
+  const params = useSearchParams();
   const t = useTranslations('Broadcasts.new');
+  const tResult = useTranslations('Segments.ops');
   const { accountId } = useAuth();
   const { createAndSendBroadcast, isProcessing, progress } = useBroadcastSending();
 
   const [currentStep, setCurrentStep] = useState(0);
   const [template, setTemplate] = useState<MessageTemplate | null>(null);
-  const [audience, setAudience] = useState<{
-    type: 'all' | 'tags' | 'custom_field' | 'csv';
-    tagIds?: string[];
-    customField?: {
-      fieldId: string;
-      operator: 'is' | 'is_not' | 'contains';
-      value: string;
+  const [name, setName] = useState('');
+  const [followUp] = useState(() => readFollowUp(params));
+  const [followUpName, setFollowUpName] = useState<string | null>(null);
+  const [audience, setAudience] = useState<AudienceConfig>(() =>
+    followUp
+      ? { type: 'segment', segment: retargetRules(followUp.id, followUp.result) }
+      : { type: 'all' },
+  );
+
+  // `?segment=<id>` from the Contacts page: start on that saved segment.
+  const [segmentParam] = useState(() => {
+    const id = params.get('segment');
+    return id && /^[0-9a-f-]{36}$/i.test(id) && !followUp ? id : null;
+  });
+  useEffect(() => {
+    if (!segmentParam) return;
+    let cancelled = false;
+    void createClient()
+      .from('segments')
+      .select('id, name, rules')
+      .eq('id', segmentParam)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        const seg = data as { id: string; name: string; rules: unknown };
+        setAudience({
+          type: 'segment',
+          segment: parseRules(seg.rules),
+          segmentId: seg.id,
+          segmentName: seg.name,
+        });
+      });
+    return () => {
+      cancelled = true;
     };
-    csvContacts?: { phone: string; name?: string }[];
-    excludeTagIds?: string[];
-  }>({ type: 'all' });
+  }, [segmentParam]);
+
+  // Name the original broadcast in the banner and the default name.
+  useEffect(() => {
+    if (!followUp) return;
+    let cancelled = false;
+    void createClient()
+      .from('broadcasts')
+      .select('name')
+      .eq('id', followUp.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        const original = (data as { name: string }).name;
+        setFollowUpName(original);
+        setName((current) => current || t('followUpName', { name: original }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [followUp, t]);
   const [variables, setVariables] = useState<
     Record<string, { type: 'static' | 'field' | 'custom_field'; value: string }>
   >({});
   const [headerMediaUrl, setHeaderMediaUrl] = useState('');
-  const [name, setName] = useState('');
 
   async function handleSend(scheduledAt?: string) {
     if (!template) return;
@@ -59,6 +124,9 @@ export default function NewBroadcastPage() {
           customField: audience.customField,
           csvContacts: audience.csvContacts,
           excludeTagIds: audience.excludeTagIds,
+          segment: audience.segment,
+          segmentId: audience.segmentId,
+          segmentName: audience.segmentName,
         },
         variables,
         headerMediaUrl,
@@ -124,6 +192,9 @@ export default function NewBroadcastPage() {
       audience_filter: {
         type: audience.type,
         tagIds: audience.tagIds,
+        segment: audience.segment,
+        segmentId: audience.segmentId,
+        segmentName: audience.segmentName,
       },
       status: 'draft',
       total_recipients: 0,
@@ -151,6 +222,17 @@ export default function NewBroadcastPage() {
           {t('subtitle')}
         </p>
       </div>
+
+      {followUp && (
+        <div className="flex items-start gap-2.5 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
+          <CornerDownRight className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <p className="text-foreground">
+            {followUpName
+              ? t('followUpBanner', { name: followUpName, result: tResult(`result_${followUp.result}`) })
+              : t('followUpBannerLoading', { result: tResult(`result_${followUp.result}`) })}
+          </p>
+        </div>
+      )}
 
       {/* Step Indicator */}
       <div className="flex items-center justify-between">

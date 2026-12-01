@@ -1135,7 +1135,8 @@
         "sent": "전송됨",
         "delivered": "전달됨",
         "read": "읽음",
-        "error": "오류"
+        "error": "오류",
+        "button": "버튼"
       },
       "stats": {
         "totalRecipients": "전체 수신자",
@@ -1178,7 +1179,10 @@
       "broadcastFailed": "브로드캐스트 실패",
       "toastSendTakenOver": "다른 전송 작업이 이 브로드캐스트를 넘겨받아 이 탭에서는 전송을 중단했습니다. 브로드캐스트를 열어 진행 상황을 확인하세요.",
       "toastSendInterrupted": "서버 연결이 끊겨 전송이 중단되었습니다. 브로드캐스트를 열고 이어서 발송을 눌러 남은 수신자에게 보내세요. 버튼은 5분 이내에 표시됩니다.",
-      "toastScheduled": "{when}에 예약되었습니다."
+      "toastScheduled": "{when}에 예약되었습니다.",
+      "followUpName": "후속: {name}",
+      "followUpBanner": "“{name}”의 후속 메시지입니다. 대상: {result}. 2단계에서 바꿀 수 있습니다.",
+      "followUpBannerLoading": "후속 브로드캐스트입니다. 대상: {result}."
     },
     "wizard": {
       "next": "다음",
@@ -1198,7 +1202,8 @@
           "all": "전체 연락처",
           "tags": "태그로 필터링",
           "customField": "커스텀 필드",
-          "csv": "CSV 업로드"
+          "csv": "CSV 업로드",
+          "segment": "세그먼트 또는 후속 메시지"
         },
         "allDesc": "데이터베이스의 전체 연락처 {count}명에게 보냅니다.",
         "allDescLoading": "데이터베이스의 전체 연락처에게 보냅니다.",
@@ -1231,7 +1236,12 @@
         "estimatedRecipients": "예상 수신자",
         "selectTypeForEstimate": "예상치를 보려면 대상 유형을 선택하세요.",
         "optedOutSkipped": "수신 거부 {count}명은 제외됩니다",
-        "noCustomFields": "아직 사용자 지정 필드가 없습니다. 관리자가 설정의 필드 및 태그에서 추가할 수 있습니다."
+        "noCustomFields": "아직 사용자 지정 필드가 없습니다. 관리자가 설정의 필드 및 태그에서 추가할 수 있습니다.",
+        "segmentDesc": "저장된 세그먼트 또는 이전 브로드캐스트를 읽은 사람 같은 규칙",
+        "savedSegment": "저장된 세그먼트",
+        "customRules": "여기서 규칙 만들기",
+        "noSavedSegments": "저장된 세그먼트 없음, 여기서 규칙 만들기",
+        "saveAsSegment": "세그먼트로 저장"
       },
       "personalize": {
         "title": "변수 개인화",
@@ -1304,7 +1314,9 @@
         "scheduleTooSoon": "지금부터 최소 5분 이후의 시간을 선택하세요.",
         "scheduleButton": "브로드캐스트 예약",
         "confirmScheduleTitle": "예약 확인",
-        "confirmScheduleDesc": "이 브로드캐스트는 <b>{when}</b>에 <b>{template}</b> 템플릿으로 <b>{count, number}</b>명의 연락처에게 전송됩니다."
+        "confirmScheduleDesc": "이 브로드캐스트는 <b>{when}</b>에 <b>{template}</b> 템플릿으로 <b>{count, number}</b>명의 연락처에게 전송됩니다.",
+        "audienceSegment": "규칙에 맞는 연락처",
+        "audienceSegmentNamed": "세그먼트: {name}"
       }
     },
     "sending": {
@@ -1320,6 +1332,34 @@
       "apiRequestFailed": "브로드캐스트 API 요청 실패",
       "noPhoneOnContact": "연락처에 전화번호가 없습니다",
       "unknownError": "알 수 없는 오류"
+    },
+    "insights": {
+      "followUp": "후속 메시지",
+      "followUpHint": "다음 사람에게 새 브로드캐스트 보내기",
+      "buttonsTitle": "버튼 클릭",
+      "tappedCount": "{count, plural, other {#회}}",
+      "buttonsEmpty": "아직 버튼을 누른 사람이 없습니다. 빠른 답장 버튼 클릭이 여기에 표시됩니다.",
+      "failuresTitle": "전송 실패 이유",
+      "failuresEmpty": "실패한 메시지가 없습니다.",
+      "unknownReason": "이유 없음",
+      "costTitle": "예상 비용",
+      "editRate": "메시지당 가격 설정",
+      "rateLabel": "전달된 {category} 메시지당 가격 ({currency})",
+      "rateHelp": "고객 국가에 대한 Meta 청구서 요율을 입력하세요. 비우면 지워집니다.",
+      "save": "저장",
+      "cancel": "취소",
+      "category": {
+        "marketing": "마케팅",
+        "utility": "유틸리티",
+        "authentication": "인증"
+      },
+      "costNoRateAdmin": "연필 아이콘으로 메시지당 가격을 추가하면 이 브로드캐스트 비용을 볼 수 있습니다.",
+      "costNoRate": "관리자가 메시지당 가격을 추가하면 비용이 여기에 표시됩니다.",
+      "costBreakdown": "{count, plural, other {#건 전달}} × {category} 메시지당 {rate}",
+      "costPerReply": "답장당 약 {amount}",
+      "rateInvalid": "0.0107 같은 가격을 입력하세요",
+      "rateSaveFailed": "가격을 저장하지 못했습니다",
+      "rateSaved": "가격을 저장했습니다"
     }
   },
   "Automations": {
@@ -3845,6 +3885,93 @@
       "userExists": "이미 계정이 있는 이메일입니다. 로그인하세요.",
       "signupDisabled": "신규 가입이 꺼져 있습니다. 관리자에게 초대를 요청하세요.",
       "network": "서버에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요."
+    }
+  },
+  "Segments": {
+    "segments": "세그먼트",
+    "savedSegments": "저장된 세그먼트",
+    "allContacts": "모든 연락처",
+    "noSegments": "저장된 세그먼트가 없습니다",
+    "newSegment": "새 세그먼트",
+    "editSegment": "세그먼트 편집",
+    "broadcastToSegment": "브로드캐스트 보내기",
+    "clearSegment": "모든 연락처 보기",
+    "newTitle": "새 세그먼트",
+    "editTitle": "세그먼트 편집",
+    "dialogDescription": "규칙으로 연락처를 묶습니다. 연락처가 바뀌면 목록도 자동으로 바뀝니다.",
+    "nameLabel": "이름",
+    "namePlaceholder": "예: 인도의 VIP 고객",
+    "save": "세그먼트 저장",
+    "cancel": "취소",
+    "delete": "삭제",
+    "confirmDelete": "네, 삭제합니다",
+    "created": "세그먼트를 저장했습니다",
+    "updated": "세그먼트를 업데이트했습니다",
+    "deleted": "{name}을(를) 삭제했습니다",
+    "duplicate": "같은 이름의 세그먼트가 이미 있습니다",
+    "saveFailed": "세그먼트를 저장하지 못했습니다",
+    "deleteFailed": "세그먼트를 삭제하지 못했습니다",
+    "matchPrefix": "다음 규칙 중",
+    "matchSuffix": "에 맞는 연락처",
+    "matchLabel": "규칙 결합 방식",
+    "matchAll": "모두",
+    "matchAny": "하나 이상",
+    "noRules": "규칙을 추가해 연락처를 좁혀 보세요.",
+    "addRule": "규칙 추가",
+    "removeRule": "규칙 삭제",
+    "and": "그리고",
+    "or": "또는",
+    "countUnknown": "아직 개수를 알 수 없습니다",
+    "countAll": "{count, plural, other {연락처 #명 (규칙 없음)}}",
+    "countMatching": "{count, plural, =0 {일치하는 연락처가 없습니다} other {연락처 #명이 일치합니다}}",
+    "fieldLabel": "필드",
+    "operatorLabel": "조건",
+    "valueLabel": "값",
+    "customFieldLabel": "사용자 정의 필드",
+    "pickField": "필드 선택",
+    "broadcastLabel": "브로드캐스트",
+    "pickBroadcast": "브로드캐스트 선택",
+    "noBroadcasts": "보낸 브로드캐스트가 없습니다",
+    "pickTag": "태그 선택",
+    "noTags": "태그가 없습니다",
+    "pickCountry": "국가 선택",
+    "valuePlaceholder": "값",
+    "daysLabel": "일 수",
+    "days": "일",
+    "fields": {
+      "tag": "태그",
+      "custom_field": "사용자 정의 필드",
+      "name": "이름",
+      "email": "이메일",
+      "company": "회사",
+      "country": "국가",
+      "consent": "마케팅 수신 동의",
+      "created": "추가일",
+      "last_inbound": "마지막 수신 메시지",
+      "broadcast": "이전 브로드캐스트"
+    },
+    "ops": {
+      "has": "있음",
+      "has_not": "없음",
+      "is": "같음",
+      "is_not": "같지 않음",
+      "contains": "포함",
+      "is_empty": "비어 있음",
+      "is_not_empty": "비어 있지 않음",
+      "opted_in": "수신 동의",
+      "opted_out": "수신 거부",
+      "within_days": "최근",
+      "older_than_days": "이 일수보다 이전",
+      "not_within_days": "최근 아님",
+      "result_received": "받음",
+      "result_not_read": "읽지 않음",
+      "result_read": "읽음",
+      "result_read_no_reply": "읽었지만 답장 없음",
+      "result_replied": "답장함",
+      "result_not_replied": "답장 안 함",
+      "result_tapped": "버튼을 누름",
+      "result_failed": "전송 실패",
+      "result_not_sent": "보내지 않음"
     }
   }
 }

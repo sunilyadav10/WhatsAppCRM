@@ -1135,7 +1135,8 @@
         "sent": "Sent",
         "delivered": "Delivered",
         "read": "Read",
-        "error": "Error"
+        "error": "Error",
+        "button": "Button"
       },
       "stats": {
         "totalRecipients": "Total Recipients",
@@ -1178,7 +1179,10 @@
       "broadcastFailed": "Broadcast failed",
       "toastSendTakenOver": "Another delivery took over this broadcast, so this tab stopped sending. Open the broadcast to follow its progress.",
       "toastSendInterrupted": "Sending stopped because the connection to the server dropped. Open the broadcast and select Resume sending to reach the remaining recipients. The button appears within 5 minutes.",
-      "toastScheduled": "Scheduled for {when}."
+      "toastScheduled": "Scheduled for {when}.",
+      "followUpName": "Follow-up: {name}",
+      "followUpBanner": "Follow-up to “{name}”. Audience: {result}. You can change it in step 2.",
+      "followUpBannerLoading": "Follow-up broadcast. Audience: {result}."
     },
     "wizard": {
       "next": "Next",
@@ -1198,7 +1202,8 @@
           "all": "All Contacts",
           "tags": "Filter by Tags",
           "customField": "Custom Field",
-          "csv": "Upload CSV"
+          "csv": "Upload CSV",
+          "segment": "Segment or follow-up"
         },
         "allDesc": "Send to all {count} contacts in your database.",
         "allDescLoading": "Send to all contacts in your database.",
@@ -1231,7 +1236,12 @@
         "estimatedRecipients": "estimated recipients",
         "selectTypeForEstimate": "Select an audience type to see the estimate.",
         "optedOutSkipped": "{count, plural, one {# opted out, will be skipped} other {# opted out, will be skipped}}",
-        "noCustomFields": "There are no custom fields yet. An admin can add them in Settings, Fields and tags."
+        "noCustomFields": "There are no custom fields yet. An admin can add them in Settings, Fields and tags.",
+        "segmentDesc": "A saved segment, or rules such as who read an earlier broadcast",
+        "savedSegment": "Saved segment",
+        "customRules": "Build rules here",
+        "noSavedSegments": "No saved segments, build rules here",
+        "saveAsSegment": "Save as segment"
       },
       "personalize": {
         "title": "Personalize Variables",
@@ -1304,7 +1314,9 @@
         "scheduleTooSoon": "Choose a time at least 5 minutes from now.",
         "scheduleButton": "Schedule Broadcast",
         "confirmScheduleTitle": "Confirm Schedule",
-        "confirmScheduleDesc": "This broadcast will go to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template on <b>{when}</b>."
+        "confirmScheduleDesc": "This broadcast will go to <b>{count, number}</b> {count, plural, =1 {contact} other {contacts}} using the <b>{template}</b> template on <b>{when}</b>.",
+        "audienceSegment": "Contacts matching your rules",
+        "audienceSegmentNamed": "Segment: {name}"
       }
     },
     "sending": {
@@ -1320,6 +1332,34 @@
       "apiRequestFailed": "Broadcast API request failed",
       "noPhoneOnContact": "No phone number on contact",
       "unknownError": "Unknown error"
+    },
+    "insights": {
+      "followUp": "Follow up",
+      "followUpHint": "Send a new broadcast to people who",
+      "buttonsTitle": "Button taps",
+      "tappedCount": "{count, plural, one {# tap} other {# taps}}",
+      "buttonsEmpty": "No one has tapped a button yet. Taps on quick-reply buttons show here.",
+      "failuresTitle": "Why messages failed",
+      "failuresEmpty": "No failed messages.",
+      "unknownReason": "No reason given",
+      "costTitle": "Estimated cost",
+      "editRate": "Set price per message",
+      "rateLabel": "Price per delivered {category} message ({currency})",
+      "rateHelp": "Use the rate on your Meta invoice for your customers' country. Leave blank to clear.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "category": {
+        "marketing": "marketing",
+        "utility": "utility",
+        "authentication": "authentication"
+      },
+      "costNoRateAdmin": "Add your price per message with the pencil to see what this broadcast cost.",
+      "costNoRate": "An admin can add the price per message to show the cost here.",
+      "costBreakdown": "{count, plural, one {# delivered} other {# delivered}} × {rate} per {category} message",
+      "costPerReply": "About {amount} per reply",
+      "rateInvalid": "Enter a price such as 0.0107",
+      "rateSaveFailed": "Could not save the price",
+      "rateSaved": "Price saved"
     }
   },
   "Automations": {
@@ -3845,6 +3885,93 @@
       "userExists": "This email already has an account. Sign in instead.",
       "signupDisabled": "New sign-ups are switched off. Ask your administrator for an invite.",
       "network": "Could not reach the server. Check your connection and try again."
+    }
+  },
+  "Segments": {
+    "segments": "Segments",
+    "savedSegments": "Saved segments",
+    "allContacts": "All contacts",
+    "noSegments": "No saved segments yet",
+    "newSegment": "New segment",
+    "editSegment": "Edit segment",
+    "broadcastToSegment": "Send a broadcast",
+    "clearSegment": "Show all contacts",
+    "newTitle": "New segment",
+    "editTitle": "Edit segment",
+    "dialogDescription": "Group contacts by rules. The list updates on its own as contacts change.",
+    "nameLabel": "Name",
+    "namePlaceholder": "For example: VIP guests in India",
+    "save": "Save segment",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirmDelete": "Yes, delete it",
+    "created": "Segment saved",
+    "updated": "Segment updated",
+    "deleted": "Deleted {name}",
+    "duplicate": "A segment with this name already exists",
+    "saveFailed": "Could not save the segment",
+    "deleteFailed": "Could not delete the segment",
+    "matchPrefix": "Contacts that match",
+    "matchSuffix": "of these rules",
+    "matchLabel": "How rules combine",
+    "matchAll": "all",
+    "matchAny": "any",
+    "noRules": "Add a rule to start narrowing your contacts.",
+    "addRule": "Add rule",
+    "removeRule": "Remove rule",
+    "and": "and",
+    "or": "or",
+    "countUnknown": "Count not available yet",
+    "countAll": "{count, plural, one {# contact (no rules yet)} other {# contacts (no rules yet)}}",
+    "countMatching": "{count, plural, =0 {No contacts match} one {# contact matches} other {# contacts match}}",
+    "fieldLabel": "Field",
+    "operatorLabel": "Condition",
+    "valueLabel": "Value",
+    "customFieldLabel": "Custom field",
+    "pickField": "Pick a field",
+    "broadcastLabel": "Broadcast",
+    "pickBroadcast": "Pick a broadcast",
+    "noBroadcasts": "No broadcasts sent yet",
+    "pickTag": "Pick a tag",
+    "noTags": "No tags yet",
+    "pickCountry": "Pick a country",
+    "valuePlaceholder": "Value",
+    "daysLabel": "Number of days",
+    "days": "days",
+    "fields": {
+      "tag": "Tag",
+      "custom_field": "Custom field",
+      "name": "Name",
+      "email": "Email",
+      "company": "Company",
+      "country": "Country",
+      "consent": "Marketing consent",
+      "created": "Added",
+      "last_inbound": "Last message from them",
+      "broadcast": "Earlier broadcast"
+    },
+    "ops": {
+      "has": "has",
+      "has_not": "does not have",
+      "is": "is",
+      "is_not": "is not",
+      "contains": "contains",
+      "is_empty": "is empty",
+      "is_not_empty": "is not empty",
+      "opted_in": "is opted in",
+      "opted_out": "has opted out",
+      "within_days": "in the last",
+      "older_than_days": "more than this many days ago",
+      "not_within_days": "not in the last",
+      "result_received": "Received it",
+      "result_not_read": "Did not read it",
+      "result_read": "Read it",
+      "result_read_no_reply": "Read but did not reply",
+      "result_replied": "Replied",
+      "result_not_replied": "Did not reply",
+      "result_tapped": "Tapped a button",
+      "result_failed": "Message failed",
+      "result_not_sent": "Was not sent it"
     }
   }
 }

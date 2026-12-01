@@ -435,3 +435,53 @@ describe('countOptedOutInAudience', () => {
     expect(await countOptedOutInAudience(db, audience)).toBe(1);
   });
 });
+
+describe('segment audiences', () => {
+  function rpcDb(ids: string[], contacts: Row[]) {
+    const calls: { fn: string; args: Record<string, unknown> }[] = [];
+    const base = cappedPostgrest({ contacts, contact_tags: [] }).db as unknown as Record<string, unknown>;
+    const db = {
+      ...base,
+      from: (base as { from: (t: string) => unknown }).from,
+      rpc(fn: string, args: Record<string, unknown>) {
+        calls.push({ fn, args });
+        if (fn === 'count_segment_contacts') return Promise.resolve({ data: ids.length, error: null });
+        const offset = Number(args.p_offset ?? 0);
+        const limit = Number(args.p_limit ?? 1000);
+        return Promise.resolve({
+          data: ids.slice(offset, offset + limit).map((id) => ({ id })),
+          error: null,
+        });
+      },
+    } as unknown as SupabaseClient;
+    return { db, calls };
+  }
+
+  const segment: AudienceConfig = {
+    type: 'segment',
+    segment: { match: 'all', conditions: [{ field: 'consent', op: 'opted_in' }, { field: 'tag', op: 'has' }] },
+  };
+
+  it('counts in the database and sends only complete rules', async () => {
+    const { db, calls } = rpcDb(['a', 'b', 'c'], []);
+    await expect(countAudience(db, segment)).resolves.toBe(3);
+    expect(calls[0]).toEqual({
+      fn: 'count_segment_contacts',
+      args: { p_rules: { match: 'all', conditions: [{ field: 'consent', op: 'opted_in' }] } },
+    });
+  });
+
+  it('has no estimate until a rule is complete', async () => {
+    const { db } = rpcDb(['a'], []);
+    await expect(
+      countAudience(db, { type: 'segment', segment: { match: 'all', conditions: [{ field: 'tag', op: 'has' }] } }),
+    ).resolves.toBeNull();
+  });
+
+  it('resolves every contact in the segment', async () => {
+    const contacts = [{ id: 'a' }, { id: 'b' }, { id: 'z' }];
+    const { db } = rpcDb(['a', 'b'], contacts);
+    const resolved = await resolveAudienceContacts(db, segment, async () => []);
+    expect(resolved.map((c: Contact) => c.id).sort()).toEqual(['a', 'b']);
+  });
+});

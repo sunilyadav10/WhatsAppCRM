@@ -25,6 +25,9 @@ const tablesWithoutDomainData = new Set([
   "team_members",
   // Internal notes; every row belongs to a conversation, which is checked.
   "conversation_notes",
+  // Saved segments are shared rules, not personal data; a new member
+  // seeing the account's segments is the point.
+  "segments",
 ]);
 
 function accountScopedTables(): Set<string> {

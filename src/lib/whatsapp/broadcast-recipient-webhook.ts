@@ -58,6 +58,29 @@ interface LatestBroadcastRecipient {
   id: string;
   status: string;
   sent_at: string | null;
+  button_text?: string | null;
+}
+
+function withinReplyWindow(recipient: LatestBroadcastRecipient, now: Date): boolean {
+  if (!recipient.sent_at) return false;
+  const sentAt = Date.parse(recipient.sent_at);
+  if (Number.isNaN(sentAt)) return false;
+  return now.getTime() - sentAt <= BROADCAST_REPLY_WINDOW_MS;
+}
+
+/**
+ * A quick-reply tap belongs to the latest broadcast the contact got,
+ * within the reply window, and only the first tap is kept. Unlike a
+ * reply it still counts after the recipient is already 'replied'
+ * (the tap itself is often what marked it replied).
+ */
+export function isButtonTapAttributable(
+  recipient: LatestBroadcastRecipient,
+  now: Date
+): boolean {
+  if (recipient.button_text) return false;
+  if (!['sent', 'delivered', 'read', 'replied'].includes(recipient.status)) return false;
+  return withinReplyWindow(recipient, now);
 }
 
 export function isReplyAttributable(
@@ -66,21 +89,20 @@ export function isReplyAttributable(
 ): boolean {
   if (!isRecipientStatus(recipient.status)) return false;
   if (!allowedPredecessors('replied').includes(recipient.status)) return false;
-  if (!recipient.sent_at) return false;
-  const sentAt = Date.parse(recipient.sent_at);
-  if (Number.isNaN(sentAt)) return false;
-  return now.getTime() - sentAt <= BROADCAST_REPLY_WINDOW_MS;
+  return withinReplyWindow(recipient, now);
 }
 
 export async function flagBroadcastReply(
   db: SupabaseClient,
   accountId: string,
   contactId: string,
-  now: Date = new Date()
+  now: Date = new Date(),
+  /** Label of the template quick-reply button the customer tapped. */
+  buttonText: string | null = null
 ): Promise<RecipientStatusOutcome> {
   const { data: rows, error } = await db
     .from('broadcast_recipients')
-    .select('id, status, sent_at, broadcasts!inner(account_id)')
+    .select('id, status, sent_at, button_text, broadcasts!inner(account_id)')
     .eq('contact_id', contactId)
     .eq('broadcasts.account_id', accountId)
     .order('created_at', { ascending: false })
@@ -91,7 +113,25 @@ export async function flagBroadcastReply(
     return 'error';
   }
   const latest = (rows?.[0] ?? null) as LatestBroadcastRecipient | null;
-  if (!latest || !isReplyAttributable(latest, now)) return 'skipped';
+  if (!latest) return 'skipped';
+
+  let tapOutcome: RecipientStatusOutcome = 'skipped';
+  const label = buttonText?.trim().slice(0, 200) || null;
+  if (label && isButtonTapAttributable(latest, now)) {
+    const { error: tapError } = await db
+      .from('broadcast_recipients')
+      .update({ button_text: label })
+      .eq('id', latest.id)
+      .is('button_text', null);
+    if (tapError) {
+      console.error('Error recording broadcast button tap:', tapError);
+      tapOutcome = 'error';
+    } else {
+      tapOutcome = 'updated';
+    }
+  }
+
+  if (!isReplyAttributable(latest, now)) return tapOutcome;
 
   const { data: updated, error: updateError } = await db
     .from('broadcast_recipients')

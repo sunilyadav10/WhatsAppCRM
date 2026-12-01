@@ -524,9 +524,13 @@ async function handleStatusUpdate(
  * Runs on a best-effort basis — failures here must not break the
  * main inbound-message flow, so errors are swallowed with a log.
  */
-async function flagBroadcastReplyIfAny(accountId: string, contactId: string) {
+async function flagBroadcastReplyIfAny(
+  accountId: string,
+  contactId: string,
+  buttonText: string | null = null
+) {
   try {
-    await flagBroadcastReply(supabaseAdmin(), accountId, contactId)
+    await flagBroadcastReply(supabaseAdmin(), accountId, contactId, new Date(), buttonText)
   } catch (err) {
     console.error('flagBroadcastReplyIfAny failed:', err)
   }
@@ -830,7 +834,13 @@ async function processMessage(
   // If this contact was a recent broadcast recipient, flag the reply
   // so the broadcast's `replied_count` advances (via the aggregate
   // trigger installed in migration 003).
-  await flagBroadcastReplyIfAny(accountId, contactRecord.id)
+  // A tap on a template quick-reply button also records its label for
+  // the broadcast report and "tapped a button" follow-ups.
+  await flagBroadcastReplyIfAny(
+    accountId,
+    contactRecord.id,
+    message.type === 'button' ? message.button?.text || message.button?.payload || null : null
+  )
 
   // ============================================================
   // Flow runner dispatch.
