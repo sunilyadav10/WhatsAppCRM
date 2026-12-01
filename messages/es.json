@@ -2731,6 +2731,25 @@
         "deleteDescription": "Los chats de esta cola se quedan donde están y simplemente salen de la cola. Las automatizaciones que usan este equipo lo omitirán.",
         "deleteFailed": "No se pudo eliminar el equipo.",
         "deleted": "{team} eliminado"
+      },
+      "csat": {
+        "title": "Encuesta de satisfacción",
+        "description": "Pide a los clientes que valoren la ayuda recibida después de cerrar un chat.",
+        "enabledLabel": "Enviar una encuesta al cerrar un chat",
+        "enabledHint": "Un mensaje corto de WhatsApp con cinco respuestas. La puntuación aparece en Informes.",
+        "questionLabel": "Pregunta",
+        "thanksLabel": "Respuesta de agradecimiento",
+        "delayLabel": "Esperar antes de preguntar",
+        "minutes": "minutos",
+        "delayHint": "Da tiempo a reabrir el chat si faltó algo. De 0 a 720.",
+        "delayInvalid": "Introduce un número de 0 a 720.",
+        "previewLabel": "Lo que ve el cliente",
+        "previewNote": "Las respuestas se envían en inglés.",
+        "rules": "Solo se envía dentro de las 24 horas posteriores al último mensaje del cliente, solo si alguien respondió, como máximo una vez al día por cliente y nunca a clientes que se dieron de baja. Responder no reabre el chat.",
+        "save": "Guardar",
+        "saved": "Ajustes de la encuesta guardados",
+        "saveFailed": "No se pudieron guardar los ajustes de la encuesta.",
+        "loadFailed": "No se pudieron cargar los ajustes de la encuesta."
       }
     },
     "aiConfig": {
@@ -3065,7 +3084,8 @@
         "member_role_changed": "{actor} cambió el rol de {label} de {from} a {to}",
         "whatsapp_connected": "{actor} conectó el número de WhatsApp {label}",
         "whatsapp_updated": "{actor} actualizó la conexión de WhatsApp",
-        "unknown": "{actor}: {action} {label}"
+        "unknown": "{actor}: {action} {label}",
+        "member_two_step_reset": "{actor} restableció la verificación en dos pasos de {label}"
       }
     }
   },
@@ -3936,7 +3956,25 @@
     "empty": "Aún no hay compañeros que puedan responder.",
     "unnamed": "Compañero sin nombre",
     "footnote": "El tiempo de respuesta cuenta desde el primer mensaje sin responder del cliente hasta la siguiente respuesta de una persona. El objetivo ({minutes} min) se define en Ajustes > Bandeja de entrada. Los asignados cuentan desde que se añadió este informe.",
-    "settingsLink": "Objetivo de respuesta y asignación automática"
+    "settingsLink": "Objetivo de respuesta y asignación automática",
+    "csat": {
+      "title": "Satisfacción del cliente",
+      "settingsLink": "Ajustes de la encuesta",
+      "average": "Puntuación media",
+      "satisfied": "Satisfechos (4 o 5)",
+      "answered": "Respondidas",
+      "responseRate": "Tasa de respuesta",
+      "empty": "No se enviaron encuestas en este periodo. Actívalas en Configuración > Bandeja de entrada.",
+      "loadFailed": "No se pudieron cargar los resultados de la encuesta.",
+      "cols": {
+        "teammate": "Compañero",
+        "answers": "Respuestas",
+        "average": "Media",
+        "satisfied": "Satisfechos"
+      },
+      "unassigned": "Chats sin asignar",
+      "formerMember": "Antiguo compañero"
+    }
   },
   "Library": {
     "industryLabel": "Tipo de negocio",
@@ -4097,6 +4135,71 @@
       "from_ad": "vino de un anuncio",
       "not_from_ad": "no vino de un anuncio",
       "ad_is": "el nombre del anuncio contiene"
+    }
+  },
+  "TwoStep": {
+    "verify": {
+      "title": "Introduce tu código de acceso",
+      "description": "Abre tu app de autenticación e introduce el código de 6 dígitos de StayLine.",
+      "codeLabel": "Código de 6 dígitos",
+      "hint": "El código cambia cada 30 segundos.",
+      "submit": "Verificar y continuar",
+      "wrongCode": "Ese código no funcionó. Revisa la hora de tu teléfono y prueba el código más reciente.",
+      "noFactor": "La verificación en dos pasos no está configurada para esta cuenta. Inicia sesión de nuevo.",
+      "lostPhone": "¿Perdiste tu teléfono? Pide a un administrador de tu espacio que restablezca tu verificación en dos pasos.",
+      "otherAccount": "Iniciar sesión con otra cuenta"
+    },
+    "setup": {
+      "start": "Configurar app de autenticación",
+      "startFailed": "No se pudo iniciar la configuración. Inténtalo de nuevo.",
+      "appName": "Autenticador",
+      "stepScan": "Escanea este código QR con una app de autenticación como Google Authenticator, Microsoft Authenticator o 1Password.",
+      "qrAlt": "Código QR para tu app de autenticación",
+      "manualKey": "¿No puedes escanear? Introduce esta clave:",
+      "copyKey": "Copiar clave",
+      "copied": "Clave copiada",
+      "stepCode": "Introduce el código de 6 dígitos que muestra la app",
+      "confirm": "Activar verificación en dos pasos",
+      "cancel": "Cancelar",
+      "wrongCode": "Ese código no funcionó. Prueba el código más reciente de la app.",
+      "done": "La verificación en dos pasos está activada"
+    },
+    "card": {
+      "title": "Verificación en dos pasos",
+      "statusOn": "Activada",
+      "statusOff": "Desactivada",
+      "description": "Después de tu contraseña, también introduces un código de una app en tu teléfono. Así tu cuenta sigue segura aunque se filtre tu contraseña.",
+      "authenticator": "App de autenticación",
+      "addedOn": "Añadido el {date}",
+      "remove": "Quitar",
+      "removed": "Autenticador eliminado",
+      "removeFailed": "No se pudo quitar. Inténtalo de nuevo.",
+      "turnOn": "Activar",
+      "addAnother": "Añadir otro dispositivo",
+      "lostPhone": "Si pierdes tu teléfono, un administrador puede restablecer tu verificación en dos pasos desde Miembros del equipo.",
+      "requireLabel": "Exigir verificación en dos pasos a todos",
+      "requireHint": "A quien no la tenga se le pedirá configurarla antes de continuar.",
+      "requireNeedsOwn": "Actívala primero para ti.",
+      "requireOn": "Ahora se exige la verificación en dos pasos",
+      "requireOff": "Ya no se exige la verificación en dos pasos",
+      "requireFailed": "No se pudo cambiar este ajuste.",
+      "requiredHint": "Tu espacio exige la verificación en dos pasos, así que conserva al menos un dispositivo."
+    },
+    "gate": {
+      "title": "Configura la verificación en dos pasos",
+      "description": "Tu espacio de trabajo pide a todos usar un código de una app de autenticación al iniciar sesión. Lleva un minuto.",
+      "signOut": "Cerrar sesión"
+    },
+    "members": {
+      "on": "Dos pasos",
+      "onHint": "La verificación en dos pasos está activada",
+      "reset": "Restablecer dos pasos",
+      "resetHint": "Para un compañero que perdió su teléfono",
+      "resetTitle": "¿Restablecer la verificación en dos pasos de {name}?",
+      "resetDescription": "Podrá iniciar sesión solo con su contraseña y configurar un nuevo dispositivo en Inicio de sesión y seguridad. Queda registrado en el registro de actividad.",
+      "resetConfirm": "Restablecer",
+      "resetDone": "Verificación en dos pasos restablecida para {name}",
+      "resetFailed": "No se pudo restablecer la verificación en dos pasos."
     }
   }
 }

@@ -101,6 +101,7 @@ export const KNOWN_ACTIONS = new Set([
   'member_joined',
   'member_removed',
   'member_role_changed',
+  'member_two_step_reset',
   'whatsapp_connected',
   'whatsapp_updated',
 ]);

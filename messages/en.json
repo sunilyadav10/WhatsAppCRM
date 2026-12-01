@@ -2731,6 +2731,25 @@
         "deleteDescription": "Chats in this queue stay where they are and simply leave the queue. Automations that use this team will skip it.",
         "deleteFailed": "Could not delete the team.",
         "deleted": "{team} deleted"
+      },
+      "csat": {
+        "title": "Satisfaction survey",
+        "description": "Ask customers to rate the help they got after a chat is closed.",
+        "enabledLabel": "Send a survey after a chat is closed",
+        "enabledHint": "One short WhatsApp message with five answers. The score shows in Reports.",
+        "questionLabel": "Question",
+        "thanksLabel": "Thank-you reply",
+        "delayLabel": "Wait before asking",
+        "minutes": "minutes",
+        "delayHint": "Gives time to reopen the chat if something was missed. 0 to 720.",
+        "delayInvalid": "Enter a number from 0 to 720.",
+        "previewLabel": "What the customer sees",
+        "previewNote": "Answer labels are sent in English.",
+        "rules": "Sent only within 24 hours of the customer's last message, only when someone replied, at most once a day per customer, and never to customers who opted out. Answering does not reopen the chat.",
+        "save": "Save",
+        "saved": "Survey settings saved",
+        "saveFailed": "Could not save the survey settings.",
+        "loadFailed": "Could not load the survey settings."
       }
     },
     "aiConfig": {
@@ -3065,7 +3084,8 @@
         "member_role_changed": "{actor} changed the role of {label} from {from} to {to}",
         "whatsapp_connected": "{actor} connected WhatsApp number {label}",
         "whatsapp_updated": "{actor} updated the WhatsApp connection",
-        "unknown": "{actor}: {action} {label}"
+        "unknown": "{actor}: {action} {label}",
+        "member_two_step_reset": "{actor} reset two-step sign-in for {label}"
       }
     }
   },
@@ -3936,7 +3956,25 @@
     "empty": "No teammates who can reply yet.",
     "unnamed": "Unnamed teammate",
     "footnote": "Reply time counts from a customer's first unanswered message to the next reply from a person. The target ({minutes} min) is set in Settings > Inbox. Assigned counts from when this report was added.",
-    "settingsLink": "Reply target and auto-assignment"
+    "settingsLink": "Reply target and auto-assignment",
+    "csat": {
+      "title": "Customer satisfaction",
+      "settingsLink": "Survey settings",
+      "average": "Average score",
+      "satisfied": "Satisfied (4 or 5)",
+      "answered": "Answered",
+      "responseRate": "Response rate",
+      "empty": "No surveys sent in this period. Switch them on in Settings > Inbox.",
+      "loadFailed": "Could not load survey results.",
+      "cols": {
+        "teammate": "Teammate",
+        "answers": "Answers",
+        "average": "Average",
+        "satisfied": "Satisfied"
+      },
+      "unassigned": "Unassigned chats",
+      "formerMember": "Former teammate"
+    }
   },
   "Library": {
     "industryLabel": "Business type",
@@ -4097,6 +4135,71 @@
       "from_ad": "came from an ad",
       "not_from_ad": "did not come from an ad",
       "ad_is": "ad name contains"
+    }
+  },
+  "TwoStep": {
+    "verify": {
+      "title": "Enter your sign-in code",
+      "description": "Open your authenticator app and enter the 6-digit code for StayLine.",
+      "codeLabel": "6-digit code",
+      "hint": "The code changes every 30 seconds.",
+      "submit": "Verify and continue",
+      "wrongCode": "That code did not work. Check the time on your phone and try the newest code.",
+      "noFactor": "Two-step sign-in is not set up for this account. Sign in again.",
+      "lostPhone": "Lost your phone? Ask an admin in your workspace to reset your two-step sign-in.",
+      "otherAccount": "Sign in with a different account"
+    },
+    "setup": {
+      "start": "Set up authenticator app",
+      "startFailed": "Could not start the setup. Try again.",
+      "appName": "Authenticator",
+      "stepScan": "Scan this QR code with an authenticator app such as Google Authenticator, Microsoft Authenticator or 1Password.",
+      "qrAlt": "QR code for your authenticator app",
+      "manualKey": "Cannot scan? Enter this key instead:",
+      "copyKey": "Copy key",
+      "copied": "Key copied",
+      "stepCode": "Enter the 6-digit code the app shows",
+      "confirm": "Turn on two-step sign-in",
+      "cancel": "Cancel",
+      "wrongCode": "That code did not work. Try the newest code from the app.",
+      "done": "Two-step sign-in is on"
+    },
+    "card": {
+      "title": "Two-step sign-in",
+      "statusOn": "On",
+      "statusOff": "Off",
+      "description": "After your password, you also enter a code from an app on your phone. This keeps your account safe even if your password leaks.",
+      "authenticator": "Authenticator app",
+      "addedOn": "Added {date}",
+      "remove": "Remove",
+      "removed": "Authenticator removed",
+      "removeFailed": "Could not remove it. Try again.",
+      "turnOn": "Turn on",
+      "addAnother": "Add another device",
+      "lostPhone": "If you lose your phone, an admin can reset your two-step sign-in from Team members.",
+      "requireLabel": "Require two-step sign-in for everyone",
+      "requireHint": "Teammates without it are asked to set it up before they can continue.",
+      "requireNeedsOwn": "Turn it on for yourself first.",
+      "requireOn": "Two-step sign-in is now required",
+      "requireOff": "Two-step sign-in is no longer required",
+      "requireFailed": "Could not change this setting.",
+      "requiredHint": "Your workspace requires two-step sign-in, so keep at least one device."
+    },
+    "gate": {
+      "title": "Set up two-step sign-in",
+      "description": "Your workspace asks everyone to use a code from an authenticator app when signing in. It takes about a minute.",
+      "signOut": "Sign out"
+    },
+    "members": {
+      "on": "Two-step",
+      "onHint": "Two-step sign-in is on",
+      "reset": "Reset two-step",
+      "resetHint": "For a teammate who lost their phone",
+      "resetTitle": "Reset two-step sign-in for {name}?",
+      "resetDescription": "They will sign in with just their password and can set up a new device in Login & security. This is recorded in the activity log.",
+      "resetConfirm": "Reset",
+      "resetDone": "Two-step sign-in reset for {name}",
+      "resetFailed": "Could not reset two-step sign-in."
     }
   }
 }

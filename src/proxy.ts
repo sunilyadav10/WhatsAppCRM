@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { VERIFY_PATH, hasVerifiedFactor, safeNext, twoStepPending } from '@/lib/auth/two-step'
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -40,6 +41,34 @@ export async function proxy(request: NextRequest) {
       response.cookies.set(cookie)
     })
     return response
+  }
+
+  // Two-step sign-in: a session that passed only the password step may
+  // reach the code page and the auth callbacks, nothing else. The
+  // database refuses its queries too (migration 076).
+  const path = request.nextUrl.pathname
+  if (user && hasVerifiedFactor(user)) {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (twoStepPending(user, session?.access_token)) {
+      if (path === VERIFY_PATH || path.startsWith('/auth/')) return supabaseResponse
+      if (path.startsWith('/api/')) {
+        return withRefreshedCookies(
+          NextResponse.json({ error: 'Two-step sign-in needed' }, { status: 401 })
+        )
+      }
+      const url = request.nextUrl.clone()
+      url.pathname = VERIFY_PATH
+      url.search = ''
+      const next = path === '/login' || path === '/' ? '' : `${path}${request.nextUrl.search}`
+      if (next) url.searchParams.set('next', next)
+      return withRefreshedCookies(NextResponse.redirect(url))
+    }
+  }
+  if (path === VERIFY_PATH) {
+    const url = request.nextUrl.clone()
+    url.pathname = user ? safeNext(request.nextUrl.searchParams.get('next')).split('?')[0] : '/login'
+    url.search = user ? (safeNext(request.nextUrl.searchParams.get('next')).split('?')[1] ?? '') : ''
+    return withRefreshedCookies(NextResponse.redirect(url))
   }
 
   // Auth pages - redirect to dashboard if already logged in.

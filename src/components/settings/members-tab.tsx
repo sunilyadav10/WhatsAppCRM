@@ -29,6 +29,8 @@ import {
   Mail,
   MailX,
   Plus,
+  ShieldCheck,
+  ShieldOff,
   Trash2,
   UsersRound,
 } from 'lucide-react';
@@ -83,6 +85,7 @@ interface Member {
   avatar_url: string | null;
   role: AccountRole;
   joined_at: string;
+  two_step?: boolean | null;
 }
 
 interface Invitation {
@@ -127,7 +130,8 @@ function fmtExpiresIn(iso: string, t: (key: string, values?: Record<string, stri
 export function MembersTab() {
   const t = useTranslations('Settings.members');
   const tRoles = useTranslations('Settings.roles');
-  const { user, canManageMembers } = useAuth();
+  const { user, canManageMembers, accountRole } = useAuth();
+  const tTwoStep = useTranslations('TwoStep.members');
   const { getPresence, getRow, now } = usePresence();
 
   const [members, setMembers] = useState<Member[]>([]);
@@ -136,6 +140,7 @@ export function MembersTab() {
 
   const [inviteOpen, setInviteOpen] = useState(false);
   const [removingMember, setRemovingMember] = useState<Member | null>(null);
+  const [resettingMember, setResettingMember] = useState<Member | null>(null);
   const [pendingMemberAction, setPendingMemberAction] = useState<string | null>(
     null,
   );
@@ -248,6 +253,27 @@ export function MembersTab() {
       setRemovingMember(null);
     } catch (err) {
       console.error('[MembersTab] remove error:', err);
+      toast.error(t('networkError'));
+    } finally {
+      setPendingMemberAction(null);
+    }
+  }
+
+  async function handleTwoStepReset() {
+    if (!resettingMember) return;
+    const target = resettingMember;
+    setPendingMemberAction(target.user_id);
+    try {
+      const res = await fetch(`/api/account/members/${target.user_id}/two-step`, { method: 'DELETE' });
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        toast.error(payload.error || tTwoStep('resetFailed'));
+        return;
+      }
+      toast.success(tTwoStep('resetDone', { name: target.full_name || t('unnamed') }));
+      setMembers((prev) => prev.map((m) => (m.user_id === target.user_id ? { ...m, two_step: false } : m)));
+      setResettingMember(null);
+    } catch {
       toast.error(t('networkError'));
     } finally {
       setPendingMemberAction(null);
@@ -390,6 +416,15 @@ export function MembersTab() {
                             {t('you')}
                           </Badge>
                         )}
+                        {member.two_step && (
+                          <span
+                            className="inline-flex items-center gap-1 text-[11px] text-primary"
+                            title={tTwoStep('onHint')}
+                          >
+                            <ShieldCheck className="size-3" aria-hidden />
+                            {tTwoStep('on')}
+                          </span>
+                        )}
                       </div>
                       {member.email && (
                         <p className="truncate text-xs text-muted-foreground">
@@ -454,6 +489,19 @@ export function MembersTab() {
                         user moused over. Now red is the default
                         state with a darker shade on hover so the
                         affordance reads at-a-glance. */}
+                    {canManageMembers && member.two_step && !isSelf && (!isOwnerRow || accountRole === 'owner') && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setResettingMember(member)}
+                        disabled={isBusy}
+                        className="text-muted-foreground"
+                        title={tTwoStep('resetHint')}
+                      >
+                        <ShieldOff className="size-4" />
+                        <span className="sr-only sm:not-sr-only">{tTwoStep('reset')}</span>
+                      </Button>
+                    )}
                     {canManageMembers && !isOwnerRow && !isSelf && (
                       <Button
                         variant="outline"
@@ -606,6 +654,31 @@ export function MembersTab() {
               ) : (
                 t('removeBtn')
               )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={resettingMember !== null}
+        onOpenChange={(open) => {
+          if (!open) setResettingMember(null);
+        }}
+      >
+        <DialogContent className="bg-popover border-border sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-popover-foreground">
+              <ShieldOff className="size-4 text-amber-400" />
+              {tTwoStep('resetTitle', { name: resettingMember?.full_name || t('unnamed') })}
+            </DialogTitle>
+            <DialogDescription className="text-muted-foreground">{tTwoStep('resetDescription')}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="bg-popover border-border">
+            <Button variant="outline" onClick={() => setResettingMember(null)} className="border-border text-muted-foreground hover:bg-muted">
+              {t('cancel')}
+            </Button>
+            <Button onClick={() => void handleTwoStepReset()} disabled={!!pendingMemberAction}>
+              {pendingMemberAction && <Loader2 className="size-4 animate-spin" />}
+              {tTwoStep('resetConfirm')}
             </Button>
           </DialogFooter>
         </DialogContent>

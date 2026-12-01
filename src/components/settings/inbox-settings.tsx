@@ -23,6 +23,7 @@ import { ConsentSettingsCard } from "./consent-settings-card";
 import { BusinessHoursCard } from "./business-hours-card";
 import { TeamsCard } from "@/components/settings/teams-card";
 import { AutoAssignCard } from "./auto-assign-card";
+import { CsatSettingsCard } from "./csat-settings-card";
 
 export function InboxSettings() {
   const { accountId, canEditSettings, profileLoading } = useAuth();
@@ -131,6 +132,7 @@ export function InboxSettings() {
       <AutoAssignCard />
       <TeamsCard />
       <BusinessHoursCard />
+      <CsatSettingsCard />
       <ConsentSettingsCard />
     </section>
   );

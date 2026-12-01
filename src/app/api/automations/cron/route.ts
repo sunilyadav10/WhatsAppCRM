@@ -4,6 +4,7 @@ import {
   runDueAutomationSteps,
   sendDueScheduledBroadcasts,
   wakeSnoozedConversations,
+  sendCsatSurveys,
 } from '@/lib/scheduler/jobs'
 
 /**
@@ -40,6 +41,7 @@ export async function GET(request: Request) {
   // only needs to call one URL for time-based work.
   const broadcasts = await sendDueScheduledBroadcasts()
   const snoozes = await wakeSnoozedConversations()
+  const csat = await sendCsatSurveys()
 
-  return NextResponse.json({ processed, expired, requeued, broadcasts, snoozes: snoozes.woken })
+  return NextResponse.json({ processed, expired, requeued, broadcasts, snoozes: snoozes.woken, csat: csat.sent })
 }

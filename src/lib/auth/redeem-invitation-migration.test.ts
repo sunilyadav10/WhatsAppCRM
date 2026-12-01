@@ -31,6 +31,8 @@ const tablesWithoutDomainData = new Set([
   // Audit trail of the account's own changes; cascades with the account
   // and is visible to admins only.
   "activity_log",
+  // Survey answers; every row belongs to a conversation, which is checked.
+  "csat_surveys",
 ]);
 
 function accountScopedTables(): Set<string> {

@@ -2731,6 +2731,25 @@
         "deleteDescription": "이 대기열의 채팅은 그대로 남고 대기열에서만 빠집니다. 이 팀을 쓰는 자동화는 이 단계를 건너뜁니다.",
         "deleteFailed": "팀을 삭제하지 못했습니다.",
         "deleted": "{team}을(를) 삭제했습니다"
+      },
+      "csat": {
+        "title": "만족도 설문",
+        "description": "채팅이 종료된 후 고객에게 받은 도움을 평가해 달라고 요청합니다.",
+        "enabledLabel": "채팅 종료 후 설문 보내기",
+        "enabledHint": "답변 5개가 있는 짧은 WhatsApp 메시지입니다. 점수는 보고서에 표시됩니다.",
+        "questionLabel": "질문",
+        "thanksLabel": "감사 답장",
+        "delayLabel": "질문 전 대기 시간",
+        "minutes": "분",
+        "delayHint": "놓친 내용이 있으면 채팅을 다시 열 시간을 줍니다. 0~720.",
+        "delayInvalid": "0에서 720 사이의 숫자를 입력하세요.",
+        "previewLabel": "고객에게 보이는 화면",
+        "previewNote": "답변 항목은 영어로 전송됩니다.",
+        "rules": "고객의 마지막 메시지 후 24시간 이내에만, 누군가 답장했을 때만, 고객당 하루 최대 한 번 보내며 수신 거부한 고객에게는 보내지 않습니다. 답변해도 채팅은 다시 열리지 않습니다.",
+        "save": "저장",
+        "saved": "설문 설정을 저장했습니다",
+        "saveFailed": "설문 설정을 저장하지 못했습니다.",
+        "loadFailed": "설문 설정을 불러오지 못했습니다."
       }
     },
     "aiConfig": {
@@ -3065,7 +3084,8 @@
         "member_role_changed": "{actor}님이 {label}님의 역할을 {from}에서 {to}(으)로 바꿨습니다",
         "whatsapp_connected": "{actor}님이 WhatsApp 번호 {label}을(를) 연결했습니다",
         "whatsapp_updated": "{actor}님이 WhatsApp 연결을 업데이트했습니다",
-        "unknown": "{actor}: {action} {label}"
+        "unknown": "{actor}: {action} {label}",
+        "member_two_step_reset": "{actor}님이 {label}님의 2단계 로그인을 초기화했습니다"
       }
     }
   },
@@ -3936,7 +3956,25 @@
     "empty": "아직 응답할 수 있는 팀원이 없습니다.",
     "unnamed": "이름 없는 팀원",
     "footnote": "응답 시간은 고객의 첫 미응답 메시지부터 사람의 다음 응답까지입니다. 목표({minutes}분)는 설정 > 받은편지함에서 정합니다. 배정 수는 이 보고서가 추가된 시점부터 집계됩니다.",
-    "settingsLink": "응답 목표 및 자동 배정"
+    "settingsLink": "응답 목표 및 자동 배정",
+    "csat": {
+      "title": "고객 만족도",
+      "settingsLink": "설문 설정",
+      "average": "평균 점수",
+      "satisfied": "만족 (4 또는 5)",
+      "answered": "응답",
+      "responseRate": "응답률",
+      "empty": "이 기간에 보낸 설문이 없습니다. 설정 > 받은편지함에서 켜세요.",
+      "loadFailed": "설문 결과를 불러오지 못했습니다.",
+      "cols": {
+        "teammate": "팀원",
+        "answers": "응답 수",
+        "average": "평균",
+        "satisfied": "만족"
+      },
+      "unassigned": "배정되지 않은 채팅",
+      "formerMember": "이전 팀원"
+    }
   },
   "Library": {
     "industryLabel": "업종",
@@ -4097,6 +4135,71 @@
       "from_ad": "광고로 유입됨",
       "not_from_ad": "광고로 유입되지 않음",
       "ad_is": "광고 이름에 포함"
+    }
+  },
+  "TwoStep": {
+    "verify": {
+      "title": "로그인 코드 입력",
+      "description": "인증 앱을 열고 StayLine의 6자리 코드를 입력하세요.",
+      "codeLabel": "6자리 코드",
+      "hint": "코드는 30초마다 바뀝니다.",
+      "submit": "확인 후 계속",
+      "wrongCode": "코드가 맞지 않습니다. 휴대폰 시간을 확인하고 최신 코드를 입력하세요.",
+      "noFactor": "이 계정에는 2단계 로그인이 설정되어 있지 않습니다. 다시 로그인하세요.",
+      "lostPhone": "휴대폰을 잃어버렸나요? 워크스페이스 관리자에게 2단계 로그인 초기화를 요청하세요.",
+      "otherAccount": "다른 계정으로 로그인"
+    },
+    "setup": {
+      "start": "인증 앱 설정",
+      "startFailed": "설정을 시작하지 못했습니다. 다시 시도하세요.",
+      "appName": "인증 앱",
+      "stepScan": "Google Authenticator, Microsoft Authenticator, 1Password 같은 인증 앱으로 이 QR 코드를 스캔하세요.",
+      "qrAlt": "인증 앱용 QR 코드",
+      "manualKey": "스캔할 수 없나요? 이 키를 입력하세요:",
+      "copyKey": "키 복사",
+      "copied": "키를 복사했습니다",
+      "stepCode": "앱에 표시된 6자리 코드를 입력하세요",
+      "confirm": "2단계 로그인 켜기",
+      "cancel": "취소",
+      "wrongCode": "코드가 맞지 않습니다. 앱의 최신 코드를 입력하세요.",
+      "done": "2단계 로그인이 켜졌습니다"
+    },
+    "card": {
+      "title": "2단계 로그인",
+      "statusOn": "켜짐",
+      "statusOff": "꺼짐",
+      "description": "비밀번호 다음에 휴대폰 앱의 코드도 입력합니다. 비밀번호가 유출되어도 계정을 안전하게 지킬 수 있습니다.",
+      "authenticator": "인증 앱",
+      "addedOn": "{date}에 추가됨",
+      "remove": "제거",
+      "removed": "인증 앱을 제거했습니다",
+      "removeFailed": "제거하지 못했습니다. 다시 시도하세요.",
+      "turnOn": "켜기",
+      "addAnother": "다른 기기 추가",
+      "lostPhone": "휴대폰을 잃어버리면 관리자가 팀 멤버에서 2단계 로그인을 초기화할 수 있습니다.",
+      "requireLabel": "모든 구성원에게 2단계 로그인 요구",
+      "requireHint": "설정하지 않은 팀원은 계속하기 전에 설정하라는 안내를 받습니다.",
+      "requireNeedsOwn": "먼저 본인 계정에서 켜세요.",
+      "requireOn": "이제 2단계 로그인이 필수입니다",
+      "requireOff": "더 이상 2단계 로그인이 필수가 아닙니다",
+      "requireFailed": "이 설정을 변경하지 못했습니다.",
+      "requiredHint": "워크스페이스에서 2단계 로그인이 필수이므로 기기를 하나 이상 유지하세요."
+    },
+    "gate": {
+      "title": "2단계 로그인 설정",
+      "description": "이 워크스페이스는 로그인할 때 인증 앱 코드를 사용하도록 요구합니다. 1분 정도 걸립니다.",
+      "signOut": "로그아웃"
+    },
+    "members": {
+      "on": "2단계",
+      "onHint": "2단계 로그인이 켜져 있습니다",
+      "reset": "2단계 초기화",
+      "resetHint": "휴대폰을 잃어버린 팀원용",
+      "resetTitle": "{name}님의 2단계 로그인을 초기화할까요?",
+      "resetDescription": "비밀번호만으로 로그인한 뒤 로그인 및 보안에서 새 기기를 설정할 수 있습니다. 활동 기록에 남습니다.",
+      "resetConfirm": "초기화",
+      "resetDone": "{name}님의 2단계 로그인을 초기화했습니다",
+      "resetFailed": "2단계 로그인을 초기화하지 못했습니다."
     }
   }
 }
