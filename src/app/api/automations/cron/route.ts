@@ -5,6 +5,7 @@ import {
   sendDueScheduledBroadcasts,
   wakeSnoozedConversations,
   sendCsatSurveys,
+  deliverQueuedWebhookEvents,
 } from '@/lib/scheduler/jobs'
 
 /**
@@ -42,6 +43,7 @@ export async function GET(request: Request) {
   const broadcasts = await sendDueScheduledBroadcasts()
   const snoozes = await wakeSnoozedConversations()
   const csat = await sendCsatSurveys()
+  const events = await deliverQueuedWebhookEvents()
 
-  return NextResponse.json({ processed, expired, requeued, broadcasts, snoozes: snoozes.woken, csat: csat.sent })
+  return NextResponse.json({ processed, expired, requeued, broadcasts, snoozes: snoozes.woken, csat: csat.sent, events: events.delivered })
 }

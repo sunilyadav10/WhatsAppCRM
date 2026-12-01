@@ -67,6 +67,8 @@ export interface GenerateResult {
   text: string
   /** True when the model asked to hand off to a human (auto-reply mode). */
   handoff: boolean
+  /** Short reason for staff the model gave with the handoff, if any. */
+  handoffReason?: string
   /** Provider token usage for this call, or null when unavailable. */
   usage: AiUsage | null
 }

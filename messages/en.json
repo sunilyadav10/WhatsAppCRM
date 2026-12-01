@@ -2802,7 +2802,7 @@
       "autoReply": "Auto-reply to inbound messages",
       "autoReplyDesc": "The bot answers new inbound messages automatically (only when no flow handles them and no agent is assigned). Hands off to a human when it can’t help.",
       "maxAutoReplies": "Max auto-replies per conversation",
-      "maxAutoRepliesDesc": "After this many bot replies in one thread, the bot goes quiet.",
+      "maxAutoRepliesDesc": "After this many bot replies in one customer session, the bot pauses and leaves a note. The count starts again when the customer writes after 24 hours of quiet, when a closed chat reopens, or when you press Resume AI.",
       "handoffTo": "Hand off to",
       "handoffToDesc": "When the bot can’t help — or hits the reply cap — it pauses and routes the chat here, with a short note on what happened.",
       "handoffQueue": "Unassigned queue (any agent can pick it up)",
@@ -3202,7 +3202,7 @@
         },
         "contact_created": {
           "label": "New contact",
-          "hint": "Someone wrote in on WhatsApp for the first time."
+          "hint": "A contact was added: wrote in on WhatsApp, added by hand, imported or created through the API."
         },
         "csat_answered": {
           "label": "Satisfaction rating",
@@ -3473,7 +3473,11 @@
     "daysAgo": "{count, plural, =1 {# day ago} other {# days ago}}"
   },
   "Handoff": {
-    "summary": "🤖 AI agent handed off {count, plural, =0 {without replying} =1 {after # reply} other {after # replies}}.",
+    "summary": "AI agent handed off {count, plural, =0 {without replying} =1 {after # reply} other {after # replies}}.",
+    "reason": " Reason: {reason}.",
+    "reasonUnknown": " Reason: it could not answer the last message on its own.",
+    "summaryCap": "AI agent reached its limit of {max, plural, =1 {# reply} other {# replies}} for this customer session and stopped replying.",
+    "summaryTeam": "AI agent passed the chat to the {team} team {count, plural, =0 {without replying} =1 {after # reply} other {after # replies}}.",
     "lastMessage": " Last customer message: “{message}”"
   },
   "Metadata": {

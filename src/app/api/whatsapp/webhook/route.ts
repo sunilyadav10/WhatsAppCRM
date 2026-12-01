@@ -13,7 +13,7 @@ import {
   type WaIdentity,
 } from '@/lib/whatsapp/wa-identity'
 import { findExistingContact, isUniqueViolation } from '@/lib/contacts/dedupe'
-import { reopenClosedConversation } from '@/lib/conversations/reopen'
+import { reopenClosedConversation, resumeAiAfterReopen } from '@/lib/conversations/reopen'
 import { claimFirstInboundMessage } from '@/lib/conversations/first-inbound'
 import {
   verifyMetaWebhookSignature,
@@ -687,13 +687,9 @@ async function processMessage(
   // the reaction short-circuit below — so a conversation first opened by
   // a reaction still fires the event, and a subscriber always sees the
   // thread open before its first message.received.
-  if (contactOutcome.wasCreated) {
-    await dispatchWebhookEvent(supabaseAdmin(), accountId, 'contact.created', {
-      contact_id: contactRecord.id,
-      phone: contactRecord.phone || null,
-      name: contactRecord.name || null,
-    })
-  }
+  // contact.created is queued by a database trigger for every new
+  // contact, whatever created it (migration 079), and delivered by the
+  // scheduler, so it is not sent from here.
   if (convResult.created) {
     await dispatchWebhookEvent(supabaseAdmin(), accountId, 'conversation.created', {
       conversation_id: conversation.id,
@@ -912,7 +908,9 @@ async function processMessage(
   // separate conditional statement rather than a `status` field on the
   // update above so the write can be gated on the row's CURRENT status in
   // SQL — see the helper for why that matters.
-  if (!csatHandled) await reopenClosedConversation(supabaseAdmin(), conversation)
+  if (!csatHandled && (await reopenClosedConversation(supabaseAdmin(), conversation))) {
+    await resumeAiAfterReopen(supabaseAdmin(), conversation.id)
+  }
 
   // If this contact was a recent broadcast recipient, flag the reply
   // so the broadcast's `replied_count` advances (via the aggregate

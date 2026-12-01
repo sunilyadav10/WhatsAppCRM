@@ -23,6 +23,8 @@ import type { AutomationContext } from '@/lib/automations/engine'
 import { supabaseAdmin as flowsAdmin } from '@/lib/flows/admin-client'
 import { checkRunTimeout, markRunTimedOut } from '@/lib/flows/timeout'
 import { sendDueCsatSurveys } from '@/lib/csat-send'
+import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
+import { isWebhookEvent } from '@/lib/webhooks/events'
 import { deliverBroadcast, finalizeBroadcastStatus } from '@/lib/whatsapp/broadcast-core'
 import {
   claimBroadcastDelivery,
@@ -235,4 +237,29 @@ export async function purgeOldActivity(now: Date = new Date()): Promise<{ error?
 /** Ask customers to rate closed chats (accounts that switched it on). */
 export async function sendCsatSurveys(): Promise<{ sent: number; failed: number; error?: string }> {
   return sendDueCsatSurveys(flowsAdmin())
+}
+
+// ---- 7. queued webhook events -------------------------------
+
+/**
+ * Deliver events the database queued (webhook_event_outbox), such as
+ * contact.created for a contact added by hand, imported or created
+ * through the API. Each row is handed out once; delivery itself follows
+ * the usual signed, at-least-once rules of dispatchWebhookEvent.
+ */
+export async function deliverQueuedWebhookEvents(): Promise<{ delivered: number; error?: string }> {
+  const db = flowsAdmin()
+  const { data, error } = await db.rpc('claim_webhook_outbox', { p_limit: 100 })
+  if (error) {
+    console.error('[scheduler] queued webhook events failed:', error.message)
+    return { delivered: 0, error: error.message }
+  }
+  const rows = (data ?? []) as { account_id: string; event: string; data: unknown }[]
+  let delivered = 0
+  for (const row of rows) {
+    if (!isWebhookEvent(row.event)) continue
+    await dispatchWebhookEvent(db, row.account_id, row.event, row.data)
+    delivered++
+  }
+  return { delivered }
 }

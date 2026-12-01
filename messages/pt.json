@@ -2802,7 +2802,7 @@
       "autoReply": "Responder automaticamente a mensagens recebidas",
       "autoReplyDesc": "O bot responde automaticamente a novas mensagens recebidas (apenas quando nenhum fluxo as trata e nenhum agente está atribuído). Transfere para um humano quando não consegue ajudar.",
       "maxAutoReplies": "Máximo de respostas automáticas por conversa",
-      "maxAutoRepliesDesc": "Após esta quantidade de respostas do bot em uma mesma conversa, o bot fica em silêncio.",
+      "maxAutoRepliesDesc": "Após esta quantidade de respostas do bot em uma sessão do cliente, o bot pausa e deixa uma nota. A contagem recomeça quando o cliente escreve após 24 horas sem atividade, quando uma conversa fechada é reaberta ou ao clicar em Retomar IA.",
       "handoffTo": "Transferir para",
       "handoffToDesc": "Quando o bot não consegue ajudar — ou atinge o limite de respostas — ele pausa e encaminha a conversa para aqui, com uma breve nota do que aconteceu.",
       "handoffQueue": "Fila sem atribuição (qualquer agente pode assumir)",
@@ -3202,7 +3202,7 @@
         },
         "contact_created": {
           "label": "Novo contato",
-          "hint": "Alguém escreveu no WhatsApp pela primeira vez."
+          "hint": "Um contato foi adicionado: escreveu pelo WhatsApp, foi adicionado à mão, importado ou criado pela API."
         },
         "csat_answered": {
           "label": "Avaliação de satisfação",
@@ -3473,7 +3473,11 @@
     "daysAgo": "{count, plural, =1 {há # dia} other {há # dias}}"
   },
   "Handoff": {
-    "summary": "🤖 O agente de IA transferiu a conversa {count, plural, =0 {sem responder} =1 {após # resposta} other {após # respostas}}.",
+    "summary": "O agente de IA transferiu a conversa {count, plural, =0 {sem responder} =1 {após # resposta} other {após # respostas}}.",
+    "reason": " Motivo: {reason}.",
+    "reasonUnknown": " Motivo: não conseguiu responder sozinho à última mensagem.",
+    "summaryCap": "O agente de IA atingiu o limite de {max, plural, =1 {# resposta} other {# respostas}} nesta sessão do cliente e parou de responder.",
+    "summaryTeam": "O agente de IA passou a conversa para a equipe {team} {count, plural, =0 {sem responder} =1 {após # resposta} other {após # respostas}}.",
     "lastMessage": " Última mensagem do cliente: “{message}”"
   },
   "Metadata": {

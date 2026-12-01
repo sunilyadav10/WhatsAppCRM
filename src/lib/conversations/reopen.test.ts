@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { reopenClosedConversation } from './reopen'
+import { reopenClosedConversation, resumeAiAfterReopen } from './reopen'
 
 /**
  * Regression cover for issue #409's "closed conversation lockout": an
@@ -107,5 +107,27 @@ describe('reopenClosedConversation', () => {
 
     expect(spy).toHaveBeenCalled()
     spy.mockRestore()
+  })
+})
+
+describe('resumeAiAfterReopen', () => {
+  it('lifts only a pause the AI set itself, on an unassigned chat', async () => {
+    const ops: [string, ...unknown[]][] = []
+    const builder = {
+      update(payload: unknown) { ops.push(['update', payload]); return builder },
+      eq(c: string, v: unknown) { ops.push(['eq', c, v]); return builder },
+      not(c: string, o: string, v: unknown) { ops.push(['not', c, o, v]); return builder },
+      is(c: string, v: unknown) { ops.push(['is', c, v]); return builder },
+      then(f: (v: { error: null }) => unknown) { return Promise.resolve({ error: null }).then(f) },
+    }
+    const client = { from: () => builder } as unknown as SupabaseClient
+    await resumeAiAfterReopen(client, 'conv-1')
+    expect(ops).toEqual([
+      ['update', { ai_autoreply_disabled: false, ai_handoff_summary: null }],
+      ['eq', 'id', 'conv-1'],
+      ['eq', 'ai_autoreply_disabled', true],
+      ['not', 'ai_handoff_summary', 'is', null],
+      ['is', 'assigned_agent_id', null],
+    ])
   })
 })
