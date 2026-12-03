@@ -45,6 +45,7 @@ import { addContactTagAndDispatch } from "@/lib/contacts/tag-events";
 import { removeContactTag } from "@/lib/contacts/tag-write";
 import { checkRunTimeout, markRunTimedOut, type RunTimeoutCheck } from "./timeout";
 import { readAskAiConfig, runAskAi } from "@/lib/ai/ask-ai";
+import { announceFlowHandoff } from "./handoff-notice";
 import {
   type CollectInputNodeConfig,
   type AskAiNodeConfig,
@@ -524,6 +525,13 @@ async function executeHandoff(
     assigned_to: cfg.assign_to ?? null,
   });
   await endRun(db, run.id, "handed_off", "handoff_node");
+  await announceFlowHandoff(db, {
+    accountId: run.account_id,
+    userId: run.user_id,
+    conversationId: run.conversation_id,
+    contactId: run.contact_id,
+    note: cfg.note ?? null,
+  });
 }
 
 /**
@@ -1256,6 +1264,13 @@ async function handleReplyForActiveRun(
     }
     await logEvent(db, run.id, "handoff", run.current_node_key, {
       reason: "fallback_exhausted",
+    });
+    await announceFlowHandoff(db, {
+      accountId: run.account_id,
+      userId: run.user_id,
+      conversationId: run.conversation_id,
+      contactId: run.contact_id,
+      note: null,
     });
     return { consumed: true, flow_run_id: run.id, outcome: "handed_off" };
   }

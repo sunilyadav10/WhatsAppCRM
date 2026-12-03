@@ -10,8 +10,8 @@ interface DbMessage {
 /**
  * Fetch the last N text messages of a conversation and map them to the
  * provider-neutral chat shape. Customer messages become `user`; agent
- * and bot messages become `assistant`. Non-text messages (media,
- * templates, interactive) are excluded — they carry no text to model.
+ * and bot messages become `assistant`. Text and interactive messages
+ * (button prompts and taps) are included; media and templates are not.
  *
  * Ordered oldest-first (chronological) so the transcript reads
  * naturally and the most recent customer message lands last.
@@ -25,7 +25,10 @@ export async function buildConversationContext(
     .from('messages')
     .select('sender_type, content_text')
     .eq('conversation_id', conversationId)
-    .eq('content_type', 'text')
+    // Interactive messages carry their text too (a flow's button prompt,
+    // the button the customer tapped), so the model knows what was asked
+    // and answered instead of seeing a gap.
+    .in('content_type', ['text', 'interactive'])
     .order('created_at', { ascending: false })
     .limit(limit)
 

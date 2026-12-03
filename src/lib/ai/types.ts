@@ -36,6 +36,9 @@ export interface AiConfig {
   /** Actions the auto-reply assistant may take (Settings > AI). Empty
    *  when none are switched on; absent on configs built elsewhere. */
   agentActions?: AgentAction[]
+  /** What the customer is told when the assistant stops; null uses the
+   *  built-in line in their language. */
+  handoffMessage?: string | null
 }
 
 /** A single conversation turn in the shape both providers accept. */

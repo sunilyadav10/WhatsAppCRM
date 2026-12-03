@@ -106,4 +106,22 @@ describe('buildHandoffSummary', () => {
     const summary = buildHandoffSummary({ messages: [], replyCount: 2 })
     expect(summary).not.toMatch(/\p{Extended_Pictographic}/u)
   })
+
+  it('describes a flow handoff with the node note', () => {
+    const out = buildHandoffSummary({
+      messages: [{ role: 'user', content: 'New customer' }],
+      replyCount: 0,
+      kind: 'flow',
+      reason: 'New customer, share pricing.',
+    })
+    expect(out).toBe(
+      'A flow handed the chat to a person. Note: New customer, share pricing. Last customer message: “New customer”',
+    )
+  })
+
+  it('describes a flow handoff without a note', () => {
+    expect(
+      buildHandoffSummary({ messages: [], replyCount: 0, kind: 'flow' }),
+    ).toBe('A flow handed the chat to a person.')
+  })
 })
