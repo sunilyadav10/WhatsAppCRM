@@ -1,0 +1,93 @@
+# Firebase App Hosting settings for StayLine.
+# Guide: docs/firebase-app-hosting.md
+#
+# Rules:
+# - Secrets live in Google Cloud Secret Manager and are only referenced
+#   here by name. Set each one yourself with
+#     firebase apphosting:secrets:set <NAME>
+#   and type the value at the prompt. Never put a secret value in this file.
+# - NEXT_PUBLIC_* values are built into the browser bundle, so they are
+#   public by design and must be available at BUILD time.
+# - Values set in the Firebase console override this file.
+
+runConfig:
+  cpu: 1
+  memoryMiB: 1024
+  concurrency: 80
+  minInstances: 0
+  maxInstances: 4
+
+env:
+  # ---- Public (built into the browser bundle) ----
+  - variable: NEXT_PUBLIC_SUPABASE_URL
+    value: https://odfkbdriatwpojthhyqi.supabase.co
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_SUPABASE_ANON_KEY
+    value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kZmtiZHJpYXR3cG9qdGhoeXFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NjQzNTMsImV4cCI6MjExMTQ0MDM1M30.p6YyZVDzrJucY5QVJePV9AqQv403koDRhKAIpsP15RI
+    availability: [BUILD, RUNTIME]
+  # Set once the live domain is chosen (links from background jobs use it):
+  # - variable: NEXT_PUBLIC_SITE_URL
+  #   value: https://stayline.staywiseconsulting.com
+  #   availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_APP_LOCALE
+    value: en
+    availability: [BUILD, RUNTIME]
+
+  # ---- Plain server settings (not secret) ----
+  - variable: NEXT_TELEMETRY_DISABLED
+    value: "1"
+  # Cloud Run gives idle instances no CPU, so the in-app scheduler is off
+  # and Cloud Scheduler calls the cron endpoints instead.
+  - variable: INTERNAL_SCHEDULER
+    value: "off"
+    availability: [RUNTIME]
+  - variable: META_APP_ID
+    value: "1119568880945288"
+    availability: [RUNTIME]
+  # - variable: META_EMBEDDED_SIGNUP_CONFIG_ID
+  #   value: REPLACE-WHEN-CREATED
+  #   availability: [RUNTIME]
+  # - variable: ALLOWED_INVITE_HOSTS
+  #   value: REPLACE-WITH-LIVE-HOSTNAME
+  #   availability: [RUNTIME]
+
+  # Email sender, Microsoft 365. IDs and addresses are not secret; copy
+  # them from the PC .env.local, then uncomment (and MS365_CLIENT_SECRET below).
+  # - variable: MS365_TENANT_ID
+  #   value: REPLACE-WITH-TENANT-ID
+  #   availability: [RUNTIME]
+  # - variable: MS365_CLIENT_ID
+  #   value: REPLACE-WITH-CLIENT-ID
+  #   availability: [RUNTIME]
+  # - variable: MS365_SENDER_EMAIL
+  #   value: REPLACE-WITH-SENDER-ADDRESS
+  #   availability: [RUNTIME]
+  - variable: EMAIL_FROM_NAME
+    value: StayLine Support
+    availability: [RUNTIME]
+
+  # ---- Secrets (Secret Manager, runtime only) ----
+  - variable: SUPABASE_SERVICE_ROLE_KEY
+    secret: SUPABASE_SERVICE_ROLE_KEY
+    availability: [RUNTIME]
+  # Must be the SAME value as the PC .env.local, or stored WhatsApp and
+  # AI keys can no longer be decrypted. Do not rotate it during the move.
+  - variable: ENCRYPTION_KEY
+    secret: ENCRYPTION_KEY
+    availability: [RUNTIME]
+  - variable: META_APP_SECRET
+    secret: META_APP_SECRET
+    availability: [RUNTIME]
+  - variable: AUTOMATION_CRON_SECRET
+    secret: AUTOMATION_CRON_SECRET
+    availability: [RUNTIME]
+  # Uncomment once the matching secret exists:
+  # - variable: MS365_CLIENT_SECRET
+  #   secret: MS365_CLIENT_SECRET
+  #   availability: [RUNTIME]
+  # - variable: SEND_EMAIL_HOOK_SECRET
+  #   secret: SEND_EMAIL_HOOK_SECRET
+  #   availability: [RUNTIME]
+  # - variable: RESEND_API_KEY
+  #   secret: RESEND_API_KEY
+  #   availability: [RUNTIME]
