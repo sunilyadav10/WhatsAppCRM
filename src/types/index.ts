@@ -256,7 +256,7 @@ export interface ConversationNote {
 // Notifications (migration 027)
 // ============================================================
 
-export type NotificationType = 'conversation_assigned' | 'mention' | 'snooze_ended';
+export type NotificationType = 'conversation_assigned' | 'mention' | 'snooze_ended' | 'ai_handoff';
 
 export interface Notification {
   id: string;

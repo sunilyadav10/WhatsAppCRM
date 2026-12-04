@@ -1,3 +1,4 @@
+import { notifyHandoff } from './handoff-alert'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
   dispatchConversationAssigned,
@@ -213,6 +214,7 @@ export async function applyAgentActions(
           await dispatchConversationAssigned({ accountId, conversationId, agentId })
         }
       }
+      await notifyHandoff(db, conversationId, args.handoffSummary)
     } catch (err) {
       console.warn('[ai agent] team routing failed:', err)
     }

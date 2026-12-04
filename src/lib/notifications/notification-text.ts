@@ -19,6 +19,10 @@ export function notificationText(
       body: t('snoozeEndedBody', { contact: names.contact || notification.body || t('unknownContact') }),
     };
   }
+  if (notification.type === 'ai_handoff') {
+    // The body is the reason note written when the assistant stopped.
+    return { title: t('aiHandoffTitle'), body: notification.body ?? undefined };
+  }
   if (notification.type !== 'conversation_assigned') {
     return { title: notification.title, body: notification.body };
   }

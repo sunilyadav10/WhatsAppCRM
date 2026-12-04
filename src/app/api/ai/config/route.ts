@@ -35,7 +35,7 @@ export async function GET() {
       // `api_key` is selected only to derive `has_key` — it is stripped
       // out below and never returned to the client.
       .select(
-        'provider, model, base_url, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, api_key, embeddings_api_key',
+        'provider, model, base_url, system_prompt, is_active, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, handoff_message, api_key, embeddings_api_key',
       )
       .eq('account_id', accountId)
       .maybeSingle()
@@ -121,6 +121,14 @@ export async function POST(request: Request) {
       if (!member) return bad(t('ai.handoffNotMember'))
       handoffAgentId = rawHandoff
     }
+
+    // Message to the customer when the assistant stops. Absent → left
+    // unchanged; empty → the built-in line in the customer's language.
+    const handoffMessageProvided = 'handoff_message' in body
+    const handoffMessage =
+      typeof body.handoff_message === 'string' && body.handoff_message.trim()
+        ? body.handoff_message.trim().slice(0, 500)
+        : null
 
     const rawKey = typeof body.api_key === 'string' ? body.api_key.trim() : ''
 
@@ -235,6 +243,7 @@ export async function POST(request: Request) {
     // Only touch the handoff target when the form actually sent the field,
     // so a partial save (e.g. flipping a toggle) doesn't wipe it.
     if (handoffProvided) shared.handoff_agent_id = handoffAgentId
+    if (handoffMessageProvided) shared.handoff_message = handoffMessage
     if (rawEmbeddingsKey) {
       shared.embeddings_api_key = encrypt(rawEmbeddingsKey)
     } else if (clearEmbeddingsKey) {

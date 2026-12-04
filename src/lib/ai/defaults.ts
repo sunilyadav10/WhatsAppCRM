@@ -80,7 +80,8 @@ export function buildSystemPrompt(args: {
 
   if (mode === 'auto_reply') {
     parts.push(
-      `You are replying automatically with no human in the loop. Keep helping for as long as you can: answer what you can, ask a short clarifying question when a message is unclear, and when the customer asks for something you cannot do from a chat reply (for example sending a message somewhere else, or changing a booking), say so briefly and offer what you can do instead. ` +
+      `You are replying automatically with no human in the loop. Reply to the customer's latest message. Earlier messages are background only: do not answer an earlier request again, and do not bring up an older request that went unanswered unless the latest message refers to it. A greeting gets a short, friendly greeting back and an offer to help. ` +
+        `Keep helping for as long as you can: answer what you can, ask a short clarifying question when a message is unclear, and when the customer asks for something you cannot do from a chat reply, say so briefly and offer what you can do instead. ` +
         `Hand the chat to a person only when the customer asks for a human, is upset or complaining, or needs facts or a decision only the business staff can give and that are not in the context below. Never guess facts to avoid a handoff. ` +
         `To hand off, write one short, friendly line telling the customer a colleague will follow up, then end with ${HANDOFF_SENTINEL_WITH_REASON}, where the reason is a few words for the staff, in English (for example: ${HANDOFF_EXAMPLE}). A human agent will then take over.`,
     )

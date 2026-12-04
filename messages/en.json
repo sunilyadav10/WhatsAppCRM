@@ -2804,7 +2804,10 @@
       "maxAutoReplies": "Max auto-replies per conversation",
       "maxAutoRepliesDesc": "After this many bot replies in one customer session, the bot pauses and leaves a note. The count starts again when the customer writes after 24 hours of quiet, when a closed chat reopens, or when you press Resume AI.",
       "handoffTo": "Hand off to",
-      "handoffToDesc": "When the bot can’t help — or hits the reply cap — it pauses and routes the chat here, with a short note on what happened.",
+      "handoffToDesc": "When the bot can’t help, or hits the reply limit, it tells the customer a colleague will reply, pauses, routes the chat here and sends a notification with the reason.",
+      "handoffMessage": "Message to the customer when the AI hands over",
+      "handoffMessageDesc": "Sent when the AI passes the chat to a person or reaches its reply limit. Leave empty to use a short built-in line in the customer’s language.",
+      "handoffMessagePlaceholder": "Thank you for your message. I am passing this to a colleague who can help, and they will reply here shortly.",
       "handoffQueue": "Unassigned queue (any agent can pick it up)",
       "remove": "Remove",
       "save": "Save",
@@ -3378,6 +3381,7 @@
     "unread": "Unread",
     "mentionTitle": "{actor} mentioned you",
     "snoozeEndedTitle": "Snooze ended",
+    "aiHandoffTitle": "A customer needs a person",
     "snoozeEndedBody": "Your chat with {contact} is back in the inbox"
   },
   "Agents": {
@@ -3478,6 +3482,8 @@
     "reasonUnknown": " Reason: it could not answer the last message on its own.",
     "summaryCap": "AI agent reached its limit of {max, plural, =1 {# reply} other {# replies}} for this customer session and stopped replying.",
     "summaryTeam": "AI agent passed the chat to the {team} team {count, plural, =0 {without replying} =1 {after # reply} other {after # replies}}.",
+    "summaryFlow": "A flow handed the chat to a person.",
+    "note": " Note: {note}.",
     "lastMessage": " Last customer message: “{message}”"
   },
   "Metadata": {

@@ -78,6 +78,7 @@ vi.mock('./admin-client', () => ({
           const filter: Promise<{ error: null }> & {
             is: (column: string) => unknown
             eq: (column: string, value: unknown) => unknown
+            select: () => Promise<{ data: { id: string }[]; error: null }>
           } = Object.assign(result, {
             is: (column: string) => {
               record.isNull.push(column)
@@ -87,6 +88,7 @@ vi.mock('./admin-client', () => ({
               record.eqs.push([column, value])
               return filter
             },
+            select: () => Promise.resolve({ data: [{ id: 'conv-1' }], error: null }),
           })
           return { eq: () => filter }
         },
@@ -312,12 +314,25 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
       ai_reply_count: 3,
     }
     await dispatchInboundToAiReply(ARGS)
-    expect(h.engineSendText).not.toHaveBeenCalled()
     expect(h.generateReply).not.toHaveBeenCalled()
     expect(h.state.updatePayload).toMatchObject({ ai_autoreply_disabled: true })
     expect(h.state.updatePayload?.ai_handoff_summary).toContain('reached its limit of 3 replies')
     // Written once: only while the bot is not already paused.
     expect(h.state.updates[0].eqs).toEqual([['ai_autoreply_disabled', false]])
+    // The customer is told a colleague will reply, and staff are notified.
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({ text: expect.stringContaining('passing this to a colleague') }),
+    )
+    expect(h.state.rpcCalls.map((c) => c.name)).toEqual(['notify_ai_handoff'])
+  })
+
+  it('uses the configured handoff message when one is set', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ handoffMessage: 'A teammate will be with you soon.' }))
+    h.generateReply.mockResolvedValue({ text: '', handoff: true })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'A teammate will be with you soon.' }),
+    )
   })
 
   it('starts a fresh reply budget when the customer writes after a quiet day', async () => {
@@ -346,7 +361,7 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
       { message_id: 'wamid.older', created_at: '2026-12-01T09:00:00Z' },
     ]
     await dispatchInboundToAiReply(ARGS)
-    expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.generateReply).not.toHaveBeenCalled()
     expect(h.state.updatePayload?.ai_handoff_summary).toContain('reached its limit')
   })
 
@@ -425,11 +440,15 @@ describe('dispatchInboundToAiReply — typing indicator (#527)', () => {
 })
 
 describe('dispatchInboundToAiReply — handoff', () => {
-  it('disables auto-reply, writes a summary, and does not send on handoff', async () => {
+  it('acknowledges the customer, pauses, notes the reason and notifies staff', async () => {
     h.generateReply.mockResolvedValue({ text: '', handoff: true })
     await dispatchInboundToAiReply(ARGS)
-    expect(h.engineSendText).not.toHaveBeenCalled()
-    expect(h.state.rpcCalls).toHaveLength(0)
+    // Built-in acknowledgement (English for "hi").
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({ text: expect.stringContaining('passing this to a colleague'), aiGenerated: true }),
+    )
+    expect(h.state.rpcCalls.map((c) => c.name)).toEqual(['claim_ai_reply_slot', 'notify_ai_handoff'])
+    expect((h.state.rpcCalls[1].args as { p_reason: string }).p_reason).toContain('AI agent handed off')
     expect(h.state.updatePayload).toMatchObject({ ai_autoreply_disabled: true })
     expect(h.state.updatePayload?.ai_handoff_summary).toContain(
       'AI agent handed off',
@@ -445,7 +464,7 @@ describe('dispatchInboundToAiReply — handoff', () => {
       handoffReason: 'asked for a manager',
     })
     await dispatchInboundToAiReply(ARGS)
-    expect(h.state.rpcCalls).toHaveLength(1)
+    expect(h.state.rpcCalls[0].name).toBe('claim_ai_reply_slot')
     expect(h.engineSendText).toHaveBeenCalledWith(
       expect.objectContaining({ text: 'A colleague will follow up shortly.', aiGenerated: true }),
     )

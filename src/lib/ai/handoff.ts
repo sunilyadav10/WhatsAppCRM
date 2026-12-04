@@ -7,7 +7,7 @@ const MAX_QUOTE_LEN = 160
 
 /** Why the bot stopped. Shown to whoever picks the chat up, so it must
  *  tell the truth: a reply cap and a "can't help" read very differently. */
-export type HandoffKind = 'unanswered' | 'cap' | 'team'
+export type HandoffKind = 'unanswered' | 'cap' | 'team' | 'flow'
 
 /** Longest model-written reason we keep in the note. */
 const MAX_REASON_LEN = 120
@@ -32,7 +32,8 @@ export function buildHandoffSummary(args: {
   replyCount: number
   /** Defaults to 'unanswered' (the model asked for a person). */
   kind?: HandoffKind
-  /** Model-written reason for an 'unanswered' handoff, if it gave one. */
+  /** Model-written reason for an 'unanswered' handoff, or the node note
+   *  for a 'flow' handoff. */
   reason?: string | null
   /** The reply cap, for kind 'cap'. */
   max?: number
@@ -48,6 +49,11 @@ export function buildHandoffSummary(args: {
   let base: string
   if (kind === 'cap') {
     base = t('summaryCap', { max: args.max ?? replyCount })
+  } else if (kind === 'flow') {
+    // A flow's handoff node: the reason is the note the flow's author
+    // wrote on that node, when there is one.
+    const note = args.reason?.trim().replace(/[.\s]+$/, '')
+    base = t('summaryFlow') + (note ? t('note', { note: truncate(note, MAX_REASON_LEN) }) : '')
   } else if (kind === 'team') {
     base = t('summaryTeam', { count: replyCount, team: args.team ?? '' })
   } else {

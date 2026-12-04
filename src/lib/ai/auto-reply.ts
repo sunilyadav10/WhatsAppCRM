@@ -7,6 +7,7 @@ import { retrieveKnowledge } from './knowledge'
 import { generateReply } from './generate'
 import { buildSystemPrompt } from './defaults'
 import { buildHandoffSummary } from './handoff'
+import { holdingLine, notifyHandoff } from './handoff-alert'
 import { logAiUsage } from './usage'
 import { latestUserMessage } from './query'
 import {
@@ -126,15 +127,25 @@ export async function dispatchInboundToAiReply(
     // pauses the bot with a note saying so, so the inbox never shows a
     // silent bot with no reason.
     if (conv.ai_reply_count >= config.autoReplyMaxPerConversation) {
-      await pauseForCap(db, {
-        conversationId,
-        summary: buildHandoffSummary({
-          messages,
-          replyCount: conv.ai_reply_count,
-          kind: 'cap',
-          max: config.autoReplyMaxPerConversation,
-        }),
+      const summary = buildHandoffSummary({
+        messages,
+        replyCount: conv.ai_reply_count,
+        kind: 'cap',
+        max: config.autoReplyMaxPerConversation,
       })
+      // Only the inbound that actually pauses the bot tells the customer
+      // and the team, so a burst of messages never repeats it.
+      if (await pauseForCap(db, { conversationId, summary })) {
+        await engineSendText({
+          accountId,
+          userId: configOwnerUserId,
+          conversationId,
+          contactId,
+          text: holdingLine(messages, config.handoffMessage),
+          aiGenerated: true,
+        })
+        await notifyHandoff(db, conversationId, summary)
+      }
       return
     }
 
@@ -218,12 +229,15 @@ export async function dispatchInboundToAiReply(
       // configured handoff agent — null leaves it in the shared queue —
       // and (c) leave a short internal note so whoever picks it up has
       // context. Assigning fires the `on_conversation_assigned` trigger,
-      // which notifies the agent.
-      // A short holding line ("a colleague will follow up") goes to the
-      // customer first, so they are not left without an answer. It uses
-      // a reply slot like any other bot message.
+      // which notifies the agent, and (d) send an in-app notification
+      // with the reason. A short holding line ("a colleague will follow
+      // up") goes to the customer first, so they are never left waiting
+      // in silence. It uses a reply slot like any other bot message.
+      // The model's own line wins; otherwise the configured or built-in
+      // acknowledgement in the customer's language.
+      const holding = text || holdingLine(messages, config.handoffMessage)
       let sentHolding = false
-      if (text) {
+      {
         const { data: slot } = await db.rpc('claim_ai_reply_slot', {
           conversation_id: conversationId,
           max_replies: config.autoReplyMaxPerConversation,
@@ -234,7 +248,7 @@ export async function dispatchInboundToAiReply(
             userId: configOwnerUserId,
             conversationId,
             contactId,
-            text,
+            text: holding,
             aiGenerated: true,
           })
           sentHolding = true
@@ -267,6 +281,8 @@ export async function dispatchInboundToAiReply(
           })
         }
       }
+      // Tell whoever now owns the chat (assignee, else admins) and why.
+      await notifyHandoff(db, conversationId, summary)
       return
     }
 
@@ -358,16 +374,19 @@ async function startsNewSession(
   return Number.isFinite(gap) && gap > AI_SESSION_GAP_MS
 }
 
-/** Pause the bot on a thread that used up its reply budget, once. */
+/** Pause the bot on a thread that used up its reply budget, once.
+ *  True only for the call that actually paused it. */
 async function pauseForCap(
   db: ReturnType<typeof supabaseAdmin>,
   args: { conversationId: string; summary: string },
-): Promise<void> {
-  await db
+): Promise<boolean> {
+  const { data, error } = await db
     .from('conversations')
     .update({ ai_autoreply_disabled: true, ai_handoff_summary: args.summary })
     .eq('id', args.conversationId)
     .eq('ai_autoreply_disabled', false)
+    .select('id')
+  return !error && Array.isArray(data) && data.length > 0
 }
 
 async function hasNewerInbound(
