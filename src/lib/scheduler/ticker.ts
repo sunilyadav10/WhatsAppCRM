@@ -44,8 +44,11 @@ export function internalSchedulerEnabled(env: NodeJS.ProcessEnv = process.env): 
   const flag = env.INTERNAL_SCHEDULER?.trim().toLowerCase()
   if (flag === 'off' || flag === 'false' || flag === '0') return false
   if (flag === 'on' || flag === 'true' || flag === '1') return true
-  // Serverless platforms: no long-lived process to tick in.
-  if (env.VERCEL || env.AWS_LAMBDA_FUNCTION_NAME || env.NETLIFY) return false
+  // Serverless platforms: no long-lived process to tick in. K_SERVICE is
+  // set by Cloud Run, which Firebase App Hosting runs on: idle instances
+  // get no CPU and scale to zero, so Cloud Scheduler calls the cron
+  // endpoints there instead (docs/firebase-app-hosting.md).
+  if (env.VERCEL || env.AWS_LAMBDA_FUNCTION_NAME || env.NETLIFY || env.K_SERVICE) return false
   // Background jobs need the service role; without it there is nothing to do.
   return Boolean(env.SUPABASE_SERVICE_ROLE_KEY && env.NEXT_PUBLIC_SUPABASE_URL)
 }

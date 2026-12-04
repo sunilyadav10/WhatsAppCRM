@@ -14,6 +14,10 @@ describe('internalSchedulerEnabled', () => {
     expect(internalSchedulerEnabled({ ...base, VERCEL: '1' } as unknown as NodeJS.ProcessEnv)).toBe(false)
     expect(internalSchedulerEnabled({ ...base, VERCEL: '1', INTERNAL_SCHEDULER: 'on' } as unknown as NodeJS.ProcessEnv)).toBe(true)
   })
+  it('stays off on Cloud Run (Firebase App Hosting) unless forced on', () => {
+    expect(internalSchedulerEnabled({ ...base, K_SERVICE: 'stayline' } as unknown as NodeJS.ProcessEnv)).toBe(false)
+    expect(internalSchedulerEnabled({ ...base, K_SERVICE: 'stayline', INTERNAL_SCHEDULER: 'on' } as unknown as NodeJS.ProcessEnv)).toBe(true)
+  })
   it('can be switched off', () => {
     expect(internalSchedulerEnabled({ ...base, INTERNAL_SCHEDULER: 'off' } as unknown as NodeJS.ProcessEnv)).toBe(false)
   })
