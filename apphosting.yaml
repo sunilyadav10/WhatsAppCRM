@@ -51,17 +51,20 @@ env:
   #   value: REPLACE-WITH-LIVE-HOSTNAME
   #   availability: [RUNTIME]
 
-  # Email sender, Microsoft 365. IDs and addresses are not secret; copy
-  # them from the PC .env.local, then uncomment (and MS365_CLIENT_SECRET below).
-  # - variable: MS365_TENANT_ID
-  #   value: REPLACE-WITH-TENANT-ID
-  #   availability: [RUNTIME]
-  # - variable: MS365_CLIENT_ID
-  #   value: REPLACE-WITH-CLIENT-ID
-  #   availability: [RUNTIME]
-  # - variable: MS365_SENDER_EMAIL
-  #   value: REPLACE-WITH-SENDER-ADDRESS
-  #   availability: [RUNTIME]
+  # Email sender. Microsoft 365 is used first; Resend is the fallback.
+  # IDs and addresses are not secret.
+  - variable: MS365_TENANT_ID
+    value: 3f808abe-5ff5-474c-bde9-83ade9c9d749
+    availability: [RUNTIME]
+  - variable: MS365_CLIENT_ID
+    value: 22ad48d5-37be-419f-8e25-875023745a2f
+    availability: [RUNTIME]
+  - variable: MS365_SENDER_EMAIL
+    value: hello@gravintis.com
+    availability: [RUNTIME]
+  - variable: EMAIL_FROM
+    value: hello@gravintis.com
+    availability: [RUNTIME]
   - variable: EMAIL_FROM_NAME
     value: StayLine Support
     availability: [RUNTIME]
@@ -81,13 +84,13 @@ env:
   - variable: AUTOMATION_CRON_SECRET
     secret: AUTOMATION_CRON_SECRET
     availability: [RUNTIME]
+  - variable: MS365_CLIENT_SECRET
+    secret: MS365_CLIENT_SECRET
+    availability: [RUNTIME]
+  - variable: RESEND_API_KEY
+    secret: RESEND_API_KEY
+    availability: [RUNTIME]
   # Uncomment once the matching secret exists:
-  # - variable: MS365_CLIENT_SECRET
-  #   secret: MS365_CLIENT_SECRET
-  #   availability: [RUNTIME]
   # - variable: SEND_EMAIL_HOOK_SECRET
   #   secret: SEND_EMAIL_HOOK_SECRET
-  #   availability: [RUNTIME]
-  # - variable: RESEND_API_KEY
-  #   secret: RESEND_API_KEY
   #   availability: [RUNTIME]
