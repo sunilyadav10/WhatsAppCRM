@@ -97,6 +97,13 @@ const APP_LOCALE = ["en", "pt", "es", "ko"].includes(process.env.NEXT_PUBLIC_APP
   : "en";
 
 const nextConfig: NextConfig = {
+  // Production builds type-check app code only. Tests are checked by
+  // `npm run typecheck` (tsconfig.json). Firebase App Hosting rewrites
+  // next.config.ts during its build, which breaks the type of tests that
+  // import it, so they must stay out of the build's type check.
+  typescript: {
+    tsconfigPath: "tsconfig.build.json",
+  },
   turbopack: {
     resolveAlias: {
       "@app-messages": `./messages/${APP_LOCALE}.json`,
