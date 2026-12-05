@@ -29,8 +29,7 @@
 // `relativeRedirect` for the reverse-proxy reasoning.
 // ============================================================
 
-import { after } from 'next/server';
-
+import { runAfterResponse } from '@/lib/runtime/after-response';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/flows/admin-client';
 import { publicBaseUrl, sendWelcomeEmailOnce } from '@/lib/email/welcome';
@@ -81,11 +80,12 @@ export async function GET(request: Request) {
   }
 
   // Welcome email, once per person, after the response is sent so
-  // the redirect is never held up by the mail provider.
+  // the redirect is never held up by the mail provider (inline on
+  // Cloud Run, see runAfterResponse).
   const user = data?.user;
   if (user && process.env.SUPABASE_SERVICE_ROLE_KEY) {
     const baseUrl = publicBaseUrl(request);
-    after(async () => {
+    await runAfterResponse(async () => {
       try {
         await sendWelcomeEmailOnce(
           supabaseAdmin(),

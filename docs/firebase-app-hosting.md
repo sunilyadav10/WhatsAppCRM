@@ -105,3 +105,15 @@ gcloud scheduler jobs create http stayline-automations \
 - Console values override `apphosting.yaml`; per-environment files such as
   `apphosting.staging.yaml` override it too.
 - Logs: Firebase console > App Hosting > backend > Logs, or Cloud Logging.
+- Cloud Run gives an instance almost no CPU after the response is sent, so
+  Next's `after()` work crawls there (an AI reply took about 95 s). Routes
+  that used `after()` now call `runAfterResponse`
+  (`src/lib/runtime/after-response.ts`), which runs the work inline,
+  before the response, when `K_SERVICE` is set. The WhatsApp webhook
+  therefore finishes processing before it acknowledges Meta; if Meta
+  retries, the duplicate is dropped by the `wamid` unique check. Force a
+  mode with `AFTER_RESPONSE_MODE=inline` or `AFTER_RESPONSE_MODE=defer`.
+- Follow-up: the broadcast fan-out routes (`src/app/api/v1/broadcasts/route.ts`
+  and `src/app/api/whatsapp/broadcast/[id]/resume/route.ts`) still use
+  `after()` because they can run for minutes, so broadcasts may be slow on
+  App Hosting until they move to a queue or a scheduled job.

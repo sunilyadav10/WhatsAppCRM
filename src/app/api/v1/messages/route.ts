@@ -31,8 +31,7 @@
 //               "contact_id", "contact_created" } }
 // ============================================================
 
-import { after } from 'next/server';
-
+import { runAfterResponse } from '@/lib/runtime/after-response';
 import { requireApiKey } from '@/lib/auth/api-context';
 import { ok, fail, toApiErrorResponse } from '@/lib/api/v1/respond';
 import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation';
@@ -109,7 +108,7 @@ export async function POST(request: Request) {
     );
 
     if (resolved.conversationCreated) {
-      after(() =>
+      await runAfterResponse(() =>
         dispatchWebhookEvent(ctx.supabase, ctx.accountId, 'conversation.created', {
           conversation_id: resolved.conversationId,
           contact_id: resolved.contactId,

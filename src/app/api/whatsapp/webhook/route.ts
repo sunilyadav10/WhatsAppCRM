@@ -1,5 +1,6 @@
 import { parseAdReferral, recordAdReferral } from '@/lib/whatsapp/ad-referral'
-import { NextResponse, after } from 'next/server'
+import { NextResponse } from 'next/server'
+import { runAfterResponse } from '@/lib/runtime/after-response'
 import { createClient } from '@supabase/supabase-js'
 import { decrypt, encrypt, isLegacyFormat } from '@/lib/whatsapp/encryption'
 import { getMediaUrl } from '@/lib/whatsapp/meta-api'
@@ -292,7 +293,14 @@ export async function POST(request: Request) {
   // (see issue #301). `after()` hands the callback to the runtime, which
   // keeps the function alive until it resolves (within the route's
   // maxDuration).
-  after(async () => {
+  //
+  // On Cloud Run (Firebase App Hosting) the instance gets almost no CPU
+  // once the response is sent, so `after()` work crawled (an AI reply
+  // took ~95 s). `runAfterResponse` therefore runs the work inline there,
+  // before the 200 goes back. Typical processing (DB writes plus one AI
+  // call) finishes well inside Meta's timeout, and if Meta ever retries,
+  // the duplicate is dropped by the wamid unique check.
+  await runAfterResponse(async () => {
     try {
       await processWebhook(body)
     } catch (error) {
