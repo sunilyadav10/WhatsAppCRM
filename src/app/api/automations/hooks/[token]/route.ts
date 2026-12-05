@@ -1,5 +1,6 @@
-import { NextResponse, after } from 'next/server';
+import { NextResponse } from 'next/server';
 
+import { runAfterResponse } from '@/lib/runtime/after-response';
 import { supabaseAdmin } from '@/lib/flows/admin-client';
 import { runWebhookAutomation } from '@/lib/automations/engine';
 import {
@@ -87,7 +88,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   }
 
   const vars = webhookVars(record);
-  after(async () => {
+  await runAfterResponse(async () => {
     await runWebhookAutomation({
       automationId: automation.id,
       accountId: automation.account_id,
